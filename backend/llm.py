@@ -1,3 +1,4 @@
+import asyncio
 import json
 from dataclasses import dataclass
 from typing import Dict, Any, List, AsyncGenerator, Optional
@@ -189,34 +190,51 @@ async def generate_narrative_briefing_stream(
     }
 
     emitted_any = False
+    finished = False
     try:
         from openai import AsyncOpenAI
-        client = AsyncOpenAI(base_url="https://api.deepseek.com", api_key=DEEPSEEK_API_KEY)
-        
-        stream_response = await client.chat.completions.create(
-            model="deepseek-v4-flash",
-            extra_body={"thinking": {"type": "disabled"}},
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(evidence_payload, indent=2)}"}
-            ],
-            max_tokens=280,
-            temperature=0.4,
-            stream=True
-        )
+        async with AsyncOpenAI(base_url="https://api.deepseek.com", api_key=DEEPSEEK_API_KEY,
+                               timeout=8, max_retries=0) as client:
+            loop = asyncio.get_running_loop()
+            deadline = loop.time() + 16
+            stream_response = await asyncio.wait_for(client.chat.completions.create(
+                model="deepseek-v4-flash",
+                extra_body={"thinking": {"type": "disabled"}},
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(evidence_payload, indent=2)}"}
+                ],
+                max_tokens=280,
+                temperature=0.4,
+                stream=True
+            ), timeout=10)
 
-        async for chunk in stream_response:
-            if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
-                emitted_any = True
-                yield chunk.choices[0].delta.content
-    except Exception as e:
-        print(f"[LLM Stream Warning]: {e}", flush=True)
-        if emitted_any:
-            # A fallback can't be appended to a partially-streamed narrative
-            # without corrupting it; end the stream cleanly instead.
-            return
+            async for chunk in _bounded_chunks(stream_response, deadline):
+                if not chunk.choices:
+                    continue
+                choice = chunk.choices[0]
+                if choice.delta and choice.delta.content:
+                    emitted_any = True
+                    yield choice.delta.content
+                if choice.finish_reason is not None:
+                    finished = choice.finish_reason == "stop"
+                    break
+            if not (emitted_any and finished):
+                raise ValueError("empty or incomplete model response")
+    except Exception as exc:
+        print(f"[LLM Stream Warning]: {type(exc).__name__}", flush=True)
         if stream_meta is not None:
             stream_meta.fell_back = True
-        fallback = generate_fallback_narrative(location, observation, signals, hypotheses, open_questions)
-        for w in fallback.split(" "):
-            yield w + " "
+        # After partial output the route sends an authoritative replacement.
+        if not emitted_any:
+            yield generate_fallback_narrative(location, observation, signals, hypotheses, open_questions)
+
+
+async def _bounded_chunks(stream, deadline):
+    iterator = aiter(stream)
+    while True:
+        try:
+            chunk = await asyncio.wait_for(anext(iterator), deadline - asyncio.get_running_loop().time())
+        except StopAsyncIteration:
+            return
+        yield chunk

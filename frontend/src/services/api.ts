@@ -1,3 +1,5 @@
+import { subscribe, type StreamCallbacks } from './stream';
+export type { StreamCallbacks } from './stream';
 import type { AqiResponse, LocationInfo } from '../types/aqi';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? '/api';
@@ -26,21 +28,20 @@ export function locationDetail(location: Pick<LocationInfo, 'lat' | 'lon' | 'nam
   );
 }
 
-async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 8000): Promise<Response> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
-    clearTimeout(timeoutId);
-    return res;
-  } catch (err: any) {
-    clearTimeout(timeoutId);
-    if (err.name === 'AbortError') {
-      throw new Error('API request timed out. Please check backend server.');
+async function fetchWithTimeout(url: string): Promise<Response> {
+  for (const timeout of [10000, 12000]) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (![502, 503, 504].includes(res.status) || timeout === 12000) return res;
+    } catch {
+      if (timeout === 12000) break;
+    } finally {
+      clearTimeout(timer);
     }
-    throw new Error('Unable to connect to backend API server. Please check the backend connection.');
   }
+  throw new Error('Unable to load the reading. Please try again.');
 }
 
 export async function fetchAqiData(query: string): Promise<AqiResponse> {
@@ -67,15 +68,6 @@ export async function fetchAqiByCoords(lat: number, lon: number): Promise<AqiRes
   return res.json();
 }
 
-export interface StreamCallbacks {
-  onToolStart?: (data: { step: string; label: string }) => void;
-  onToolDone?: (data: { step: string; label: string; duration_ms: number; status: string; result?: string }) => void;
-  onSignalsReady?: (data: any) => void;
-  onToken?: (token: string) => void;
-  onComplete?: (data: { narrative: string; execution_trace: any[] }) => void;
-  onError?: (err: any) => void;
-}
-
 export function streamWhyExplanation(location: any, observation: any, callbacks: StreamCallbacks, observationToken?: string | null): () => void {
   const params = new URLSearchParams({
     lat: String(location.lat),
@@ -92,43 +84,5 @@ export function streamWhyExplanation(location: any, observation: any, callbacks:
   });
 
   const url = `${API_BASE}/why/stream?${params.toString()}`;
-  const eventSource = new EventSource(url);
-  let completed = false;
-
-  eventSource.addEventListener('tool_start', (e) => {
-    try { callbacks.onToolStart?.(JSON.parse(e.data)); } catch (_) {}
-  });
-
-  eventSource.addEventListener('tool_done', (e) => {
-    try { callbacks.onToolDone?.(JSON.parse(e.data)); } catch (_) {}
-  });
-
-  eventSource.addEventListener('signals_ready', (e) => {
-    try { callbacks.onSignalsReady?.(JSON.parse(e.data)); } catch (_) {}
-  });
-
-  eventSource.addEventListener('llm_token', (e) => {
-    try {
-      const payload = JSON.parse(e.data);
-      if (payload.token) callbacks.onToken?.(payload.token);
-    } catch (_) {}
-  });
-
-  eventSource.addEventListener('complete', (e) => {
-    completed = true;
-    try {
-      callbacks.onComplete?.(JSON.parse(e.data));
-    } catch (_) {}
-    eventSource.close();
-  });
-
-  eventSource.onerror = (err) => {
-    if (completed || eventSource.readyState === EventSource.CLOSED) return;
-    callbacks.onError?.(err);
-    eventSource.close();
-  };
-
-  return () => {
-    eventSource.close();
-  };
+  return subscribe(new EventSource(url), callbacks);
 }

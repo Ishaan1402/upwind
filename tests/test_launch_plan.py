@@ -122,7 +122,7 @@ def test_rate_limiter_why_stream_burst(client):
             "details": "none",
         }),
         patch("backend.engine.signals.search_fire_incident_name", new_callable=AsyncMock, return_value=None),
-        patch("backend.routers.why.get_cached_narrative", return_value="Cached brief."),
+        patch("backend.routers.why.get_cached_narrative", return_value=("Cached brief.", False)),
     ):
         statuses = [
             client.get("/api/why/stream?lat=34.05&lon=-118.25&aqi=42", headers=headers).status_code

@@ -112,7 +112,7 @@ def test_why_cache_key_includes_aqi_and_pollutant():
     from backend.main import app
 
     captured = {}
-    def fake_set(key, narrative, payload, verdict=None):
+    def fake_set(key, narrative, payload, verdict=None, **kwargs):
         captured["key"] = key
 
     with patch("backend.engine.signals.fetch_openmeteo_weather", new_callable=AsyncMock, return_value=WEATHER), \
@@ -244,7 +244,7 @@ def test_stream_and_post_share_identical_signals():
         patch("backend.routers.why.generate_narrative_briefing", new_callable=AsyncMock, return_value=BriefingResult(narrative="test")),
         patch("backend.routers.why.generate_narrative_briefing_stream", side_effect=fake_stream),
         patch("backend.routers.why.judge_narrative", new_callable=AsyncMock, return_value=JudgeResult(verdict="pass")),
-        patch("backend.routers.why.update_cached_verdict", return_value=None),
+        patch("backend.routers.why.apply_stream_verdict", return_value=None),
         patch("backend.routers.why.get_cached_narrative", return_value=None),
         patch("backend.routers.why.set_cached_narrative", return_value=None),
     ]

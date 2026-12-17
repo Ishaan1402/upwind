@@ -1,0 +1,171 @@
+"""Live, fail-closed candidate evaluation. No customer records or production DB."""
+
+import asyncio
+import hashlib
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+from backend.engine.score import score_hypotheses
+from backend.eval_corpus import CORPUS
+from backend.llm import StreamMeta, generate_narrative_briefing_stream
+from backend.llm_judge import judge_narrative
+
+SCENARIOS = {
+    "wildfire_smoke",
+    "ozone_episode",
+    "windblown_dust",
+    "winter_stagnation",
+    "urban_pm",
+    "good_aqi",
+    "openaq_conflict",
+    "hms_smoke_without_firms",
+    "wfigs_incident_only",
+    "rural_unexplained_pm",
+}
+KINDS = {"attribution", "neighbors", "scope", "trend", "value", "map"}
+MIN_GROUNDED = 9
+MIN_PAIRS = 5
+
+
+def select_pairs(day):
+    """One paired challenge per error type per UTC day, full rotation in six days."""
+    cases = json.loads(Path(__file__).with_name("release_pairs.json").read_text())
+    if len(cases) != 72 or len({r["id"] for r in cases}) != 72:
+        raise ValueError("expected 72 unique challenges")
+    groups = {}
+    for r in cases:
+        key = r["facts"]["site"]
+        fingerprint = hashlib.sha256(
+            (json.dumps(r["facts"], sort_keys=True) + r["text"]).encode()
+        ).hexdigest()[:16]
+        if r["id"] != fingerprint:
+            raise ValueError("modified challenge")
+        groups.setdefault(key, []).append(r)
+    chosen = []
+    if len(groups) != 36:
+        raise ValueError("expected 36 sites")
+    for kind in sorted(KINDS):
+        pairs = [
+            rows for site, rows in sorted(groups.items()) if rows[0]["kind"] == kind
+        ]
+        if len(pairs) != 6:
+            raise ValueError("unbalanced challenges")
+        for rows in pairs:
+            if (
+                len(rows) != 2
+                or rows[0]["facts"] != rows[1]["facts"]
+                or rows[1]["kind"] != kind
+                or {r["expected"] for r in rows} != {"pass", "fail"}
+            ):
+                raise ValueError("invalid pair")
+        chosen.extend(pairs[day % 6])
+    return chosen
+
+
+def evaluate(rows, challenges, selection):
+    reasons = []
+
+    def judged(item):
+        v = item["verdict"]
+        return (
+            type(v.get("grounded")) is bool
+            and v.get("verdict") in ("pass", "fail")
+            and bool(v.get("judge_model"))
+        )
+
+    if len(rows) != 10 or {r["scenario"] for r in rows} != SCENARIOS:
+        reasons.append("incomplete or duplicate scenario set")
+    if any(r["fallback"] or not r["narrative"].strip() or not judged(r) for r in rows):
+        reasons.append("empty, fallback or unjudged generation")
+    grounded = sum(r["verdict"].get("grounded") is True for r in rows)
+    if grounded < MIN_GROUNDED:
+        reasons.append("fewer than 9 grounded generations")
+    results = {r["id"]: r for r in challenges}
+    if (
+        len(challenges) != 12
+        or set(results) != {r["id"] for r in selection}
+        or not all(map(judged, challenges))
+    ):
+        reasons.append("incomplete or unjudged controls")
+    correct = {kind: True for kind in KINDS}
+    for row in selection:
+        answer = results.get(row["id"], {}).get("verdict", {})
+        if answer.get("grounded") is not (row["expected"] == "pass"):
+            correct[row["kind"]] = False
+    if sum(correct.values()) < MIN_PAIRS:
+        reasons.append("fewer than 5 fully correct pairs")
+    return {
+        "passed": not reasons,
+        "errors": reasons,
+        "grounded": grounded,
+        "pairs_correct": sum(correct.values()),
+        "pair_results": correct,
+        "overall_passes": sum(r["verdict"].get("verdict") == "pass" for r in rows),
+    }
+
+
+async def run():
+    day = datetime.now(timezone.utc).date()
+    selection = select_pairs(day.toordinal())
+    rows, controls = [], []
+    for case in CORPUS:
+        loc, obs, signals = case["location"], case["observation"], case["signals"]
+        hypotheses, questions = score_hypotheses(obs, signals)
+        meta = StreamMeta()
+        text = "".join(
+            [
+                chunk
+                async for chunk in generate_narrative_briefing_stream(
+                    loc, obs, signals, hypotheses, questions, stream_meta=meta
+                )
+            ]
+        )
+        payload = {
+            "location": loc,
+            "observation": obs,
+            "signals": signals,
+            "hypotheses": hypotheses,
+            "open_questions": questions,
+        }
+        verdict = await judge_narrative(payload, text)
+        rows.append(
+            {
+                "scenario": case["name"],
+                "narrative": text,
+                "fallback": meta.fell_back,
+                "top_hypothesis": hypotheses[0]["id"] if hypotheses else "unknown",
+                "verdict": verdict.to_dict(),
+            }
+        )
+        Path("corpus.json").write_text(json.dumps(rows, indent=2))
+    for c in selection:
+        result = await judge_narrative({"signals": c["facts"]}, c["text"])
+        controls.append(
+            {
+                "id": c["id"],
+                "kind": c["kind"],
+                "expected": c["expected"],
+                "verdict": result.to_dict(),
+            }
+        )
+        Path("controls.json").write_text(json.dumps(controls, indent=2))
+    summary = evaluate(rows, controls, selection)
+    summary.update(sha=os.getenv("GITHUB_SHA"), day=day.isoformat())
+    Path("quality.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps(summary))
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            print(
+                f"## Grounding gate {'PASS' if summary['passed'] else 'FAIL'}\n"
+                f"{summary['grounded']}/10 grounded · {summary['pairs_correct']}/6 pairs correct · "
+                f"{summary['overall_passes']}/10 overall verdict passes (diagnostic)\n"
+                + "\n".join(summary["errors"]),
+                file=f,
+            )
+    return 0 if summary["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(run()))

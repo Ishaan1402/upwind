@@ -134,6 +134,10 @@ def init_db(db_path: Optional[str] = None):
         # Safe migrations for pre-existing tables (ignore "duplicate column" errors).
         _migrations = [
             ("narrative_cache", "judge_verdict_json", "TEXT"),
+            ("narrative_cache", "fallback_used", "INTEGER DEFAULT 0"),
+            ("why_events", "first_text_ms", "REAL"),
+            ("why_events", "completion_ms", "REAL"),
+            ("why_events", "cache_replaced", "INTEGER"),
             ("why_events", "country_code", "TEXT"),
             ("why_events", "loc_key", "TEXT"),
             ("why_events", "total_ms", "REAL"),
@@ -167,36 +171,51 @@ def _parse_created_at(created_at_str: str) -> datetime:
     return dt.replace(tzinfo=None)
 
 
-def get_cached_narrative(cache_key: str, max_age_hours: int = 1) -> Optional[str]:
+def get_cached_narrative(cache_key: str, max_age_hours: int = 1, *, with_origin: bool = False):
     try:
         with _conn() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT narrative, created_at FROM narrative_cache WHERE cache_key = ?", (cache_key,))
+            cursor.execute("SELECT narrative, created_at, fallback_used FROM narrative_cache WHERE cache_key = ?", (cache_key,))
             row = cursor.fetchone()
 
         if not row:
             return None
 
-        narrative, created_at_str = row
+        narrative, created_at_str, fallback = row
         created_at = _parse_created_at(created_at_str)
         if datetime.now(timezone.utc).replace(tzinfo=None) - created_at < timedelta(hours=max_age_hours):
-            return narrative
+            return (narrative, bool(fallback)) if with_origin else narrative
     except Exception as e:
         print(f"[SQLite Cache Read Error]: {e}")
     return None
 
 
-def set_cached_narrative(cache_key: str, narrative: str, payload: Dict[str, Any], judge_verdict: Optional[Dict[str, Any]] = None):
+def set_cached_narrative(cache_key: str, narrative: str, payload: Dict[str, Any], judge_verdict: Optional[Dict[str, Any]] = None, *, fallback_used: bool = False):
     try:
         now_str = datetime.now(timezone.utc).isoformat()
         with _conn() as conn:
             conn.execute("""
-                INSERT OR REPLACE INTO narrative_cache (cache_key, narrative, payload_json, judge_verdict_json, created_at)
-                VALUES (?, ?, ?, ?, ?)
-            """, (cache_key, narrative, json.dumps(payload), json.dumps(judge_verdict) if judge_verdict else None, now_str))
+                INSERT OR REPLACE INTO narrative_cache (cache_key, narrative, payload_json, judge_verdict_json, created_at, fallback_used)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (cache_key, narrative, json.dumps(payload), json.dumps(judge_verdict) if judge_verdict else None, now_str, int(fallback_used)))
             conn.commit()
     except Exception as e:
         print(f"[SQLite Cache Write Error]: {e}")
+
+
+def apply_stream_verdict(cache_key: str, original: str, verdict: dict, replacement: Optional[str]) -> bool:
+    """A delayed verdict must never overwrite a newer, different briefing."""
+    try:
+        with _conn() as conn:
+            changed = conn.execute(
+                "UPDATE narrative_cache SET judge_verdict_json = ?, narrative = ?, fallback_used = ? "
+                "WHERE cache_key = ? AND narrative = ? AND fallback_used = 0",
+                (json.dumps(verdict), replacement or original, int(bool(replacement)), cache_key, original),
+            ).rowcount
+            conn.commit()
+            return bool(replacement and changed)
+    except sqlite3.Error:
+        return False
 
 
 def update_cached_verdict(cache_key: str, judge_verdict: Optional[Dict[str, Any]]):

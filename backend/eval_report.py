@@ -203,6 +203,8 @@ def _performance_section(metrics: Optional[Dict[str, Any]]) -> str:
     perf = metrics.get("performance") or {}
     overall = perf.get("overall") or {}
     peak = perf.get("peak_req_per_hour") or {}
+    delivery = metrics.get("delivery") or {}
+    stream = (delivery.get("endpoints") or {}).get("/api/why/stream") or {}
     wall = perf.get("why_wall_ms") or {}
     cache_split = perf.get("cache_split_ms") or {}
     cards = _cards([
@@ -210,9 +212,18 @@ def _performance_section(metrics: Optional[Dict[str, Any]]) -> str:
         (_num(overall.get("p95_ms"), " ms"), "p95 latency"),
         (_num(overall.get("p99_ms"), " ms"), "p99 latency"),
         (_num(peak.get("count", 0)), f"peak req/hour ({html.escape(str(peak.get('hour') or '?'))})"),
-        (_num(wall.get("p95_ms"), " ms"), "why wall p95"),
-        (_num(cache_split.get("cache_miss_p95_ms"), " ms"), "miss p95 vs hit p95 " + _num(cache_split.get("cache_hit_p95_ms"), " ms")),
+        (_num(wall.get("p95_ms"), " ms"), "evidence collection and scoring p95"),
+        (_num(cache_split.get("cache_miss_p95_ms"), " ms"), "evidence miss p95 vs hit p95 " + _num(cache_split.get("cache_hit_p95_ms"), " ms")),
     ])
+    if stream:
+        cards += "<h3>Completed streams · server timing</h3>" + _cards([
+            (_num(stream.get("completed")), "completed streams"),
+            (_num(stream.get("first_text_p95_ms"), " ms"), "first text p95"),
+            (_num(stream.get("completion_p95_ms"), " ms"), "completion p95"),
+            (_pct(stream.get("fallback_rate")), "fallback delivered"),
+            (_num(stream.get("cached_fallback_served")), "cached fallbacks delivered"),
+            (_num(stream.get("posthoc_cache_replacements")), "replacements after streaming"),
+        ])
     latency_rows = [
         [
             html.escape(str(endpoint)),

@@ -32,9 +32,14 @@ app.include_router(aqi.router)
 app.include_router(why.router)
 app.include_router(events.router)
 
+# Read once so a stale process cannot claim the new revision after checkout.
+_release_file = Path(__file__).resolve().parent.parent / ".upwind-release"
+_release = _release_file.read_text().strip() if _release_file.is_file() else "local"
+
+
 @app.get("/health")
 async def health():
-    return {"status": "ok", "app": "AQI Show Why MVP"}
+    return {"status": "ok", "app": "AQI Show Why MVP", "revision": _release}
 
 # Production single-process SPA static serving
 DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"

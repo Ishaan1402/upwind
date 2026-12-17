@@ -17,7 +17,7 @@ from backend.engine.signals import (
 from backend.engine.score import score_hypotheses
 from backend.llm import generate_narrative_briefing, generate_narrative_briefing_stream, generate_fallback_narrative, StreamMeta
 from backend.llm_judge import judge_narrative, JudgeResult
-from backend.db import get_cached_narrative, set_cached_narrative, update_cached_verdict
+from backend.db import get_cached_narrative, set_cached_narrative, apply_stream_verdict
 from backend.config import (
     DEEPSEEK_API_KEY,
     ENFORCE_OBSERVATION_TOKENS,
@@ -53,26 +53,18 @@ async def _async_judge_streamed_narrative(evidence_payload: Dict[str, Any], full
     """Post-hoc non-blocking evaluation of streamed narrative."""
     try:
         verdict = await judge_narrative(evidence_payload, full_narrative)
-        update_cached_verdict(cache_key, verdict.to_dict())
-        # Write the verdict + judge tokens back to the exact telemetry row so
-        # streamed traffic populates the live judge stats.
-        update_why_verdict(
-            why_event_id,
-            verdict.verdict,
-            verdict.judge_input_tokens or None,
-            verdict.judge_output_tokens or None,
-        )
+        replacement = None
         if verdict.verdict == "fail":
-            # Replace rejected narrative with safe fallback in cache
-            fallback = generate_fallback_narrative(
-                evidence_payload["location"],
-                evidence_payload["observation"],
-                evidence_payload["signals"],
-                evidence_payload["hypotheses"],
+            replacement = generate_fallback_narrative(
+                evidence_payload["location"], evidence_payload["observation"],
+                evidence_payload["signals"], evidence_payload["hypotheses"],
                 evidence_payload["open_questions"],
             )
-            set_cached_narrative(cache_key, fallback, evidence_payload, verdict.to_dict())
-            print(f"[LLM Judge Stream Warning]: Streamed narrative failed judge check ({verdict.reasoning}). Hallucinations: {verdict.hallucinations}, Jargon: {verdict.leaked_jargon}")
+        replaced = apply_stream_verdict(cache_key, full_narrative, verdict.to_dict(), replacement)
+        update_why_verdict(
+            why_event_id, verdict.verdict, verdict.judge_input_tokens or None,
+            verdict.judge_output_tokens or None, cache_replaced=replaced,
+        )
     except Exception as e:
         print(f"[LLM Judge Stream Error]: {e}")
 
@@ -104,7 +96,7 @@ async def get_why_explanation(req: WhyRequest):
     hour_stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H")
     # Include pollutant and AQI value in cache key in case air quality shifts
     cache_key = (
-        f"why_v2_{loc_key}_{observation.get('aqi', 0)}_"
+        f"why_v3_{loc_key}_{observation.get('aqi', 0)}_"
         f"{observation.get('primary_pollutant', '')}_{hour_stamp}"
     )
 
@@ -120,10 +112,10 @@ async def get_why_explanation(req: WhyRequest):
     total_ms = (time.perf_counter() - t_start) * 1000
 
     # DeepSeek Briefing Synthesis (Separate from tool trace)
-    cached_narrative = get_cached_narrative(cache_key)
+    cached_narrative, cached_fallback = get_cached_narrative(cache_key, with_origin=True) or (None, False)
     cache_hit = cached_narrative is not None
     final_verdict = None
-    fallback_used = False
+    fallback_used = cached_fallback
     gatekeeper_retries = 0
     llm_meta: Dict[str, Any] = {"input_tokens": 0, "output_tokens": 0, "fell_back": False}
     judge_meta: Dict[str, Any] = {"judge_input_tokens": 0, "judge_output_tokens": 0}
@@ -133,8 +125,7 @@ async def get_why_explanation(req: WhyRequest):
         result = await generate_narrative_briefing(
             location, observation, signals, hypotheses, open_questions
         )
-        if result.fell_back:
-            llm_meta["fell_back"] = True
+        llm_meta["fell_back"] = result.fell_back
         llm_meta["input_tokens"] += result.input_tokens
         llm_meta["output_tokens"] += result.output_tokens
         return result.narrative
@@ -175,7 +166,8 @@ async def get_why_explanation(req: WhyRequest):
                 evidence_payload["narrative"] = narrative
                 fallback_used = True
 
-        set_cached_narrative(cache_key, narrative, evidence_payload, verdict.to_dict())
+        set_cached_narrative(cache_key, narrative, evidence_payload, verdict.to_dict(),
+                             fallback_used=fallback_used or bool(llm_meta["fell_back"]))
         final_verdict = verdict.verdict if verdict else None
 
     fallback_used = fallback_used or bool(llm_meta.get("fell_back"))
@@ -187,6 +179,7 @@ async def get_why_explanation(req: WhyRequest):
         map_layers["firms_hotspots"] = firms_sig["hotspots"]
 
     llm_generated = (not cache_hit) and bool(DEEPSEEK_API_KEY)
+    completion_ms = (time.perf_counter() - t_start) * 1000
     record_signal_events("/api/why", execution_trace)
     top_h = hypotheses[0] if hypotheses else None
     record_why(
@@ -205,6 +198,7 @@ async def get_why_explanation(req: WhyRequest):
         judge_input_tokens=judge_meta.get("judge_input_tokens") or None,
         judge_output_tokens=judge_meta.get("judge_output_tokens") or None,
         fallback_used=fallback_used,
+        completion_ms=completion_ms,
         gatekeeper_retries=gatekeeper_retries,
     )
 
@@ -302,7 +296,7 @@ async def stream_why_explanation(
         loc_key = zip_code or f"{lat:.2f}_{lon:.2f}"
         hour_stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H")
         cache_key = (
-            f"why_v2_{loc_key}_{observation.get('aqi', 0)}_"
+            f"why_v3_{loc_key}_{observation.get('aqi', 0)}_"
             f"{observation.get('primary_pollutant', '')}_{hour_stamp}"
         )
         cache_hit = False
@@ -345,11 +339,13 @@ async def stream_why_explanation(
         yield f"event: signals_ready\ndata: {json.dumps(signals_payload)}\n\n"
 
         # DeepSeek Briefing Token Streaming (Directly into narrative box)
-        cached_narrative = get_cached_narrative(cache_key)
+        cached_narrative, cached_fallback = get_cached_narrative(cache_key, with_origin=True) or (None, False)
         full_narrative = ""
         stream_meta = StreamMeta()
         why_event_id: Optional[int] = None
         evidence_payload: Optional[Dict[str, Any]] = None
+
+        first_text_ms = None
 
         def _record_stream() -> Optional[int]:
             record_signal_events("/api/why/stream", execution_trace)
@@ -369,21 +365,32 @@ async def stream_why_explanation(
                 # the prompt-token cost is not silently dropped (chars≈tokens/4).
                 llm_input_tokens=max(1, len(json.dumps(evidence_payload)) // 4) if llm_generated else None,
                 llm_output_tokens=max(1, len(full_narrative) // 4) if llm_generated else None,
-                fallback_used=stream_meta.fell_back,
+                fallback_used=stream_meta.fell_back or cached_fallback,
+                first_text_ms=first_text_ms,
+                completion_ms=(time.perf_counter() - t_start) * 1000,
             )
 
         if cached_narrative:
             cache_hit = True
             full_narrative = cached_narrative
-            # Return cached narrative immediately without word streaming
+            first_text_ms = (time.perf_counter() - t_start) * 1000
             yield f"event: llm_token\ndata: {json.dumps({'token': cached_narrative})}\n\n"
             _record_stream()
         else:
             llm_generated = bool(DEEPSEEK_API_KEY)
             async for token in generate_narrative_briefing_stream(location, observation, signals, hypotheses, open_questions, stream_meta=stream_meta):
+                if first_text_ms is None and token.strip():
+                    first_text_ms = (time.perf_counter() - t_start) * 1000
                 full_narrative += token
                 yield f"event: llm_token\ndata: {json.dumps({'token': token})}\n\n"
             
+            if stream_meta.fell_back or not full_narrative.strip():
+                stream_meta.fell_back = True
+                full_narrative = generate_fallback_narrative(
+                    location, observation, signals, hypotheses, open_questions
+                )
+                if first_text_ms is None:
+                    first_text_ms = (time.perf_counter() - t_start) * 1000
             evidence_payload = {
                 "location": location,
                 "observation": observation,
@@ -392,12 +399,18 @@ async def stream_why_explanation(
                 "open_questions": open_questions,
                 "narrative": full_narrative
             }
-            set_cached_narrative(cache_key, full_narrative, evidence_payload)
+            # Transient generation errors should not poison the next request.
+            if not stream_meta.fell_back:
+                set_cached_narrative(cache_key, full_narrative, evidence_payload)
             why_event_id = _record_stream()
             # Run non-blocking narrative judge check in background; it writes
             # the verdict back to the why_events row captured above.
-            _schedule_background(_async_judge_streamed_narrative(evidence_payload, full_narrative, cache_key, why_event_id))
+            if not stream_meta.fell_back:
+                _schedule_background(_async_judge_streamed_narrative(evidence_payload, full_narrative, cache_key, why_event_id))
 
-        yield f"event: complete\ndata: {json.dumps({'narrative': full_narrative, 'execution_trace': execution_trace, 'coverage': coverage_for_location(location, observation)})}\n\n"
+        completion_ms = (time.perf_counter() - t_start) * 1000
+        yield f"event: complete\ndata: {json.dumps({'narrative': full_narrative, 'completion_ms': completion_ms, 'fallback_used': stream_meta.fell_back or cached_fallback, 'execution_trace': execution_trace, 'coverage': coverage_for_location(location, observation)})}\n\n"
 
-    return StreamingResponse(sse_event_generator(), media_type="text/event-stream")
+    return StreamingResponse(sse_event_generator(), media_type="text/event-stream", headers={
+        "X-Accel-Buffering": "no", "Cache-Control": "no-cache, no-transform",
+    })

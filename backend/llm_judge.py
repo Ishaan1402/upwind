@@ -44,10 +44,12 @@ class JudgeResult:
     judge_model: Optional[str] = None
     judge_input_tokens: int = 0
     judge_output_tokens: int = 0
+    grounded: Optional[bool] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "verdict": self.verdict,
+            "grounded": self.grounded,
             "reasoning": self.reasoning,
             "hallucinations": self.hallucinations,
             "leaked_jargon": self.leaked_jargon,
@@ -128,6 +130,8 @@ async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> J
             leaked_jargon=[],
         )
 
+    # A candidate cannot serve as evidence for its own claims.
+    evidence_payload = {k:v for k,v in evidence_payload.items() if k != "narrative"}
     models_to_try: List[str] = []
     for model in (DEFAULT_JUDGE_MODEL, FALLBACK_JUDGE_MODEL):
         if model and model not in models_to_try:
@@ -168,6 +172,7 @@ async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> J
             verdict.setdefault("verdict", "unknown")
             return JudgeResult(
                 verdict=verdict["verdict"],
+                grounded=verdict.get("grounded") if type(verdict.get("grounded")) is bool else None,
                 reasoning=verdict.get("reasoning") or "",
                 hallucinations=verdict.get("hallucinations") or [],
                 leaked_jargon=verdict.get("leaked_jargon") or [],

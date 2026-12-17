@@ -247,7 +247,7 @@ async def iter_evidence_signals(
         events.put_nowait(_start(step))
         t0 = time.perf_counter()
         try:
-            result = await coro
+            result = await asyncio.wait_for(coro, timeout=5)
         except Exception:
             result = None
         dur = (time.perf_counter() - t0) * 1000
@@ -261,7 +261,7 @@ async def iter_evidence_signals(
         events.put_nowait(_start("weather_vector"))
         t0 = time.perf_counter()
         try:
-            weather = await fetch_openmeteo_weather(lat, lon)
+            weather = await asyncio.wait_for(fetch_openmeteo_weather(lat, lon), timeout=3)
         except Exception:
             weather = None
         dur = (time.perf_counter() - t0) * 1000
@@ -273,7 +273,7 @@ async def iter_evidence_signals(
         events.put_nowait(_start("web_search"))
         t0 = time.perf_counter()
         try:
-            name = await search_fire_incident_name(state, city, lat, lon)
+            name = await asyncio.wait_for(search_fire_incident_name(state, city, lat, lon), timeout=3)
         except Exception:
             name = None
         dur = (time.perf_counter() - t0) * 1000

@@ -12,10 +12,6 @@ on:
         description: 'Candidate judge model to compare against the default'
         required: false
         default: 'openai/gpt-oss-20b'
-      min_pass:
-        description: 'Minimum scenarios that must pass (0-7) before the job fails'
-        required: false
-        default: '4'
 
 concurrency:
   group: narrative-eval
@@ -47,17 +43,18 @@ jobs:
           test -n "$DEEPSEEK_API_KEY" || { echo "::error::DEEPSEEK_API_KEY secret is not set in GitHub"; exit 1; }
           test -n "$GROQ_API_KEY" || { echo "::error::GROQ_API_KEY secret is not set in GitHub"; exit 1; }
 
-      - name: Run corpus eval
+      - name: Run release grounding gate
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python -m backend.eval corpus --out corpus.json
+        run: python -m backend.release_eval
 
       - name: Judge compare
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python -m backend.eval judge-compare --model "${{ inputs.judge_model || 'openai/gpt-oss-20b' }}" --out compare.json
+          ALT_JUDGE: ${{ inputs.judge_model || 'openai/gpt-oss-20b' }}
+        run: python -m backend.eval judge-compare --model "$ALT_JUDGE" --out compare.json
 
       - name: Judge validation against known labels
         env:
@@ -80,41 +77,15 @@ jobs:
           name: eval-results
           path: |
             corpus.json
+            controls.json
+            quality.json
             compare.json
             validation.json
             workflow_status.json
 
-      - name: Check pass-rate threshold and summarize
-        env:
-          MIN_PASS: ${{ inputs.min_pass || '4' }}
-        run: |
-          python - <<'PY'
-          import json
-          import os
-
-          results = json.load(open("corpus.json"))
-          passed = sum(1 for r in results if r["verdict"].get("verdict") == "pass")
-          min_pass = int(os.environ["MIN_PASS"])
-          rows = "".join(
-              f"| {r['scenario']} | {r['verdict'].get('verdict')} | "
-              f"{r['verdict'].get('judge_model')} | "
-              f"{(r['verdict'].get('reasoning') or '')[:80].replace(chr(10), ' ')} |\n"
-              for r in results
-          )
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-              f.write(f"## Narrative eval: {passed}/{len(results)} passed\n\n")
-              f.write("| scenario | verdict | judge model | reasoning |\n|---|---|---|---|\n")
-              f.write(rows)
-          print(f"passed={passed}/{len(results)} (minimum {min_pass})")
-          if passed < min_pass:
-              print("::error::Narrative pass rate below threshold")
-              raise SystemExit(1)
-          PY
-
   publish-dashboard:
     name: Publish dashboard to VM
     needs: corpus-eval
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -162,10 +133,10 @@ jobs:
           REMOTE='set -e
           mkdir -p ~/eval-www
           cd ~/upwind
-          git pull origin main --ff-only
           ./venv/bin/python -m backend.eval stats --out /tmp/eval_stats.json
           ./venv/bin/python -m backend.eval rule-judge --out /tmp/eval_rule_hits.json
           ./venv/bin/python -m backend.metrics report --days 30 --out /tmp/eval_metrics.json
+          ./venv/bin/python -c "import json; print(json.load(open(\"/tmp/eval_metrics.json\")).get(\"delivery\"))"
           ./venv/bin/python -m backend.metrics rollup
           ./venv/bin/python -m backend.metrics prune
           ARGS=""

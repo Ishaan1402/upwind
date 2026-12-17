@@ -52,6 +52,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
   const [hypotheses, setHypotheses] = useState<HypothesisItem[]>([]);
   const [streamedNarrative, setStreamedNarrative] = useState<string>('');
   const [isStreamingLLM, setIsStreamingLLM] = useState<boolean>(false);
+  const [retry, setRetry] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   // Drag gesture state for mobile bottom sheet
@@ -167,12 +168,14 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
       onComplete: (data) => {
         setIsStreamingLLM(false);
         if (data.narrative) {
-          setStreamedNarrative(prev => prev || data.narrative);
+          setStreamedNarrative(data.narrative);
+          if (data.completion_ms) setTotalWallMs(data.completion_ms);
         }
         if (location) trackEvent('briefing_completed', locationDetail(location));
       },
       onError: (err) => {
         setIsStreamingLLM(false);
+        setStreamedNarrative('');
         setError(err.message || 'Error streaming live evidence explanation.');
       }
     }, observationToken);
@@ -180,7 +183,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
     return () => {
       closeStream();
     };
-  }, [isOpen, location, observation, observationToken]);
+  }, [isOpen, location, observation, observationToken, retry]);
 
   if (!isOpen) return null;
 
@@ -251,7 +254,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
               >
                 <div className="trace-bar-title">
                   <CheckCircle2 size={16} className="text-emerald-400" />
-                  <span>{completedCount} Data Sources Checked</span>
+                  <span>{completedCount} Steps completed</span>
                   <span className="trace-bar-badge">{totalWallMs > 0 ? `${(totalWallMs / 1000).toFixed(1)}s` : 'Real-time'}</span>
                 </div>
                 <div className="flex items-center gap-1 text-zinc-400" style={{ fontSize: '0.75rem' }}>
@@ -332,7 +335,8 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
           {error && (
             <div className="drawer-state-container text-red-400">
               <AlertCircle size={32} />
-              <p className="state-text">{error}</p>
+              <p className="state-text" role="alert">{error}</p>
+              <button type="button" onClick={() => setRetry(n => n + 1)}>Retry explanation</button>
             </div>
           )}
 

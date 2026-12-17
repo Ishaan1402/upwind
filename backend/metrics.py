@@ -105,6 +105,8 @@ def record_why(
     fallback_used: bool = False,
     gatekeeper_retries: int = 0,
     db_path: str = DB_PATH,
+    first_text_ms: Optional[float] = None,
+    completion_ms: Optional[float] = None,
 ) -> Optional[int]:
     """Record one Why explanation; returns the new row id (None on failure).
 
@@ -118,8 +120,8 @@ def record_why(
                 "(ts, endpoint, cache_hit, llm_generated, llm_cost_usd, judge_verdict, "
                 " country_code, loc_key, total_ms, top_hypothesis, top_confidence, "
                 " llm_input_tokens, llm_output_tokens, judge_input_tokens, judge_output_tokens, "
-                " fallback_used, gatekeeper_retries) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " fallback_used, gatekeeper_retries, first_text_ms, completion_ms) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     _utcnow_iso(),
                     endpoint,
@@ -137,7 +139,7 @@ def record_why(
                     int(judge_input_tokens) if judge_input_tokens is not None else None,
                     int(judge_output_tokens) if judge_output_tokens is not None else None,
                     int(bool(fallback_used)),
-                    int(gatekeeper_retries or 0),
+                    int(gatekeeper_retries or 0), first_text_ms, completion_ms,
                 ),
             )
             row_id = cursor.lastrowid
@@ -154,6 +156,7 @@ def update_why_verdict(
     judge_input_tokens: Optional[int] = None,
     judge_output_tokens: Optional[int] = None,
     db_path: str = DB_PATH,
+    cache_replaced: Optional[bool] = None,
 ) -> None:
     """Write an async judge result back to a why_events row. Never raises."""
     if why_event_id is None:
@@ -161,13 +164,13 @@ def update_why_verdict(
     try:
         with _db(db_path) as conn:
             conn.execute(
-                "UPDATE why_events SET judge_verdict = ?, judge_input_tokens = ?, judge_output_tokens = ? "
+                "UPDATE why_events SET judge_verdict = ?, judge_input_tokens = ?, judge_output_tokens = ?, cache_replaced = ? "
                 "WHERE id = ?",
                 (
                     verdict,
                     int(judge_input_tokens) if judge_input_tokens is not None else None,
                     int(judge_output_tokens) if judge_output_tokens is not None else None,
-                    int(why_event_id),
+                    cache_replaced, int(why_event_id),
                 ),
             )
             conn.commit()
@@ -512,8 +515,31 @@ def report(days: int = 30, db_path: str = DB_PATH) -> Dict[str, Any]:
     ``performance.percentiles_note``.
     """
     if days <= METRICS_RETENTION_DAYS:
-        return _report_raw(days, db_path)
-    return _report_hybrid(days, db_path, METRICS_RETENTION_DAYS)
+        result = _report_raw(days, db_path)
+    else:
+        result = _report_hybrid(days, db_path, METRICS_RETENTION_DAYS)
+    # Old rows timed evidence collection only. Never mix them into delivery latency.
+    window = min(days, METRICS_RETENTION_DAYS)
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=window)).isoformat(timespec="seconds")
+    with _db(db_path) as conn:
+        rows = conn.execute(
+            "SELECT endpoint, first_text_ms, completion_ms, fallback_used, cache_replaced, cache_hit "
+            "FROM why_events WHERE ts >= ? AND completion_ms IS NOT NULL", (cutoff,)
+        ).fetchall()
+    result["delivery"] = {"raw_days": window, "endpoints": {}}
+    for endpoint in ("/api/why", "/api/why/stream"):
+        group = [r for r in rows if r[0] == endpoint]
+        first = [r[1] for r in group if r[1] is not None]
+        fallbacks = sum(r[3] for r in group)
+        result["delivery"]["endpoints"][endpoint] = {
+            "completed": len(group), "first_text_samples": len(first),
+            "first_text_p95_ms": _percentile(first, 0.95),
+            "completion_p95_ms": _percentile([r[2] for r in group], 0.95),
+            "fallback_served": fallbacks, "fallback_rate": _rate(fallbacks, len(group)),
+            "cached_fallback_served": sum(r[3] for r in group if r[5]),
+            "posthoc_cache_replacements": sum(bool(r[4]) for r in group),
+        }
+    return result
 
 
 def _report_raw(days: int, db_path: str) -> Dict[str, Any]:

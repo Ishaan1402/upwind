@@ -39,8 +39,8 @@ async def get_aqi(
 
     # Fetch AirNow (primary, US only) and Open-Meteo (global fallback)
     airnow_res, openmeteo_res = await asyncio.gather(
-        fetch_airnow_observation(target_lat, target_lon) if use_airnow else _empty(),
-        fetch_openmeteo_aqi(target_lat, target_lon),
+        asyncio.wait_for(fetch_airnow_observation(target_lat, target_lon), 4) if use_airnow else _empty(),
+        asyncio.wait_for(fetch_openmeteo_aqi(target_lat, target_lon), 4),
         return_exceptions=True,
     )
 

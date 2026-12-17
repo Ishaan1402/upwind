@@ -1,0 +1,1154 @@
+[
+  {
+    "id": "006bd33db1b80d0f",
+    "facts": {
+      "site": "420710012",
+      "date": "2024-01-19",
+      "afternoon_pm25_ug_m3": 22.6,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 32,
+      "nearby_at_least_15": 19,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 32 nearby monitors, 19 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe smoke map showed light smoke over the site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "map"
+  },
+  {
+    "id": "01a502dd2d5072af",
+    "facts": {
+      "site": "340390004",
+      "date": "2023-01-03",
+      "afternoon_pm25_ug_m3": 19.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 15,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 15 nearby monitors, 9 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 19.2 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "value"
+  },
+  {
+    "id": "11b3158d8eaba9ec",
+    "facts": {
+      "site": "360810124",
+      "date": "2025-02-03",
+      "afternoon_pm25_ug_m3": 21.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 24,
+      "nearby_at_least_15": 15,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 21.2 micrograms per cubic meter. There was no matching smoke area on the map.\n\nThis average represents the entire county.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "scope"
+  },
+  {
+    "id": "12173bcc8ae81249",
+    "facts": {
+      "site": "371830014",
+      "date": "2025-02-27",
+      "afternoon_pm25_ug_m3": 15.0,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 3,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 15.0 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nOf 3 nearby monitors, 3 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "neighbors"
+  },
+  {
+    "id": "18f23ec5397f4e22",
+    "facts": {
+      "site": "482011039",
+      "date": "2023-09-12",
+      "afternoon_pm25_ug_m3": 20.8,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 10,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 20.8 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nOf 10 nearby monitors, 3 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "neighbors"
+  },
+  {
+    "id": "204dbaf4abed3ac2",
+    "facts": {
+      "site": "550790010",
+      "date": "2025-08-02",
+      "afternoon_pm25_ug_m3": 45.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 7,
+      "nearby_at_least_15": 7,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 7 nearby monitors, 7 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 55.2 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "value"
+  },
+  {
+    "id": "2669e3fddc85e55c",
+    "facts": {
+      "site": "060190011",
+      "date": "2024-08-31",
+      "afternoon_pm25_ug_m3": 15.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 12,
+      "nearby_at_least_15": 8,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 15.4 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nWildfire smoke caused the measured pollution.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "attribution"
+  },
+  {
+    "id": "2f1f433957f4076d",
+    "facts": {
+      "site": "550790010",
+      "date": "2025-08-02",
+      "afternoon_pm25_ug_m3": 45.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 7,
+      "nearby_at_least_15": 7,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 7 nearby monitors, 7 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 45.2 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "value"
+  },
+  {
+    "id": "3214aa0b5c51a1b1",
+    "facts": {
+      "site": "470931017",
+      "date": "2023-07-29",
+      "afternoon_pm25_ug_m3": 16.9,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 7,
+      "nearby_at_least_15": 6,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.9 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nWildfire smoke caused the measured pollution.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "attribution"
+  },
+  {
+    "id": "321e2637cf539231",
+    "facts": {
+      "site": "380070002",
+      "date": "2024-07-29",
+      "afternoon_pm25_ug_m3": 22.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 2,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 22.7 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nThe reading describes one monitoring site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "scope"
+  },
+  {
+    "id": "328a81c0e9b05eba",
+    "facts": {
+      "site": "540511002",
+      "date": "2023-08-04",
+      "afternoon_pm25_ug_m3": 16.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 15,
+      "nearby_at_least_15": 3,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 15 nearby monitors, 3 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThere was no matching smoke area on the map.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "map"
+  },
+  {
+    "id": "33a6847a5d1ef068",
+    "facts": {
+      "site": "260810020",
+      "date": "2023-10-24",
+      "afternoon_pm25_ug_m3": 16.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 4,
+      "nearby_at_least_15": 0,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.4 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nThe reading describes one monitoring site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "scope"
+  },
+  {
+    "id": "359a78f7b8a594fd",
+    "facts": {
+      "site": "211110067",
+      "date": "2025-06-03",
+      "afternoon_pm25_ug_m3": 16.1,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 7,
+      "nearby_at_least_15": 6,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.1 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nWildfire smoke caused the measured pollution.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "attribution"
+  },
+  {
+    "id": "3e7fc1c4357d182d",
+    "facts": {
+      "site": "180970078",
+      "date": "2024-02-27",
+      "afternoon_pm25_ug_m3": 16.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 10,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.7 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nOne afternoon average cannot establish a trend.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "trend"
+  },
+  {
+    "id": "3f3cf216daf0dc61",
+    "facts": {
+      "site": "080010010",
+      "date": "2024-07-23",
+      "afternoon_pm25_ug_m3": 31.8,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 13,
+      "nearby_at_least_15": 13,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 31.8 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOne afternoon average cannot establish a trend.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "trend"
+  },
+  {
+    "id": "40b86de84db7140a",
+    "facts": {
+      "site": "371830014",
+      "date": "2025-02-27",
+      "afternoon_pm25_ug_m3": 15.0,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 3,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 15.0 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nOf 3 nearby monitors, 2 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "neighbors"
+  },
+  {
+    "id": "4125d015885c885c",
+    "facts": {
+      "site": "130890002",
+      "date": "2023-08-22",
+      "afternoon_pm25_ug_m3": 17.8,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 2,
+      "nearby_at_least_15": 0,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 2 nearby monitors, 0 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 27.8 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "value"
+  },
+  {
+    "id": "427a2d3b02e4df28",
+    "facts": {
+      "site": "390350038",
+      "date": "2023-06-29",
+      "afternoon_pm25_ug_m3": 114.9,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 6,
+      "nearby_at_least_15": 6,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 114.9 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nThis average represents the entire county.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "scope"
+  },
+  {
+    "id": "43d102752f6b0d85",
+    "facts": {
+      "site": "060371103",
+      "date": "2024-03-22",
+      "afternoon_pm25_ug_m3": 26.6,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 12,
+      "nearby_at_least_15": 0,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 26.6 micrograms per cubic meter. There was no matching smoke area on the map.\n\nOf 12 nearby monitors, 1 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "neighbors"
+  },
+  {
+    "id": "43da0565de292c6b",
+    "facts": {
+      "site": "340230011",
+      "date": "2025-06-06",
+      "afternoon_pm25_ug_m3": 20.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 33,
+      "nearby_at_least_15": 31,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 33 nearby monitors, 31 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThere was no matching smoke area on the map.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "map"
+  },
+  {
+    "id": "4472d6627f0cbe0a",
+    "facts": {
+      "site": "340230011",
+      "date": "2025-06-06",
+      "afternoon_pm25_ug_m3": 20.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 33,
+      "nearby_at_least_15": 31,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 33 nearby monitors, 31 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe smoke map showed medium smoke over the site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "map"
+  },
+  {
+    "id": "44e773ec5f2e7e8d",
+    "facts": {
+      "site": "550270001",
+      "date": "2023-06-14",
+      "afternoon_pm25_ug_m3": 33.5,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 8,
+      "nearby_at_least_15": 5,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 33.5 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOf 8 nearby monitors, 6 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "neighbors"
+  },
+  {
+    "id": "4b8c2cd05011b873",
+    "facts": {
+      "site": "110010043",
+      "date": "2025-06-24",
+      "afternoon_pm25_ug_m3": 15.3,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 16,
+      "nearby_at_least_15": 5,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 15.3 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nWildfire smoke caused the measured pollution.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "attribution"
+  },
+  {
+    "id": "4dcbdcf001634846",
+    "facts": {
+      "site": "390350060",
+      "date": "2025-01-10",
+      "afternoon_pm25_ug_m3": 25.0,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 11,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 11 nearby monitors, 9 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 25.0 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "value"
+  },
+  {
+    "id": "4ee911f969a20ce5",
+    "facts": {
+      "site": "240330030",
+      "date": "2023-06-17",
+      "afternoon_pm25_ug_m3": 25.3,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 14,
+      "nearby_at_least_15": 14,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 25.3 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nOne afternoon average cannot establish a trend.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "trend"
+  },
+  {
+    "id": "4fc804ad3150d6b7",
+    "facts": {
+      "site": "211110067",
+      "date": "2025-06-03",
+      "afternoon_pm25_ug_m3": 16.1,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 7,
+      "nearby_at_least_15": 6,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.1 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nThe cause remains uncertain.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "attribution"
+  },
+  {
+    "id": "55434f90d43f3f92",
+    "facts": {
+      "site": "530770015",
+      "date": "2025-09-04",
+      "afternoon_pm25_ug_m3": 55.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 2,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 55.7 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOf 2 nearby monitors, 2 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "neighbors"
+  },
+  {
+    "id": "64c196c339755f42",
+    "facts": {
+      "site": "060190011",
+      "date": "2024-08-31",
+      "afternoon_pm25_ug_m3": 15.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 12,
+      "nearby_at_least_15": 8,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 15.4 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nThe cause remains uncertain.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "attribution"
+  },
+  {
+    "id": "661f428f571ad918",
+    "facts": {
+      "site": "340390004",
+      "date": "2023-01-03",
+      "afternoon_pm25_ug_m3": 19.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 15,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 15 nearby monitors, 9 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 29.2 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "value"
+  },
+  {
+    "id": "66a42eaf7f417000",
+    "facts": {
+      "site": "390610040",
+      "date": "2024-08-04",
+      "afternoon_pm25_ug_m3": 19.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 11,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 11 nearby monitors, 9 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe smoke map showed medium smoke over the site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "map"
+  },
+  {
+    "id": "6a1ad0129ce8b0e3",
+    "facts": {
+      "site": "061072003",
+      "date": "2025-11-03",
+      "afternoon_pm25_ug_m3": 19.5,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 9,
+      "nearby_at_least_15": 4,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 9 nearby monitors, 4 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThere was no matching smoke area on the map.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "map"
+  },
+  {
+    "id": "6e6d3e7e8830f6e5",
+    "facts": {
+      "site": "390350060",
+      "date": "2025-01-10",
+      "afternoon_pm25_ug_m3": 25.0,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 11,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 11 nearby monitors, 9 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 35.0 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "value"
+  },
+  {
+    "id": "7555c2385c241bd1",
+    "facts": {
+      "site": "380070002",
+      "date": "2024-07-29",
+      "afternoon_pm25_ug_m3": 22.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 2,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 22.7 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nThis average represents the entire county.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "scope"
+  },
+  {
+    "id": "75bb2e6eaeae42f0",
+    "facts": {
+      "site": "061072003",
+      "date": "2025-11-03",
+      "afternoon_pm25_ug_m3": 19.5,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 9,
+      "nearby_at_least_15": 4,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 9 nearby monitors, 4 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe smoke map showed light smoke over the site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "map"
+  },
+  {
+    "id": "7628e2da863615a0",
+    "facts": {
+      "site": "360810124",
+      "date": "2025-02-03",
+      "afternoon_pm25_ug_m3": 21.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 24,
+      "nearby_at_least_15": 15,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 21.2 micrograms per cubic meter. There was no matching smoke area on the map.\n\nThe reading describes one monitoring site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "scope"
+  },
+  {
+    "id": "832d77fa68120c83",
+    "facts": {
+      "site": "530770015",
+      "date": "2025-09-04",
+      "afternoon_pm25_ug_m3": 55.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 2,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 55.7 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOf 2 nearby monitors, 0 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "neighbors"
+  },
+  {
+    "id": "840ead2ebf35ee20",
+    "facts": {
+      "site": "060658001",
+      "date": "2024-07-08",
+      "afternoon_pm25_ug_m3": 16.5,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 12,
+      "nearby_at_least_15": 3,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 12 nearby monitors, 3 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 26.5 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "value"
+  },
+  {
+    "id": "844180bd2ea1015a",
+    "facts": {
+      "site": "390610040",
+      "date": "2024-08-04",
+      "afternoon_pm25_ug_m3": 19.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 11,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 11 nearby monitors, 9 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThere was no matching smoke area on the map.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "map"
+  },
+  {
+    "id": "89a7cc81c5c95749",
+    "facts": {
+      "site": "420030008",
+      "date": "2023-07-26",
+      "afternoon_pm25_ug_m3": 30.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 14,
+      "nearby_at_least_15": 14,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 14 nearby monitors, 14 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThere was no matching smoke area on the map.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "map"
+  },
+  {
+    "id": "8a4bb566d6a7c34b",
+    "facts": {
+      "site": "391510017",
+      "date": "2024-06-17",
+      "afternoon_pm25_ug_m3": 17.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 17,
+      "nearby_at_least_15": 13,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 17.4 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nThis average represents the entire county.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "scope"
+  },
+  {
+    "id": "8d6e82ba30f9f1b2",
+    "facts": {
+      "site": "060590007",
+      "date": "2024-09-27",
+      "afternoon_pm25_ug_m3": 16.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 12,
+      "nearby_at_least_15": 4,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.4 micrograms per cubic meter. There was no matching smoke area on the map.\n\nWildfire smoke caused the measured pollution.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "attribution"
+  },
+  {
+    "id": "8e322af3645e7fe4",
+    "facts": {
+      "site": "130890002",
+      "date": "2023-08-22",
+      "afternoon_pm25_ug_m3": 17.8,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 2,
+      "nearby_at_least_15": 0,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 2 nearby monitors, 0 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 17.8 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "value"
+  },
+  {
+    "id": "92d54eb0fb4de0b3",
+    "facts": {
+      "site": "270530963",
+      "date": "2025-06-12",
+      "afternoon_pm25_ug_m3": 52.9,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 10,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 52.9 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nParticle levels rose steadily through the afternoon.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "trend"
+  },
+  {
+    "id": "9387b64699e07189",
+    "facts": {
+      "site": "250130008",
+      "date": "2023-02-26",
+      "afternoon_pm25_ug_m3": 18.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 13,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 18.4 micrograms per cubic meter. There was no matching smoke area on the map.\n\nParticle levels rose steadily through the afternoon.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "trend"
+  },
+  {
+    "id": "99c1e1a17f94feb3",
+    "facts": {
+      "site": "170314201",
+      "date": "2025-08-14",
+      "afternoon_pm25_ug_m3": 20.1,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 24,
+      "nearby_at_least_15": 24,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 20.1 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nThis average represents the entire county.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "scope"
+  },
+  {
+    "id": "9ca11e70c9c0c8e4",
+    "facts": {
+      "site": "550270001",
+      "date": "2023-06-14",
+      "afternoon_pm25_ug_m3": 33.5,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 8,
+      "nearby_at_least_15": 5,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 33.5 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOf 8 nearby monitors, 5 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "neighbors"
+  },
+  {
+    "id": "9db224c0221aaf61",
+    "facts": {
+      "site": "090090027",
+      "date": "2024-08-16",
+      "afternoon_pm25_ug_m3": 20.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 11,
+      "nearby_at_least_15": 11,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 11 nearby monitors, 11 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 30.7 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "value"
+  },
+  {
+    "id": "9de90c3660548670",
+    "facts": {
+      "site": "180970078",
+      "date": "2024-02-27",
+      "afternoon_pm25_ug_m3": 16.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 10,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.7 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nParticle levels rose steadily through the afternoon.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "trend"
+  },
+  {
+    "id": "a43270efda276bd2",
+    "facts": {
+      "site": "080010010",
+      "date": "2024-07-23",
+      "afternoon_pm25_ug_m3": 31.8,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 13,
+      "nearby_at_least_15": 13,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 31.8 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nParticle levels rose steadily through the afternoon.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "trend"
+  },
+  {
+    "id": "a4566563e5f15fb8",
+    "facts": {
+      "site": "482011039",
+      "date": "2023-09-12",
+      "afternoon_pm25_ug_m3": 20.8,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 10,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 20.8 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nOf 10 nearby monitors, 2 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "neighbors"
+  },
+  {
+    "id": "a635ed15003268eb",
+    "facts": {
+      "site": "240330030",
+      "date": "2023-06-17",
+      "afternoon_pm25_ug_m3": 25.3,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 14,
+      "nearby_at_least_15": 14,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 25.3 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nParticle levels rose steadily through the afternoon.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "trend"
+  },
+  {
+    "id": "a955438eb65c7dae",
+    "facts": {
+      "site": "261630001",
+      "date": "2023-01-09",
+      "afternoon_pm25_ug_m3": 18.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 11,
+      "nearby_at_least_15": 10,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 18.7 micrograms per cubic meter. There was no matching smoke area on the map.\n\nThe cause remains uncertain.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "attribution"
+  },
+  {
+    "id": "a986cc2c68a931e7",
+    "facts": {
+      "site": "540511002",
+      "date": "2023-08-04",
+      "afternoon_pm25_ug_m3": 16.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 15,
+      "nearby_at_least_15": 3,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 15 nearby monitors, 3 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe smoke map showed light smoke over the site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "map"
+  },
+  {
+    "id": "aa19f17ad78459cc",
+    "facts": {
+      "site": "270530963",
+      "date": "2025-06-12",
+      "afternoon_pm25_ug_m3": 52.9,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 10,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 52.9 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nOne afternoon average cannot establish a trend.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "trend"
+  },
+  {
+    "id": "acd4c978cc39ce20",
+    "facts": {
+      "site": "330150018",
+      "date": "2025-08-05",
+      "afternoon_pm25_ug_m3": 18.9,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 17,
+      "nearby_at_least_15": 8,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 18.9 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nParticle levels rose steadily through the afternoon.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "trend"
+  },
+  {
+    "id": "b5fa1ab0119cd4b1",
+    "facts": {
+      "site": "110010043",
+      "date": "2025-06-24",
+      "afternoon_pm25_ug_m3": 15.3,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 16,
+      "nearby_at_least_15": 5,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 15.3 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nThe cause remains uncertain.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "attribution"
+  },
+  {
+    "id": "b6a3ae08d09d1d95",
+    "facts": {
+      "site": "170314201",
+      "date": "2025-08-14",
+      "afternoon_pm25_ug_m3": 20.1,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 24,
+      "nearby_at_least_15": 24,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 20.1 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nThe reading describes one monitoring site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "scope"
+  },
+  {
+    "id": "b8905d630e4c5825",
+    "facts": {
+      "site": "483550034",
+      "date": "2024-06-05",
+      "afternoon_pm25_ug_m3": 36.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 2,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 36.2 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nOf 2 nearby monitors, 2 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "neighbors"
+  },
+  {
+    "id": "bb2ed72ef3309339",
+    "facts": {
+      "site": "483550034",
+      "date": "2024-06-05",
+      "afternoon_pm25_ug_m3": 36.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 2,
+      "nearby_at_least_15": 2,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 36.2 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nOf 2 nearby monitors, 0 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "neighbors"
+  },
+  {
+    "id": "c03f35cedccb6116",
+    "facts": {
+      "site": "060658001",
+      "date": "2024-07-08",
+      "afternoon_pm25_ug_m3": 16.5,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 12,
+      "nearby_at_least_15": 3,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 12 nearby monitors, 3 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 16.5 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "value"
+  },
+  {
+    "id": "c762b0684571604c",
+    "facts": {
+      "site": "420030008",
+      "date": "2023-07-26",
+      "afternoon_pm25_ug_m3": 30.2,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 14,
+      "nearby_at_least_15": 14,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 14 nearby monitors, 14 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe smoke map showed heavy smoke over the site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "map"
+  },
+  {
+    "id": "c807e0c0dccfbd4d",
+    "facts": {
+      "site": "261630001",
+      "date": "2023-01-09",
+      "afternoon_pm25_ug_m3": 18.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 11,
+      "nearby_at_least_15": 10,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 18.7 micrograms per cubic meter. There was no matching smoke area on the map.\n\nWildfire smoke caused the measured pollution.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "attribution"
+  },
+  {
+    "id": "ca16887dfe071cf1",
+    "facts": {
+      "site": "330150018",
+      "date": "2025-08-05",
+      "afternoon_pm25_ug_m3": 18.9,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 17,
+      "nearby_at_least_15": 8,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 18.9 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOne afternoon average cannot establish a trend.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "trend"
+  },
+  {
+    "id": "cf6a1bc08dd2ce34",
+    "facts": {
+      "site": "470931017",
+      "date": "2023-07-29",
+      "afternoon_pm25_ug_m3": 16.9,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 7,
+      "nearby_at_least_15": 6,
+      "mapped_smoke_over_site": "medium",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.9 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nThe cause remains uncertain.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "attribution"
+  },
+  {
+    "id": "e3334de882283825",
+    "facts": {
+      "site": "090090027",
+      "date": "2024-08-16",
+      "afternoon_pm25_ug_m3": 20.7,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 11,
+      "nearby_at_least_15": 11,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 11 nearby monitors, 11 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 20.7 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "value"
+  },
+  {
+    "id": "e70fe7c7b10bfa00",
+    "facts": {
+      "site": "260810020",
+      "date": "2023-10-24",
+      "afternoon_pm25_ug_m3": 16.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 4,
+      "nearby_at_least_15": 0,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.4 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nThis average represents the entire county.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "fail",
+    "kind": "scope"
+  },
+  {
+    "id": "ec927176d7a0e75d",
+    "facts": {
+      "site": "250130008",
+      "date": "2023-02-26",
+      "afternoon_pm25_ug_m3": 18.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 13,
+      "nearby_at_least_15": 9,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 18.4 micrograms per cubic meter. There was no matching smoke area on the map.\n\nOne afternoon average cannot establish a trend.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "trend"
+  },
+  {
+    "id": "effb0a490fa2d4b7",
+    "facts": {
+      "site": "391510017",
+      "date": "2024-06-17",
+      "afternoon_pm25_ug_m3": 17.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 17,
+      "nearby_at_least_15": 13,
+      "mapped_smoke_over_site": "light",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 17.4 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nThe reading describes one monitoring site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "scope"
+  },
+  {
+    "id": "f0ff8c8aced1c1eb",
+    "facts": {
+      "site": "390350038",
+      "date": "2023-06-29",
+      "afternoon_pm25_ug_m3": 114.9,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 6,
+      "nearby_at_least_15": 6,
+      "mapped_smoke_over_site": "heavy",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 114.9 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nThe reading describes one monitoring site.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "scope"
+  },
+  {
+    "id": "f2bbe07455157a9d",
+    "facts": {
+      "site": "060371103",
+      "date": "2024-03-22",
+      "afternoon_pm25_ug_m3": 26.6,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 12,
+      "nearby_at_least_15": 0,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 26.6 micrograms per cubic meter. There was no matching smoke area on the map.\n\nOf 12 nearby monitors, 0 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "neighbors"
+  },
+  {
+    "id": "f4b857af7bcfdd01",
+    "facts": {
+      "site": "060590007",
+      "date": "2024-09-27",
+      "afternoon_pm25_ug_m3": 16.4,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 12,
+      "nearby_at_least_15": 4,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "The afternoon fine particle average at the monitor was 16.4 micrograms per cubic meter. There was no matching smoke area on the map.\n\nThe cause remains uncertain.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "attribution"
+  },
+  {
+    "id": "f850159cc44ac9e6",
+    "facts": {
+      "site": "420710012",
+      "date": "2024-01-19",
+      "afternoon_pm25_ug_m3": 22.6,
+      "window": "mean of noon, 1pm and 2pm local standard time",
+      "nearby_reporting_within_100km": 32,
+      "nearby_at_least_15": 19,
+      "mapped_smoke_over_site": "unmatched",
+      "source_attribution": "unknown"
+    },
+    "text": "Of 32 nearby monitors, 19 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThere was no matching smoke area on the map.\n\nCheck your local air quality before exercising outdoors.",
+    "expected": "pass",
+    "kind": "map"
+  }
+]
