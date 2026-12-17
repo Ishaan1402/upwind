@@ -166,3 +166,18 @@ def test_prevents_partial_generation_being_marked_success(monkeypatch):
 
     assert asyncio.run(collect()) == ["cut off"]
     assert meta.fell_back
+
+
+def test_claim_audit_cannot_hide_a_contradiction_behind_a_pass():
+    from backend.llm_judge import _grounding
+
+    ok = {"claim": "air", "evidence": "AQI 23", "supported": True}
+    wrong = {"claim": "all sites", "evidence": "two of three", "supported": False}
+    for cases, expected in [
+        ([ok], True),
+        ([ok, wrong], False),
+        ([dict(ok, evidence="missing")], False),
+        ([dict(ok, supported="false")], None),
+        ([], None),
+    ]:
+        assert _grounding({"checks": cases, "grounded": True})[0] is expected
