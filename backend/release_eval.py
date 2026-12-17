@@ -106,6 +106,15 @@ def evaluate(rows, challenges, selection):
     }
 
 
+async def _rate_aware_judge(payload, text):
+    """Retry only a transport quota failure. Never reroll a judgment."""
+    verdict = await judge_narrative(payload, text)
+    if verdict.verdict == "unknown" and "429" in verdict.reasoning:
+        await asyncio.sleep(65)
+        verdict = await judge_narrative(payload, text)
+    return verdict
+
+
 async def run():
     day = datetime.now(timezone.utc).date()
     selection = select_pairs(day.toordinal())
@@ -129,7 +138,7 @@ async def run():
             "hypotheses": hypotheses,
             "open_questions": questions,
         }
-        verdict = await judge_narrative(payload, text)
+        verdict = await _rate_aware_judge(payload, text)
         rows.append(
             {
                 "scenario": case["name"],
@@ -140,8 +149,10 @@ async def run():
             }
         )
         Path("corpus.json").write_text(json.dumps(rows, indent=2))
+        # Leave time for the fallback model's per-minute token budget.
+        await asyncio.sleep(15)
     for c in selection:
-        result = await judge_narrative({"signals": c["facts"]}, c["text"])
+        result = await _rate_aware_judge({"signals": c["facts"]}, c["text"])
         controls.append(
             {
                 "id": c["id"],
@@ -151,6 +162,7 @@ async def run():
             }
         )
         Path("controls.json").write_text(json.dumps(controls, indent=2))
+        await asyncio.sleep(8)
     summary = evaluate(rows, controls, selection)
     summary.update(sha=os.getenv("GITHUB_SHA"), day=day.isoformat())
     Path("quality.json").write_text(json.dumps(summary, indent=2))

@@ -35,6 +35,9 @@ uncertain explanations conditional. Never infer a trend, personal sensitivity,
 clear skies, regional conditions or an absence of pollution from missing data.
 Do not infer a fire reached the ground from smoke overhead. Avoid adding
 specific forecasts, geographic details or comparisons beyond the packet.
+Use the listed supporting facts directly. Do not calculate wind alignment
+or transport from bearings, headings, distances or raw wind measurements.
+Omit unsupported detail rather than speculating about it.
 
 Rules:
 1. Tone: Light, clear, and human. Speak directly to the user.

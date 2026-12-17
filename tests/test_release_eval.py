@@ -181,3 +181,18 @@ def test_claim_audit_cannot_hide_a_contradiction_behind_a_pass():
         ([], None),
     ]:
         assert _grounding({"checks": cases, "grounded": True})[0] is expected
+
+
+def test_quota_retry_never_rejudges_a_failure(monkeypatch):
+    from unittest.mock import AsyncMock
+    from backend.llm_judge import JudgeResult
+
+    wait = AsyncMock()
+    monkeypatch.setattr(gate.asyncio, "sleep", wait)
+    fail = JudgeResult("fail", grounded=False)
+    call = AsyncMock(side_effect=[JudgeResult("unknown", reasoning="429"), fail, fail])
+    monkeypatch.setattr(gate, "judge_narrative", call)
+    assert asyncio.run(gate._rate_aware_judge({}, "first")) is fail
+    assert asyncio.run(gate._rate_aware_judge({}, "second")) is fail
+    assert call.await_count == 3
+    wait.assert_awaited_once_with(65)

@@ -69,7 +69,11 @@ Check the sign, quantity, unit, time, and geographic coverage. Compare counts
 and totals separately. Absence of a match differs from a positive detection
 and from proven absence. An average alone cannot show a trend. A point
 measurement does not represent a whole region. Only explicitly qualified
-hypotheses can describe uncertain causes. Treat advice as advice.
+hypotheses can describe uncertain causes. Only include empirical claims in checks. Omit advice and requests to the
+reader. For a limitation or statement of uncertainty cite the relevant
+measurement or lack of time-series evidence, e.g. "one sampling window".
+A limitation can be supported even if the data does not explicitly state it.
+Reserve "missing" for unsupported claims and mark those supported=false.
 Mark a contradiction or missing support false even if the rest is correct.
 Style mistakes alone do not change grounded. List jargon only if the exact
 term appears in the candidate. Plain English units are allowed.
