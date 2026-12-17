@@ -64,6 +64,9 @@ jobs:
       - run: pip install -r backend/requirements.txt
       - name: Generate and evaluate the candidate
         env:
+          # Dedicated quota for the gate. Score all candidates and controls on one model.
+          JUDGE_MODEL: qwen/qwen3.8-27b
+          JUDGE_FALLBACK_MODEL: ''
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |

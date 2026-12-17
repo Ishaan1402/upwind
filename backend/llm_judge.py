@@ -178,7 +178,7 @@ async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> J
     for model in models_to_try:
         try:
             from openai import AsyncOpenAI
-            client = AsyncOpenAI(base_url=JUDGE_BASE_URL, api_key=GROQ_API_KEY)
+            client = AsyncOpenAI(base_url=JUDGE_BASE_URL, api_key=GROQ_API_KEY, timeout=40, max_retries=0)
 
             response = await client.chat.completions.create(
                 messages=[
@@ -215,23 +215,23 @@ async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> J
                 reasoning=verdict.get("reasoning") or "",
                 hallucinations=verdict.get("hallucinations") or [],
                 leaked_jargon=verdict.get("leaked_jargon") or [],
-                judge_model=model,
+                judge_model=getattr(response, 'model', None) or model,
                 judge_input_tokens=judge_input_tokens,
                 judge_output_tokens=judge_output_tokens,
             )
         except Exception as e:
             last_error = e
-            err_msg = str(e)
+            err_msg = f"{type(e).__name__} {getattr(e, 'status_code', '')}"
             if _is_retryable_judge_error(e):
                 print(f"[LLM Judge Warning]: Model {model} unavailable ({err_msg[:120]}), trying fallback...")
                 continue
             else:
-                print(f"[LLM Judge Warning]: {e}")
+                print(f"[LLM Judge Warning]: {err_msg}")
                 break
 
     return JudgeResult(
         verdict="unknown",
-        reasoning=f"Judge unavailable: {last_error}",
+        reasoning=f"Judge unavailable: {type(last_error).__name__} {getattr(last_error, 'status_code', '')}",
         hallucinations=[],
         leaked_jargon=[],
     )

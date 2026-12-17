@@ -14,7 +14,7 @@ def test_rotation():
 
 
 def verdict(ok):
-    return {"verdict": "fail", "grounded": ok, "judge_model": "test"}
+    return {"verdict": "fail", "grounded": ok, "judge_model": gate.DEFAULT_JUDGE_MODEL}
 
 
 @pytest.mark.parametrize(
@@ -27,6 +27,7 @@ def verdict(ok):
         "fallback",
         "bad_controls",
         "missing_control",
+        "mixed",
         "empty",
     ],
 )
@@ -58,6 +59,8 @@ def test_gate_blocks_failed_and_incomplete_runs(fault):
     elif fault == "bad_controls":
         for i in (0, 2):
             controls[i]["verdict"]["grounded"] = not controls[i]["verdict"]["grounded"]
+    elif fault == "mixed":
+        controls[0]["verdict"]["judge_model"] = "different"
     elif fault == "missing_control":
         controls.pop()
     else:

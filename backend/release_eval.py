@@ -10,7 +10,7 @@ from pathlib import Path
 from backend.engine.score import score_hypotheses
 from backend.eval_corpus import CORPUS
 from backend.llm import StreamMeta, generate_narrative_briefing_stream
-from backend.llm_judge import judge_narrative
+from backend.llm_judge import DEFAULT_JUDGE_MODEL, judge_narrative
 
 SCENARIOS = {
     "wildfire_smoke",
@@ -82,6 +82,9 @@ def evaluate(rows, challenges, selection):
     grounded = sum(r["verdict"].get("grounded") is True for r in rows)
     if grounded < MIN_GROUNDED:
         reasons.append("fewer than 9 grounded generations")
+    judges = {r["verdict"].get("judge_model") for r in [*rows, *challenges]}
+    if judges != {DEFAULT_JUDGE_MODEL}:
+        reasons.append("unexpected or mixed release judge")
     results = {r["id"]: r for r in challenges}
     if (
         len(challenges) != 12
@@ -113,6 +116,11 @@ async def _rate_aware_judge(payload, text):
         await asyncio.sleep(65)
         verdict = await judge_narrative(payload, text)
     return verdict
+
+
+def _pause_after(verdict):
+    # Budget for the 1,000 output tokens/minute release account. Allow headroom.
+    return min(62, max(20, 0.066 * verdict.judge_output_tokens))
 
 
 async def run():
@@ -149,8 +157,8 @@ async def run():
             }
         )
         Path("corpus.json").write_text(json.dumps(rows, indent=2))
-        # Leave time for the fallback model's per-minute token budget.
-        await asyncio.sleep(15)
+        # Keep the release judge within its per-minute token budget.
+        await asyncio.sleep(_pause_after(verdict))
     for c in selection:
         result = await _rate_aware_judge({"signals": c["facts"]}, c["text"])
         controls.append(
@@ -162,9 +170,12 @@ async def run():
             }
         )
         Path("controls.json").write_text(json.dumps(controls, indent=2))
-        await asyncio.sleep(8)
+        if len(controls) < len(selection):
+            await asyncio.sleep(_pause_after(result))
     summary = evaluate(rows, controls, selection)
-    summary.update(sha=os.getenv("GITHUB_SHA"), day=day.isoformat())
+    summary.update(
+        judge=DEFAULT_JUDGE_MODEL, sha=os.getenv("GITHUB_SHA"), day=day.isoformat()
+    )
     Path("quality.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary))
     if os.getenv("GITHUB_STEP_SUMMARY"):
