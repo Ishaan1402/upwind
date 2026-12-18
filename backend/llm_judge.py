@@ -48,6 +48,12 @@ class JudgeResult:
     grounded: Optional[bool] = None
     checks: List[Dict[str, Any]] = field(default_factory=list)
 
+    @property
+    def blocks(self) -> bool:
+        """Only a grounding failure replaces an answer. A style-only fail, such as naming PM2.5, is logged but
+        not worth swapping a supported answer for the fallback (20 of 37 fails on the December drafts)."""
+        return self.verdict == "fail" and self.grounded is not True
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "verdict": self.verdict,

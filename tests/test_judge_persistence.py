@@ -66,3 +66,19 @@ def test_judge_cannot_replace_a_different_answer(tmp_path, monkeypatch, verdict,
         == int(replaced)
     )
     assert stats["fallback_rate"] == (0.5 if replaced else 0)
+
+
+def test_style_only_fail_does_not_replace_a_supported_answer(tmp_path, monkeypatch):
+    path = str(tmp_path / "metrics.db")
+    db.init_db(path)
+    monkeypatch.setattr(db, "DB_PATH", path)
+    monkeypatch.setattr(why, "update_why_verdict", lambda *a, **kw: None)
+    jargon = JudgeResult("fail", grounded=True, reasoning="leaks PM2.5")
+    monkeypatch.setattr(why, "judge_narrative", AsyncMock(return_value=jargon))
+    monkeypatch.setattr(why, "generate_fallback_narrative", lambda *args: "fallback")
+    evidence = dict(location={}, observation={}, signals=[], hypotheses=[], open_questions=[])
+    db.set_cached_narrative("k", "original", evidence)
+    asyncio.run(why._async_judge_streamed_narrative(evidence, "original", "k", None))
+    assert db.get_cached_narrative("k", with_origin=True) == ("original", False)
+    assert JudgeResult("fail", grounded=False).blocks and JudgeResult("fail").blocks
+    assert not JudgeResult("pass", grounded=True).blocks

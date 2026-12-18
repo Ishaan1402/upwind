@@ -55,7 +55,7 @@ async def _async_judge_streamed_narrative(evidence_payload: Dict[str, Any], full
     try:
         verdict = await judge_narrative(evidence_payload, full_narrative)
         replacement = None
-        if verdict.verdict == "fail":
+        if verdict.blocks:
             replacement = generate_fallback_narrative(
                 evidence_payload["location"], evidence_payload["observation"],
                 evidence_payload["signals"], evidence_payload["hypotheses"],
@@ -162,13 +162,13 @@ async def get_why_explanation(req: WhyRequest):
 
         # Runtime Gatekeeper Evaluation
         verdict = await _gate(narrative)
-        if verdict.verdict == "fail":
+        if verdict.blocks:
             print(f"[LLM Judge Gatekeeper Fail]: Retrying narrative generation... Reason: {verdict.reasoning}")
             gatekeeper_retries += 1
             narrative = await _brief()
             evidence_payload["narrative"] = narrative
             verdict = await _gate(narrative)
-            if verdict.verdict == "fail":
+            if verdict.blocks:
                 print(f"[LLM Judge Gatekeeper Fail 2nd Time]: Falling back to deterministic narrative. Reason: {verdict.reasoning}")
                 narrative = generate_fallback_narrative(
                     location, observation, signals, hypotheses, open_questions
