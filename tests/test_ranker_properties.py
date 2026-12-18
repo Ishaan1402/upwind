@@ -69,3 +69,12 @@ def test_losing_a_fire_feed_never_raises_an_elimination_hypothesis(i):
         after, _ = rank(packet, signals)
         for h in ELIMINATION:
             assert RANK[after[h]["confidence"]] <= RANK[before[h]["confidence"]], (feed, h)
+
+
+@pytest.mark.parametrize("i", range(len(PACKETS)))
+def test_ozone_needs_to_lead_the_index(i):
+    packet = PACKETS[i]
+    hyps, _ = rank(packet)
+    primary = (packet["observation"].get("primary_pollutant") or "").upper()
+    if "O3" not in primary and "OZONE" not in primary:
+        assert hyps["ozone_episode"]["confidence"] == "low"

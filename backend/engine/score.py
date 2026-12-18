@@ -439,8 +439,9 @@ def score_hypotheses(
         o3_conf = "medium"
         o3_score = 60
     elif is_hot and aqi_val is not None and aqi_val > p.aqi_elevated:
-        o3_conf = "medium"
-        o3_score = 45
+        # Heat alone can't explain an index another pollutant is driving.
+        o3_conf = "low"
+        o3_score = 30
     else:
         o3_conf = "low"
         o3_score = 15
@@ -713,10 +714,14 @@ def score_hypotheses(
         urban_score = max(urban_score, 55)
         if urban_conf == "low":
             urban_conf = "medium"
-    # Urban wins by ruling the others out. With a fire feed down that isn't possible.
+    # Urban wins by ruling the others out. With one fire feed down it can't be high; with two or more down and no
+    # positive urban sign (tracer gas or fine-particle dominance) it is only a guess.
     if pm_elevated and fire_unknown_line and not has_smoke_corroboration:
         urban_against.append(fire_unknown_line)
-        if urban_conf == "high":
+        positive_urban = urban_tracer or fine_dominated
+        if len(fire_feeds_down) >= 2 and not positive_urban:
+            urban_conf, urban_score = "low", min(urban_score, 40)
+        elif urban_conf == "high":
             urban_conf, urban_score = "medium", min(urban_score, 55)
 
     hypotheses.append({
