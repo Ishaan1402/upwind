@@ -246,12 +246,14 @@ def test_stream_swaps_a_draft_that_fails_the_claim_gate(draft, swapped):
          patch("backend.routers.why.generate_narrative_briefing_stream", side_effect=fake_stream), \
          patch("backend.routers.why.get_cached_narrative", return_value=None), \
          patch("backend.routers.why.set_cached_narrative", return_value=None) as cache, \
-         patch("backend.routers.why.judge_narrative", judge):
+         patch("backend.routers.why.judge_narrative", judge), \
+         patch("backend.middleware.rate_limit.TRUST_PROXY", True):
         with TestClient(app) as client:
             with client.stream(
                 "GET",
                 "/api/why/stream?lat=34.05&lon=-118.24&zip_code=90012&city=Los+Angeles&state=CA"
                 "&aqi=85&primary_pollutant=PM2.5&category=Moderate",
+                headers={"X-Forwarded-For": f"10.0.0.{int(swapped) + 50}"},
             ) as resp:
                 complete, current = None, None
                 for line in resp.iter_lines():
