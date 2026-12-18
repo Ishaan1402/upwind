@@ -77,7 +77,7 @@ def test_source_check_flags_wrong_primary_and_inconsistent_airnow_map():
     om = {"id": "1", "packet": PACKET, "source_reference": {"aqi": 36, "sub_index": {"PM2.5": 33, "O3": 36}}}
     assert [f["expected"] for f in source.check_case(om)] == ["O3"]
     an = {"id": "2", "packet": {"observation": {"source": "AirNow", "aqi": 60, "primary_pollutant": "PM2.5", "pollutants": {"PM2.5": 39}}}}
-    assert [f["field"] for f in source.check_case(an)] == ["aqi"]
+    assert [f["field"] for f in source.check_case(an)] == ["pollutant_map"]
 
 
 def test_verifier_scoring_uses_constructed_labels():
@@ -133,3 +133,18 @@ def test_rewritten_answers_are_compared_pairwise():
     c = {"writer": score.writer(cases, drafts, vc), "source": {"by_source": {}}, "verifier": {}}
     rows = {r["metric"]: r for r in score.compare(b, c)["rows"]}
     assert rows["answers flagged by j"]["regression"]
+
+
+def test_airnow_reference_from_hourly_file():
+    rows = source.read_hourly_file(
+        '"AQSID","SiteName","Latitude","Longitude","OZONE_AQI","PM10_AQI","PM25_AQI","NO2_AQI"\n'
+        '"1","A","39.70","-104.90","42","","12",""\n'
+        '"2","B","39.80","-105.00","","20","",""\n'
+        '"3","Far","41.00","-104.90","90","","90",""\n')
+    ref = source.airnow_reference(39.75, -104.95, rows)
+    assert ref["aqi"] == 42 and ref["sites"] == 2 and source.leader(ref["sub_index"]) == "O3"
+    case = {"id": "x", "packet": {"observation": {"source": "AirNow", "aqi": 12, "primary_pollutant": "PM2.5",
+                                                  "pollutants": {"PM2.5": 12}}}, "source_reference": ref}
+    assert {f["field"] for f in source.check_case(case)} == {"aqi", "primary_pollutant"}
+    case["packet"]["observation"].update(aqi=41, primary_pollutant="OZONE", pollutants={"OZONE": 41})
+    assert source.check_case(case) == []  # a one-point gap is averaging, not an error

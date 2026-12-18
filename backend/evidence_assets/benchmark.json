@@ -43,6 +43,37 @@
   {
    "evidence": {
     "observation": {
+     "aqi": 48,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 48
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Terre Haute-Lafayette Ave",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 51.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 3,
+     "sub_index": {
+      "O3": 12.0,
+      "PM2.5": 51.0
+     }
+    }
+   },
+   "id": "47874",
+   "kind": "source",
+   "result": "aqi 48 (expected 51.0)"
+  },
+  {
+   "evidence": {
+    "observation": {
      "aqi": 60,
      "as_of": "2026-12-18T07:00:00+00:00",
      "category": "Moderate",
@@ -56,11 +87,21 @@
      "reporting_area": "Rockville",
      "source": "AirNow"
     },
-    "reference": null
+    "reference": {
+     "aqi": 56.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 13,
+     "sub_index": {
+      "NO2": 25.0,
+      "O3": 19.0,
+      "PM2.5": 56.0
+     }
+    }
    },
    "id": "20852",
    "kind": "source",
-   "result": "aqi 60 (expected 39)"
+   "result": "pollutant_map 60 (expected 39)"
   },
   {
    "evidence": {
@@ -100,6 +141,40 @@
   {
    "evidence": {
     "observation": {
+     "aqi": 12,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 10,
+      "PM2.5": 12
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Adams-Birch",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 42.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 19,
+     "sub_index": {
+      "NO2": 18.0,
+      "O3": 42.0,
+      "PM10": 11.0,
+      "PM2.5": 16.0
+     }
+    }
+   },
+   "id": "80202",
+   "kind": "source",
+   "result": "aqi 12 (expected 42.0); primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
      "aqi": 52,
      "as_of": "2026-12-18T07:00:00+00:00",
      "category": "Moderate",
@@ -113,11 +188,21 @@
      "reporting_area": "Portland McDaniel High School",
      "source": "AirNow"
     },
-    "reference": null
+    "reference": {
+     "aqi": 43.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 21,
+     "sub_index": {
+      "NO2": 14.0,
+      "O3": 21.0,
+      "PM2.5": 43.0
+     }
+    }
    },
    "id": "97267",
    "kind": "source",
-   "result": "aqi 52 (expected 36)"
+   "result": "aqi 52 (expected 43.0); pollutant_map 52 (expected 36)"
   },
   {
    "evidence": {
@@ -171,11 +256,22 @@
      "reporting_area": "Sunrise Acres",
      "source": "AirNow"
     },
-    "reference": null
+    "reference": {
+     "aqi": 83.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 12,
+     "sub_index": {
+      "NO2": 29.0,
+      "O3": 26.0,
+      "PM10": 53.0,
+      "PM2.5": 83.0
+     }
+    }
    },
    "id": "89131",
    "kind": "source",
-   "result": "aqi 84 (expected 36)"
+   "result": "pollutant_map 84 (expected 36)"
   },
   {
    "evidence": {
@@ -194,11 +290,22 @@
      "reporting_area": "Irmo DJJ",
      "source": "AirNow"
     },
-    "reference": null
+    "reference": {
+     "aqi": 52.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 8,
+     "sub_index": {
+      "NO2": 6.0,
+      "O3": 11.0,
+      "PM10": 9.0,
+      "PM2.5": 52.0
+     }
+    }
    },
    "id": "29226",
    "kind": "source",
-   "result": "aqi 51 (expected 36)"
+   "result": "pollutant_map 51 (expected 36)"
   },
   {
    "evidence": {
@@ -251,11 +358,19 @@
      "reporting_area": "Chehalis-Market Blvd",
      "source": "AirNow"
     },
-    "reference": null
+    "reference": {
+     "aqi": 23.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 2,
+     "sub_index": {
+      "PM2.5": 23.0
+     }
+    }
    },
    "id": "98589",
    "kind": "source",
-   "result": "aqi 24 (expected 19)"
+   "result": "pollutant_map 24 (expected 19)"
   },
   {
    "evidence": {
@@ -295,94 +410,34 @@
   {
    "evidence": {
     "observation": {
-     "aqi": 52,
+     "aqi": 29,
      "as_of": "2026-12-18T07:00:00+00:00",
-     "category": "Moderate",
-     "category_color": "#ffff00",
-     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
      "category_text_color": "#000000",
      "pollutants": {
-      "PM2.5": 36
+      "PM2.5": 29
      },
      "primary_pollutant": "PM2.5",
-     "reporting_area": "Portland McDaniel High School",
+     "reporting_area": "Fargo NW",
      "source": "AirNow"
     },
-    "reference": null
-   },
-   "id": "98685",
-   "kind": "source",
-   "result": "aqi 52 (expected 36)"
-  },
-  {
-   "evidence": {
-    "observation": {
-     "aerosol_optical_depth": 0.08,
-     "aqi": 23,
-     "as_of": "2026-12-18T07:00:00+00:00",
-     "category": "Good",
-     "category_color": "#00e400",
-     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
-     "category_text_color": "#000000",
-     "pollutants": {
-      "OZONE": 41.0,
-      "PM10": 2.8,
-      "PM2.5": 2.5
-     },
-     "primary_pollutant": "PM2.5",
-     "reporting_area": "Coordinates (38.05, -97.93)",
-     "source": "Open-Meteo"
-    },
     "reference": {
-     "aqi": 23,
+     "aqi": 58.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 1,
      "sub_index": {
-      "CO": 1,
-      "NO2": 2,
-      "O3": 23,
-      "PM10": 2,
-      "PM2.5": 10,
-      "SO2": 0
+      "NO2": 6.0,
+      "O3": 8.0,
+      "PM2.5": 58.0
      }
     }
    },
-   "id": "67501",
+   "id": "58126",
    "kind": "source",
-   "result": "primary_pollutant PM2.5 (expected O3)"
-  },
-  {
-   "evidence": {
-    "observation": {
-     "aerosol_optical_depth": 0.12,
-     "aqi": 32,
-     "as_of": "2026-12-18T07:00:00+00:00",
-     "category": "Good",
-     "category_color": "#00e400",
-     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
-     "category_text_color": "#000000",
-     "pollutants": {
-      "OZONE": 65.0,
-      "PM10": 5.7,
-      "PM2.5": 5.5
-     },
-     "primary_pollutant": "PM2.5",
-     "reporting_area": "Coordinates (43.91, -71.35)",
-     "source": "Open-Meteo"
-    },
-    "reference": {
-     "aqi": 32,
-     "sub_index": {
-      "CO": 1,
-      "NO2": 3,
-      "O3": 32,
-      "PM10": 2,
-      "PM2.5": 14,
-      "SO2": 0
-     }
-    }
-   },
-   "id": "03897",
-   "kind": "source",
-   "result": "primary_pollutant PM2.5 (expected O3)"
+   "result": "aqi 29 (expected 58.0)"
   },
   {
    "evidence": {
@@ -4168,17 +4223,21 @@
    "build": "captured",
    "checked": 128,
    "error_rate": {
-    "hi": 0.4534299575013975,
-    "k": 47,
-    "lo": 0.2886845465087532,
+    "hi": 0.5084815260288991,
+    "k": 54,
+    "lo": 0.3398211233888366,
     "n": 128,
-    "value": 0.3671875
+    "value": 0.421875
    },
    "fields": {
-    "aqi": 47
+    "aqi": 9,
+    "pollutant_map": 47,
+    "primary_pollutant": 4
    },
+   "median_aqi_gap": 1.0,
+   "referenced": 95,
    "source": "AirNow",
-   "wrong": 47
+   "wrong": 54
   },
   {
    "build": "captured",
@@ -4193,6 +4252,8 @@
    "fields": {
     "primary_pollutant": 27
    },
+   "median_aqi_gap": 0,
+   "referenced": 82,
    "source": "Open-Meteo",
    "wrong": 27
   }
@@ -4263,18 +4324,18 @@
   },
   "rules": {
    "accuracy": {
-    "hi": 0.6264033716859947,
-    "k": 627,
-    "lo": 0.5671741330634268,
-    "n": 1050,
-    "value": 0.5971428571428572
+    "hi": 0.6929159791825755,
+    "k": 956,
+    "lo": 0.6441764444255013,
+    "n": 1429,
+    "value": 0.668999300209937
    },
-   "f1": 0.6634844868735084,
+   "f1": 0.7592875318066158,
    "f1_ci": [
-    0.6322686322686323,
-    0.6931297709923664
+    0.7383177570093458,
+    0.7791441219872111
    ],
-   "fn": 423,
+   "fn": 473,
    "fp": 0,
    "invariance": {
     "hi": 1.0,
@@ -4283,7 +4344,7 @@
     "n": 210,
     "value": 1.0
    },
-   "n": 1050,
+   "n": 1429,
    "natural_flag_rate": {
     "hi": 0.017964050759283236,
     "k": 0,
@@ -4292,18 +4353,18 @@
     "value": 0.0
    },
    "precision": {
-    "hi": 0.9999999999999999,
-    "k": 417,
-    "lo": 0.9908719572651922,
-    "n": 417,
+    "hi": 1.0,
+    "k": 746,
+    "lo": 0.9948769719578645,
+    "n": 746,
     "value": 1.0
    },
    "recall": {
-    "hi": 0.530179513089432,
-    "k": 417,
-    "lo": 0.46271014652934855,
-    "n": 840,
-    "value": 0.49642857142857144
+    "hi": 0.6389398926613832,
+    "k": 746,
+    "lo": 0.5843106342411646,
+    "n": 1219,
+    "value": 0.6119770303527482
    },
    "recall_by_kind": {
     "aqi_value": {
@@ -4340,6 +4401,34 @@
      "lo": 0.6723078207851659,
      "n": 58,
      "value": 0.7931034482758621
+    },
+    "evidence_aqi_moved": {
+     "hi": 1.0,
+     "k": 209,
+     "lo": 0.9819515481524193,
+     "n": 209,
+     "value": 1.0
+    },
+    "evidence_no_hotspots": {
+     "hi": 0.5859932950992339,
+     "k": 34,
+     "lo": 0.36126510337834705,
+     "n": 72,
+     "value": 0.4722222222222222
+    },
+    "evidence_no_incident": {
+     "hi": 0.9978440079181878,
+     "k": 81,
+     "lo": 0.9341066031158609,
+     "n": 82,
+     "value": 0.9878048780487805
+    },
+    "evidence_no_monitor": {
+     "hi": 0.5559564416525933,
+     "k": 5,
+     "lo": 0.14164643854782039,
+     "n": 16,
+     "value": 0.3125
     },
     "false_exclusion": {
      "hi": 0.061129370526788386,
@@ -4427,7 +4516,7 @@
     "value": 1.0
    },
    "tn": 210,
-   "tp": 417,
+   "tp": 746,
    "unavailable": 0
   },
   "rules+groq-gpt-oss-120b": {
@@ -4511,6 +4600,59 @@
    "lo": 0.0,
    "n": 210,
    "value": 0.0
+  },
+  "judged": {
+   "groq-gpt-oss-120b": {
+    "_flags": {
+     "02801": false,
+     "03897": false,
+     "04290": false,
+     "05860": false,
+     "06840": true,
+     "18610": false,
+     "19891": true,
+     "19958": false,
+     "22405": false,
+     "24034": false,
+     "28904": false,
+     "29226": false,
+     "29731": false,
+     "29831": false,
+     "30619": false,
+     "35615": false,
+     "36046": true,
+     "38124": false,
+     "42445": true,
+     "44222": true,
+     "44689": true,
+     "53122": false,
+     "58126": false,
+     "58436": true,
+     "59211": true,
+     "61912": true,
+     "62289": false,
+     "63028": false,
+     "67501": true,
+     "68332": false,
+     "75942": true,
+     "84061": false,
+     "84244": true,
+     "86335": false,
+     "89044": false,
+     "89131": true,
+     "92654": false,
+     "97267": true,
+     "98589": false,
+     "98685": true
+    },
+    "flagged": {
+     "hi": 0.5296756086269889,
+     "k": 15,
+     "lo": 0.24222979167233266,
+     "n": 40,
+     "value": 0.375
+    }
+   }
   },
   "median_words": 101.5
  }

@@ -105,7 +105,8 @@ def cmd_publish(a):
             continue
         for src, row in sorted(rep["source"]["by_source"].items()):
             sources.append({"source": src, "build": label, "checked": row["checked"], "wrong": row["wrong"],
-                            "error_rate": row["error_rate"], "fields": row["fields"]})
+                            "error_rate": row["error_rate"], "fields": row["fields"],
+                            "referenced": row.get("referenced"), "median_aqi_gap": row.get("median_aqi_gap")})
     examples = []
     for ex in r["source"]["examples"][:12]:
         c = cases[ex["id"]]

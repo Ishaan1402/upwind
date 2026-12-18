@@ -838,12 +838,15 @@
           " · judge prompt " +
           s.meta.judge_prompt;
         $("sources").innerHTML = table(
-          ["Source", "Build", "Checked", "Wrong", "Rate"],
+          ["Source", "Build", "Checked", "Reference", "AQI", "Primary", "Map", "Any"],
           s.sources.map((r) => [
             esc(r.source),
             esc(r.build),
             r.checked,
-            r.wrong,
+            r.referenced ?? "—",
+            r.fields.aqi || 0,
+            r.fields.primary_pollutant || 0,
+            r.source === "AirNow" ? r.fields.pollutant_map || 0 : "—",
             pct(r.error_rate),
           ]),
         );
