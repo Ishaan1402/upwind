@@ -79,7 +79,8 @@ def test_ssh_needs_live_gate_and_exact_commit():
     assert (
         "python -m backend.release_eval" in checks and "continue-on-error" not in checks
     )
-    assert "needs: [tests, quality]" in ssh and "if: always()" not in ssh
+    assert "needs: [tests, quality, benchmark]" in ssh and "if: always()" not in ssh
+    assert "python -m backend.bench compare" in checks
     assert (
         "revision='${{ github.sha }}'" in ssh
         and 'git merge --ff-only "$revision"' in ssh
