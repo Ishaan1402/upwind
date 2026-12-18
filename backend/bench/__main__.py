@@ -1,0 +1,176 @@
+"""Benchmark command line. Run from the repo root: python -m backend.bench <command>.
+
+Typical loop for a change to the app:
+
+  python -m backend.bench score --out base.json            # current build, offline
+  (make the change)
+  python -m backend.bench write --out runs/cand-drafts.jsonl   # needs DEEPSEEK_API_KEY
+  python -m backend.bench score --drafts runs/cand-drafts.jsonl --out cand.json
+  python -m backend.bench compare base.json cand.json      # exit 1 on a regression
+"""
+
+import argparse
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+from backend.bench import cases as cs
+from backend.bench import mutate, score
+
+DATA = cs.DATA
+SUITE = DATA / "suite-v1.jsonl.gz"
+VERDICTS = DATA / "verdicts-v1.jsonl"
+REVIEW = DATA / "review-20261218.tsv"
+
+
+def _env():
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv()
+    except ImportError:
+        pass
+
+
+def load_suite(cases):
+    if SUITE.exists():
+        return cs.read_jsonl(SUITE)
+    return mutate.build_suite([{"id": c["id"], "packet": c["packet"], "draft": None if c.get("fallback") else c.get("draft")} for c in cases])
+
+
+def load_review():
+    if not REVIEW.exists():
+        return None
+    out = {}
+    for line in REVIEW.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            case, label = line.split("\t")[:2]
+            out[case] = label
+    return out
+
+
+def cmd_suite(a):
+    cases = cs.load_cases(Path(a.cases))
+    items = mutate.build_suite([{"id": c["id"], "packet": c["packet"], "draft": None if c.get("fallback") else c.get("draft")} for c in cases])
+    cs.write_jsonl(Path(a.out), items)
+    print(f"{len(items)} items -> {a.out}")
+
+
+def cmd_score(a):
+    cases = cs.load_cases(Path(a.cases))
+    drafts = None
+    if a.drafts:
+        drafts = {r["case"]: r for r in cs.read_jsonl(Path(a.drafts))}
+    items = load_suite(cases)
+    verdicts = [v for f in (a.verdicts or [str(VERDICTS)]) for v in cs.read_jsonl(Path(f))]
+    from backend.bench.judges import prompt_version
+    from backend.bench.writer import writer_version
+
+    meta = {"cases": str(a.cases), "drafts": a.drafts or "captured", "judge_prompt": prompt_version(), "writer": writer_version()}
+    verdicts = [v for v in verdicts if v.get("prompt") == meta["judge_prompt"]] if not a.any_prompt else verdicts
+    r = score.report(cases, items, verdicts, drafts, load_review(), meta)
+    Path(a.out).write_text(json.dumps(r, indent=1, sort_keys=True))
+    print(summary(r))
+
+
+def summary(r):
+    w, s = r["writer"], r["source"]["by_source"]
+    lines = [f"answers {w['answers']}  fallback {_pct(w['fallback'])}  wrong checked claim {_pct(w['checked_claim_errors'])}"]
+    for src, row in sorted(s.items()):
+        lines.append(f"source {src}: {row['wrong']}/{row['checked']} wrong {dict(row['fields'])}")
+    for arm, m in sorted(r["verifier"].items()):
+        if m["n"]:
+            lines.append(f"verifier {arm}: n={m['n']} tp={m['tp']} fn={m['fn']} fp={m['fp']} tn={m['tn']} "
+                         f"recall={_pct(m['recall'])} specificity={_pct(m['specificity'])} f1={m['f1'] if m['f1'] is None else round(m['f1'], 3)}")
+    return "\n".join(lines)
+
+
+def _pct(m):
+    if not m or m.get("value") is None:
+        return "n/a"
+    return f"{100 * m['value']:.1f}% [{100 * m['lo']:.1f}, {100 * m['hi']:.1f}] ({m['k']}/{m['n']})"
+
+
+def cmd_compare(a):
+    base, cand = json.loads(Path(a.base).read_text()), json.loads(Path(a.candidate).read_text())
+    res = score.compare(base, cand)
+    for row in res["rows"]:
+        fmt = lambda v: "n/a" if v is None else f"{v:.3f}"
+        flag = "REGRESSION" if row["regression"] else ""
+        p = "" if row["p"] is None else f" p={row['p']:.3f}"
+        print(f"{row['metric']:<48} {fmt(row['base']):>7} -> {fmt(row['candidate']):>7}{p} {flag}")
+    sys.exit(1 if res["regressed"] else 0)
+
+
+def cmd_judge(a):
+    _env()
+    from backend.bench.judges import run_judge
+
+    cases = {c["id"]: c["packet"] for c in cs.load_cases(Path(a.cases))}
+    items = load_suite(list(cs.load_cases(Path(a.cases))))
+    if a.label:
+        items = [it for it in items if it["label"] in a.label]
+    items = score.stratified(items, a.sample) if a.sample else items
+    res = asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, a.repeat))
+    print(json.dumps(res))
+
+
+def cmd_write(a):
+    _env()
+    from backend.bench.writer import run_writer
+
+    print(json.dumps(asyncio.run(run_writer(cs.load_cases(Path(a.cases)), Path(a.out), a.limit))))
+
+
+def cmd_capture(a):
+    _env()
+    from backend.bench.capture import capture, panel
+
+    zips = panel()[: a.limit or None]
+    asyncio.run(capture(Path(a.out), zips))
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="python -m backend.bench", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("score", help="offline report: source, writer checks, verifier metrics")
+    s.add_argument("--cases", default=str(cs.DEFAULT_CASES))
+    s.add_argument("--drafts", help="answers from `write`; default is the captured answers")
+    s.add_argument("--verdicts", nargs="*")
+    s.add_argument("--any-prompt", action="store_true", help="keep verdicts from other judge prompt versions")
+    s.add_argument("--out", default="bench-report.json")
+    s.set_defaults(fn=cmd_score)
+    s = sub.add_parser("compare", help="compare two reports; exit 1 on a regression")
+    s.add_argument("base")
+    s.add_argument("candidate")
+    s.set_defaults(fn=cmd_compare)
+    s = sub.add_parser("judge", help="run a judge arm on the labeled suite (network, resumable)")
+    s.add_argument("--arm", required=True)
+    s.add_argument("--cases", default=str(cs.DEFAULT_CASES))
+    s.add_argument("--sample", type=int, default=0, help="stratified sample size")
+    s.add_argument("--label", nargs="*", help="only these labels, e.g. supported unsupported natural")
+    s.add_argument("--budget", type=int, default=150_000, help="token budget for this run")
+    s.add_argument("--pause", type=float, default=2.0)
+    s.add_argument("--repeat", action="store_true", help="second pass for repeat agreement")
+    s.add_argument("--out", default=str(VERDICTS))
+    s.set_defaults(fn=cmd_judge)
+    s = sub.add_parser("write", help="regenerate answers from frozen packets (network)")
+    s.add_argument("--cases", default=str(cs.DEFAULT_CASES))
+    s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_write)
+    s = sub.add_parser("capture", help="live capture against a local server (network, keys)")
+    s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_capture)
+    s = sub.add_parser("suite", help="rebuild the labeled verifier suite from cases")
+    s.add_argument("--cases", default=str(cs.DEFAULT_CASES))
+    s.add_argument("--out", default=str(SUITE))
+    s.set_defaults(fn=cmd_suite)
+    a = p.parse_args(argv)
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

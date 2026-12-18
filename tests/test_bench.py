@@ -1,0 +1,110 @@
+"""Benchmark checks, mutations and scoring. Offline."""
+
+import json
+
+from backend.bench import facts, mutate, score, source
+from backend.bench.stats import confusion, mcnemar, wilson
+
+PACKET = {
+    "location": {"name": "Rimrock, AZ 86335", "city": "Rimrock", "state": "AZ"},
+    "observation": {"source": "Open-Meteo", "aqi": 36, "primary_pollutant": "PM2.5", "category": "Good",
+                    "as_of": "2026-12-18T07:00:00+00:00", "pollutants": {"PM2.5": 4.8, "OZONE": 72.0}},
+    "signals": [
+        {"id": "hms_smoke", "status": "absent", "details": "No HMS smoke features in feed"},
+        {"id": "firms_upwind", "status": "absent", "count": 0, "total_count": 0, "details": "No active thermal hotspots detected nearby"},
+        {"id": "wfigs_incident", "status": "present", "incident": {"name": "Marsh 2", "size_acres": 908.0, "percent_contained": 67.0,
+         "distance_miles": 196.1, "bearing": "SW"}, "details": "Federal incident registry lists 'Marsh 2' (908 acres, 67% contained) 196.1 mi SW"},
+        {"id": "nws_dust_alert", "status": "absent", "details": ""},
+        {"id": "wind", "status": "present", "speed_mph": 1.2, "details": "1.2 mph from 149°"},
+        {"id": "ozone_heat", "status": "absent", "temperature_f": 39.8},
+        {"id": "openaq_concentrations", "status": "unavailable", "details": "No fresh readings"},
+    ],
+    "hypotheses": [{"id": "wildfire_smoke", "title": "Wildfire Smoke Transport", "confidence": "low", "support": [], "against": []}],
+    "open_questions": [],
+}
+DRAFT = ("Good news first: surface air in Rimrock is healthy and clean right now, with a Good rating and fine "
+         "particles (PM2.5) as the main pollutant.\n\nA federal registry lists the Marsh 2 fire (908 acres, 67% "
+         "contained) about 196 miles southwest.\n\nIt's a great day to get outside.")
+
+
+def test_clean_answer_has_no_findings():
+    assert facts.check(DRAFT, PACKET) == []
+    assert facts.check(mutate.reference(PACKET), PACKET) == []
+
+
+def test_each_slot_error_is_found():
+    cases = {
+        "aqi": DRAFT.replace("Good rating", "Good rating (AQI 96)"),
+        "pollutant": DRAFT.replace("fine particles (PM2.5)", "ozone"),
+        "category": DRAFT.replace("Good rating", "Moderate rating"),
+        "number": DRAFT.replace("908 acres", "9,120 acres"),
+        "name": DRAFT.replace("Marsh 2", "Cedar Hollow"),
+        "direction": DRAFT.replace("southwest", "northeast"),
+    }
+    for check, text in cases.items():
+        assert check in {f["check"] for f in facts.check(text, PACKET)}, check
+
+
+def test_place_names_and_state_names_are_not_flagged():
+    packet = json.loads(json.dumps(PACKET))
+    packet["location"]["name"] = "East Lyme, CT 06333"
+    packet["signals"][2]["incident"]["state"] = "KY"
+    text = "Air in East Lyme is in the Good range. A registry lists a fire in Kentucky."
+    assert facts.check(text, packet) == []
+
+
+def test_mutations_change_the_text_and_cover_insertions():
+    muts = mutate.mutations(DRAFT, PACKET)
+    kinds = {m["kind"] for m in muts}
+    assert {"category", "pollutant", "direction", "distance", "fire_name", "fire_size",
+            "containment", "invented_plume", "invented_alert", "invented_fire", "invented_reading",
+            "trend", "overclaim_cause", "false_exclusion"} <= kinds
+    assert all(m["text"] != DRAFT for m in muts)
+    # "Good news" is not a category claim and must not be mutated.
+    cat = next(m for m in muts if m["kind"] == "category")["text"]
+    assert cat.startswith("Good news first") and "Unhealthy rating" in cat
+
+
+def test_suite_labels_and_ids_are_stable():
+    case = {"id": "86335", "packet": PACKET, "draft": DRAFT}
+    a, b = mutate.build_suite([case]), mutate.build_suite([case])
+    assert [x["id"] for x in a] == [x["id"] for x in b]
+    labels = [x["label"] for x in a]
+    assert labels.count("supported") == 1 and labels.count("natural") == 1 and labels.count("unsupported") == 4
+
+
+def test_source_check_flags_wrong_primary_and_inconsistent_airnow_map():
+    om = {"id": "1", "packet": PACKET, "source_reference": {"aqi": 36, "sub_index": {"PM2.5": 33, "O3": 36}}}
+    assert [f["expected"] for f in source.check_case(om)] == ["O3"]
+    an = {"id": "2", "packet": {"observation": {"source": "AirNow", "aqi": 60, "primary_pollutant": "PM2.5", "pollutants": {"PM2.5": 39}}}}
+    assert [f["field"] for f in source.check_case(an)] == ["aqi"]
+
+
+def test_verifier_scoring_uses_constructed_labels():
+    items = [
+        {"id": "r", "case": "c", "base": "reference", "kind": "none", "label": "supported", "text": "x"},
+        {"id": "m", "case": "c", "base": "reference", "kind": "trend", "label": "unsupported", "text": "x"},
+        {"id": "n", "case": "c", "base": "draft", "kind": "none", "label": "natural", "text": DRAFT},
+        {"id": "e", "case": "c", "base": "draft", "kind": "drop_tip", "label": "same_as_draft", "text": DRAFT},
+    ]
+    verdicts = [{"item": i, "arm": "j", "grounded": g, "prompt": "p"} for i, g in
+                (("r", True), ("m", False), ("n", True), ("e", False))]
+    m = score.verifier(items, verdicts, {"c": PACKET})["j"]
+    assert (m["tp"], m["fp"], m["fn"], m["tn"]) == (1, 0, 0, 1)
+    assert m["invariance"]["k"] == 0 and m["invariance"]["n"] == 1
+
+
+def test_stats():
+    lo, hi = wilson(0, 89)
+    assert lo < 1e-9 and 0.03 < hi < 0.05
+    c = confusion([(True, True), (True, False), (False, False)])
+    assert c["recall"]["value"] == 0.5 and c["precision"]["value"] == 1.0
+    assert mcnemar(0, 0) == 1.0 and mcnemar(0, 8) < 0.01
+
+
+def test_compare_flags_regression():
+    def rep(k):
+        return {"writer": {"_flags": {str(i): i < k for i in range(40)}, "checked_claim_errors": {"value": k / 40, "lo": 0, "hi": 1},
+                           "fallback": {"value": 0}}, "source": {"by_source": {}}, "verifier": {}}
+    assert not score.compare(rep(0), rep(1))["regressed"]
+    assert score.compare(rep(0), rep(12))["regressed"]

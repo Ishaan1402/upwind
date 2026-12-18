@@ -1,0 +1,168 @@
+"""Turn cases, answers and verdicts into one report, and compare two reports."""
+
+import hashlib
+from collections import defaultdict
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+from backend.bench import facts, source
+from backend.bench.stats import bootstrap_f1, confusion, kappa, mcnemar, percentile, rate
+
+POSITIVE = "unsupported"
+
+
+def stratified(items: List[Dict[str, Any]], n: int) -> List[Dict[str, Any]]:
+    """Deterministic sample, balanced over (base, kind)."""
+    groups: Dict[Any, List[Dict[str, Any]]] = defaultdict(list)
+    for it in sorted(items, key=lambda x: hashlib.sha256(x["id"].encode()).hexdigest()):
+        groups[(it["base"], it["kind"])].append(it)
+    out: List[Dict[str, Any]] = []
+    keys = sorted(groups)
+    while len(out) < n and any(groups.values()):
+        for k in keys:
+            if groups[k] and len(out) < n:
+                out.append(groups[k].pop(0))
+    return out
+
+
+def delivery(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
+    total = [c["timing"]["total_ms"] for c in cases if c.get("timing", {}).get("total_ms")]
+    first = [c["timing"]["first_ms"] for c in cases if c.get("timing", {}).get("first_ms")]
+    return {
+        "cases": len(cases),
+        "completed": rate(sum(bool(c.get("ok")) for c in cases), len(cases)),
+        "fallback": rate(sum(bool(c.get("fallback")) for c in cases), len(cases)),
+        "first_text_ms": {"p50": percentile(first, 0.5), "p95": percentile(first, 0.95), "n": len(first)},
+        "complete_ms": {"p50": percentile(total, 0.5), "p95": percentile(total, 0.95), "n": len(total)},
+    }
+
+
+def writer(cases: List[Dict[str, Any]], drafts: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Exact checks on every answer. ``drafts`` replaces the captured answers."""
+    rows = []
+    for c in cases:
+        d = (drafts or {}).get(c["id"]) if drafts is not None else {"draft": c.get("draft"), "fallback": c.get("fallback")}
+        if not d or not d.get("draft"):
+            continue
+        found = facts.check(d["draft"], c["packet"])
+        rows.append({"id": c["id"], "fallback": bool(d.get("fallback")), "findings": found,
+                     "words": len(d["draft"].split())})
+    llm = [r for r in rows if not r["fallback"]]
+    by_check: Dict[str, int] = defaultdict(int)
+    for r in llm:
+        for f in {x["check"] for x in r["findings"]}:
+            by_check[f] += 1
+    return {
+        "answers": len(rows),
+        "fallback": rate(sum(r["fallback"] for r in rows), len(rows)),
+        "checked_claim_errors": rate(sum(bool(r["findings"]) for r in llm), len(llm)),
+        "by_check": {k: rate(v, len(llm)) for k, v in sorted(by_check.items())},
+        "median_words": percentile([r["words"] for r in llm], 0.5),
+        "examples": [{"id": r["id"], "findings": r["findings"][:3]} for r in llm if r["findings"]][:20],
+        "_flags": {r["id"]: bool(r["findings"]) for r in llm},
+    }
+
+
+def verifier(items: List[Dict[str, Any]], verdicts: List[Dict[str, Any]], packets: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """Confusion counts per arm on items whose label is known by construction."""
+    from backend.bench.judges import rules_verdict
+
+    by_arm: Dict[str, Dict[str, Optional[bool]]] = defaultdict(dict)
+    repeats: Dict[str, Dict[str, Optional[bool]]] = defaultdict(dict)
+    for v in verdicts:
+        (repeats if v.get("run") else by_arm)[v["arm"]][v["item"]] = v["grounded"]
+    by_id = {it["id"]: it for it in items}
+    rules = {it["id"]: rules_verdict(it["text"], packets[it["case"]])["grounded"] for it in items}
+    arms = {"rules": rules}
+    for arm, got in by_arm.items():
+        arms[arm] = got
+        arms[f"rules+{arm}"] = {i: (None if g is None else (g and rules[i])) for i, g in got.items()}
+    out = {}
+    for arm, got in arms.items():
+        labeled = [(by_id[i]["label"] == POSITIVE, g is False) for i, g in got.items()
+                   if i in by_id and g is not None and by_id[i]["label"] in (POSITIVE, "supported")]
+        attempted = [i for i in got if i in by_id and by_id[i]["label"] in (POSITIVE, "supported")]
+        kinds: Dict[str, List[bool]] = defaultdict(list)
+        for i, g in got.items():
+            if i in by_id and by_id[i]["label"] == POSITIVE and g is not None:
+                kinds[by_id[i]["kind"]].append(g is False)
+        # Neutral edits: decision should match the decision on the original answer.
+        orig = {by_id[i]["case"]: g for i, g in got.items() if i in by_id and by_id[i]["label"] == "natural"}
+        same = [g == orig[by_id[i]["case"]] for i, g in got.items()
+                if i in by_id and by_id[i]["label"] == "same_as_draft" and g is not None and orig.get(by_id[i]["case"]) is not None]
+        stab = [g == got.get(i) for i, g in repeats.get(arm, {}).items() if g is not None and got.get(i) is not None]
+        m = confusion(labeled)
+        m["f1_ci"] = bootstrap_f1(labeled)
+        m["unavailable"] = len(attempted) - len(labeled)
+        m["recall_by_kind"] = {k: rate(sum(v), len(v)) for k, v in sorted(kinds.items())}
+        m["invariance"] = rate(sum(same), len(same))
+        m["repeat_agreement"] = rate(sum(stab), len(stab))
+        natural = [g is False for i, g in got.items() if i in by_id and by_id[i]["label"] == "natural" and g is not None]
+        m["natural_flag_rate"] = rate(sum(natural), len(natural))
+        out[arm] = m
+    return out
+
+
+def agreement(items: List[Dict[str, Any]], verdicts: List[Dict[str, Any]], reference: Dict[str, str]) -> Dict[str, Any]:
+    """Agreement with a reference review on natural answers. Not accuracy unless the reference is human."""
+    natural = {it["case"]: it["id"] for it in items if it["label"] == "natural"}
+    out = {}
+    for arm in sorted({v["arm"] for v in verdicts}):
+        got = {v["item"]: v["grounded"] for v in verdicts if v["arm"] == arm and not v.get("run")}
+        pairs = [(reference[c] == "U", got[natural[c]] is False) for c in reference
+                 if reference[c] in "SU" and natural.get(c) in got and got[natural[c]] is not None]
+        m = confusion(pairs)
+        m["kappa"] = kappa(pairs)
+        out[arm] = m
+    return out
+
+
+def report(cases, items, verdicts, drafts=None, reference=None, meta=None) -> Dict[str, Any]:
+    packets = {c["id"]: c["packet"] for c in cases}
+    r = {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "meta": meta or {},
+        "delivery": delivery(cases),
+        "source": source.summarize(cases),
+        "writer": writer(cases, drafts),
+        "verifier": verifier(items, verdicts, packets),
+    }
+    if reference:
+        r["agreement"] = agreement(items, verdicts, reference)
+    return r
+
+
+def _value(m):
+    return m.get("value") if isinstance(m, dict) else m
+
+
+def compare(base: Dict[str, Any], cand: Dict[str, Any], arm: str = "rules") -> Dict[str, Any]:
+    """Paired comparison. Lower is better for error rates, higher for recall."""
+    rows = []
+
+    def add(name, b, c, better, p=None):
+        bv, cv = _value(b), _value(c)
+        delta = None if bv is None or cv is None else cv - bv
+        worse = delta is not None and ((delta > 0) if better == "lower" else (delta < 0))
+        if worse and p is None and isinstance(c, dict) and c.get("lo") is not None:
+            # No paired test: count it only when the base value is outside the candidate's 95% interval.
+            worse = not (c["lo"] <= bv <= c["hi"])
+        elif worse and p is not None:
+            worse = p < 0.05
+        rows.append({"metric": name, "base": bv, "candidate": cv, "delta": delta, "better": better,
+                     "p": p, "regression": bool(worse)})
+
+    bf, cf = base["writer"].get("_flags", {}), cand["writer"].get("_flags", {})
+    shared = set(bf) & set(cf)
+    b_only = sum(bf[i] and not cf[i] for i in shared)
+    c_only = sum(cf[i] and not bf[i] for i in shared)
+    add("answers with a wrong checked claim", base["writer"]["checked_claim_errors"], cand["writer"]["checked_claim_errors"],
+        "lower", mcnemar(b_only, c_only) if shared else None)
+    add("fallback rate", base["writer"]["fallback"], cand["writer"]["fallback"], "lower", None)
+    for src in sorted(set(base["source"]["by_source"]) | set(cand["source"]["by_source"])):
+        add(f"source errors ({src})", base["source"]["by_source"].get(src, {}).get("error_rate"),
+            cand["source"]["by_source"].get(src, {}).get("error_rate"), "lower", None)
+    for a in sorted(set(base["verifier"]) & set(cand["verifier"])):
+        add(f"{a} recall", base["verifier"][a]["recall"], cand["verifier"][a]["recall"], "higher", None)
+        add(f"{a} specificity", base["verifier"][a]["specificity"], cand["verifier"][a]["specificity"], "higher", None)
+    return {"rows": rows, "regressed": any(r["regression"] for r in rows)}
