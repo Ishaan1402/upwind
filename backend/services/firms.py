@@ -337,6 +337,148 @@ def cluster_firms_hotspots(
     return clusters
 
 
+def summarize_firms_rows(
+    parsed: List[Dict[str, Any]],
+    target_lat: float,
+    target_lon: float,
+    wind_dir_deg: Optional[float],
+    radius_miles: float,
+    reference_utc: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Turn parsed FIRMS rows into the hotspot signal. Shared by the live fetch and the bench replays."""
+    p = get_params()
+    if not parsed:
+        return {
+            "status": "absent",
+            "hotspots": [],
+            "count": 0,
+            "total_count": 0,
+            "nearest": None,
+            "alignment": None,
+            "details": "No active thermal hotspots detected nearby"
+        }
+
+    reference = reference_utc or datetime.now(timezone.utc)
+    upwind_target_deg = wind_dir_deg % 360 if wind_dir_deg is not None else None
+
+    # Build pixel records: age (recency), confidence weight, distance/bearing.
+    pixels = []
+    # Most recent acquisition datetime among the surviving detections,
+    # used as the feed's as_of timestamp for staleness tracking.
+    latest_acq_dt: Optional[datetime] = None
+    for row in parsed:
+        acq_dt = parse_firms_acq_datetime(row.get("acq_date"), row.get("acq_time"))
+        # Missing/malformed acq fields degrade gracefully: treat as fresh.
+        age_hours = 0.0 if acq_dt is None else max(0.0, (reference - acq_dt).total_seconds() / 3600.0)
+        if age_hours > p.firms_max_age_hours:
+            continue
+        if acq_dt is not None and (latest_acq_dt is None or acq_dt > latest_acq_dt):
+            latest_acq_dt = acq_dt
+
+        confidence = row.get("confidence")
+        # Unknown/missing confidence keeps a neutral weight of 1.0.
+        confidence_weight = p.firms_confidence_weight.get(confidence, 1.0)
+        if confidence_weight == 0.0:
+            continue  # "low" confidence detections (sun glint / false positives) dropped
+
+        h_lat = row["lat"]
+        h_lon = row["lon"]
+        frp = row["frp"]
+
+        dist_km, dist_mi = calculate_haversine_distance(target_lat, target_lon, h_lat, h_lon)
+        bearing_deg = calculate_bearing_degrees(target_lat, target_lon, h_lat, h_lon)
+        is_upwind = wind_dir_deg is None or angular_difference(bearing_deg, upwind_target_deg) <= p.upwind_sector_width_deg
+        recency = max(p.firms_recency_floor, 2 ** (-age_hours / p.firms_recency_half_life_hours))
+        # Graded upwind multiplier (full bonus on-axis, cosine decay to
+        # 1.0 at >= 90 deg off); the boolean is_upwind gate is unchanged.
+        upwind_angular_diff = 0.0 if wind_dir_deg is None else angular_difference(bearing_deg, upwind_target_deg)
+        upwind = angular_upwind_factor(upwind_angular_diff, p.firms_upwind_bonus)
+        decay = 1.0 / (dist_mi + p.firms_relevance_eps_miles)
+
+        pixels.append({
+            "lat": h_lat,
+            "lon": h_lon,
+            "frp": frp,
+            "age_hours": round(age_hours, 1),
+            "confidence": confidence,
+            "confidence_weight": confidence_weight,
+            "distance_km": round(dist_km, 1),
+            "distance_miles": round(dist_mi, 1),
+            "bearing": bearing_degrees_to_compass(bearing_deg),
+            "bearing_deg": round(bearing_deg, 1),
+            "is_upwind": is_upwind,
+            "relevance": round(frp * confidence_weight * upwind * decay * recency, 1),
+        })
+
+    if not pixels:
+        return {
+            "status": "absent",
+            "hotspots": [],
+            "count": 0,
+            "total_count": 0,
+            "nearest": None,
+            "alignment": None,
+            "details": "No valid hotspot coordinates found nearby"
+        }
+
+    # Rank raw pixels by per-pixel relevance (cap 40 for payload size).
+    pixels.sort(key=lambda x: x["relevance"], reverse=True)
+
+    # Spatial clustering: summed FRP per cluster + persistence (detections).
+    clusters = cluster_firms_hotspots(pixels, target_lat, target_lon, upwind_target_deg=upwind_target_deg)
+    if not clusters:
+        return {
+            "status": "absent",
+            "hotspots": pixels[:40],
+            "count": 0,
+            "total_count": 0,
+            "nearest": None,
+            "alignment": None,
+            "details": "Detected hotspots are too weak to register (below FRP floor)"
+        }
+
+    upwind_clusters = [c for c in clusters if c["is_upwind"]]
+    total_count = len(clusters)
+    count = len(upwind_clusters)
+    # 'nearest' is the top cluster by relevance across ALL clusters, so
+    # a far larger downwind fire can claim the named slot instead of
+    # being outranked by a weak upwind cluster; alignment and count
+    # still report the upwind subset (smoke corroboration unchanged).
+    nearest = clusters[0]
+
+    if upwind_clusters:
+        alignment = "upwind"
+        details = (
+            f"{count} upwind hotspot cluster(s) found "
+            f"(strongest cluster overall {nearest['distance_miles']} mi {nearest['bearing']} "
+            f"(FRP {nearest['frp']:.0f} MW, {nearest['detections']} detections)); "
+            f"{total_count} total detected nearby"
+        )
+    else:
+        # Nearby non-upwind hotspots
+        alignment = "nearby"
+        details = (
+            f"{total_count} hotspot cluster(s) within ~{int(radius_miles)} mi "
+            f"(strongest cluster {nearest['distance_miles']} mi {nearest['bearing']} "
+            f"(FRP {nearest['frp']:.0f} MW, {nearest['detections']} detections)), "
+            f"but none aligned upwind of current wind"
+        )
+
+    result = {
+        "status": "present",
+        "hotspots": pixels[:40],
+        "clusters": clusters[:10],
+        "count": count,
+        "total_count": total_count,
+        "nearest": nearest,
+        "alignment": alignment,
+        "details": details,
+    }
+    if latest_acq_dt is not None:
+        result["as_of"] = latest_acq_dt.isoformat()
+    return result
+
+
 async def fetch_firms_hotspots(
     target_lat: float,
     target_lon: float,
@@ -361,7 +503,6 @@ async def fetch_firms_hotspots(
             "details": "NASA FIRMS API key not configured"
         }
 
-    p = get_params()
     # Floor search radius at 75 mi to cover nearby fires under calm winds
     radius_miles = firms_search_radius_miles(wind_speed_mph)
     wind_dir = wind_dir_deg if wind_dir_deg is not None else 180.0
@@ -418,137 +559,9 @@ async def fetch_firms_hotspots(
                     "details": f"FIRMS API error response: {first_line[:80]}"
                 }
 
-            parsed = parse_firms_csv_rows(text)
-            if not parsed:
-                return {
-                    "status": "absent",
-                    "hotspots": [],
-                    "count": 0,
-                    "total_count": 0,
-                    "nearest": None,
-                    "alignment": None,
-                    "details": "No active thermal hotspots detected nearby"
-                }
-
-            reference = reference_utc or datetime.now(timezone.utc)
-            upwind_target_deg = wind_dir_deg % 360 if wind_dir_deg is not None else None
-
-            # Build pixel records: age (recency), confidence weight, distance/bearing.
-            pixels = []
-            # Most recent acquisition datetime among the surviving detections,
-            # used as the feed's as_of timestamp for staleness tracking.
-            latest_acq_dt: Optional[datetime] = None
-            for row in parsed:
-                acq_dt = parse_firms_acq_datetime(row.get("acq_date"), row.get("acq_time"))
-                # Missing/malformed acq fields degrade gracefully: treat as fresh.
-                age_hours = 0.0 if acq_dt is None else max(0.0, (reference - acq_dt).total_seconds() / 3600.0)
-                if age_hours > p.firms_max_age_hours:
-                    continue
-                if acq_dt is not None and (latest_acq_dt is None or acq_dt > latest_acq_dt):
-                    latest_acq_dt = acq_dt
-
-                confidence = row.get("confidence")
-                # Unknown/missing confidence keeps a neutral weight of 1.0.
-                confidence_weight = p.firms_confidence_weight.get(confidence, 1.0)
-                if confidence_weight == 0.0:
-                    continue  # "low" confidence detections (sun glint / false positives) dropped
-
-                h_lat = row["lat"]
-                h_lon = row["lon"]
-                frp = row["frp"]
-
-                dist_km, dist_mi = calculate_haversine_distance(target_lat, target_lon, h_lat, h_lon)
-                bearing_deg = calculate_bearing_degrees(target_lat, target_lon, h_lat, h_lon)
-                is_upwind = wind_dir_deg is None or angular_difference(bearing_deg, upwind_target_deg) <= p.upwind_sector_width_deg
-                recency = max(p.firms_recency_floor, 2 ** (-age_hours / p.firms_recency_half_life_hours))
-                # Graded upwind multiplier (full bonus on-axis, cosine decay to
-                # 1.0 at >= 90 deg off); the boolean is_upwind gate is unchanged.
-                upwind_angular_diff = 0.0 if wind_dir_deg is None else angular_difference(bearing_deg, upwind_target_deg)
-                upwind = angular_upwind_factor(upwind_angular_diff, p.firms_upwind_bonus)
-                decay = 1.0 / (dist_mi + p.firms_relevance_eps_miles)
-
-                pixels.append({
-                    "lat": h_lat,
-                    "lon": h_lon,
-                    "frp": frp,
-                    "age_hours": round(age_hours, 1),
-                    "confidence": confidence,
-                    "confidence_weight": confidence_weight,
-                    "distance_km": round(dist_km, 1),
-                    "distance_miles": round(dist_mi, 1),
-                    "bearing": bearing_degrees_to_compass(bearing_deg),
-                    "bearing_deg": round(bearing_deg, 1),
-                    "is_upwind": is_upwind,
-                    "relevance": round(frp * confidence_weight * upwind * decay * recency, 1),
-                })
-
-            if not pixels:
-                return {
-                    "status": "absent",
-                    "hotspots": [],
-                    "count": 0,
-                    "total_count": 0,
-                    "nearest": None,
-                    "alignment": None,
-                    "details": "No valid hotspot coordinates found nearby"
-                }
-
-            # Rank raw pixels by per-pixel relevance (cap 40 for payload size).
-            pixels.sort(key=lambda x: x["relevance"], reverse=True)
-
-            # Spatial clustering: summed FRP per cluster + persistence (detections).
-            clusters = cluster_firms_hotspots(pixels, target_lat, target_lon, upwind_target_deg=upwind_target_deg)
-            if not clusters:
-                return {
-                    "status": "absent",
-                    "hotspots": pixels[:40],
-                    "count": 0,
-                    "total_count": 0,
-                    "nearest": None,
-                    "alignment": None,
-                    "details": "Detected hotspots are too weak to register (below FRP floor)"
-                }
-
-            upwind_clusters = [c for c in clusters if c["is_upwind"]]
-            total_count = len(clusters)
-            count = len(upwind_clusters)
-            # 'nearest' is the top cluster by relevance across ALL clusters, so
-            # a far larger downwind fire can claim the named slot instead of
-            # being outranked by a weak upwind cluster; alignment and count
-            # still report the upwind subset (smoke corroboration unchanged).
-            nearest = clusters[0]
-
-            if upwind_clusters:
-                alignment = "upwind"
-                details = (
-                    f"{count} upwind hotspot cluster(s) found "
-                    f"(strongest cluster overall {nearest['distance_miles']} mi {nearest['bearing']} "
-                    f"(FRP {nearest['frp']:.0f} MW, {nearest['detections']} detections)); "
-                    f"{total_count} total detected nearby"
-                )
-            else:
-                # Nearby non-upwind hotspots
-                alignment = "nearby"
-                details = (
-                    f"{total_count} hotspot cluster(s) within ~{int(radius_miles)} mi "
-                    f"(strongest cluster {nearest['distance_miles']} mi {nearest['bearing']} "
-                    f"(FRP {nearest['frp']:.0f} MW, {nearest['detections']} detections)), "
-                    f"but none aligned upwind of current wind"
-                )
-
-            result = {
-                "status": "present",
-                "hotspots": pixels[:40],
-                "clusters": clusters[:10],
-                "count": count,
-                "total_count": total_count,
-                "nearest": nearest,
-                "alignment": alignment,
-                "details": details,
-            }
-            if latest_acq_dt is not None:
-                result["as_of"] = latest_acq_dt.isoformat()
-            return result
+            return summarize_firms_rows(
+                parse_firms_csv_rows(text), target_lat, target_lon, wind_dir_deg, radius_miles, reference_utc
+            )
 
     except Exception as e:
         print(f"[FIRMS Service Error]: {e}")

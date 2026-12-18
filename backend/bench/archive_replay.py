@@ -50,8 +50,8 @@ def ensure_files(download):
             raise ValueError(f"Missing or changed archive input {path}")
 
 
-def plumes(t):
-    sf = shapefile.Reader(f"bench_data/{t:%Y%m%d}.zip")
+def plumes(t, root=Path("bench_data")):
+    sf = shapefile.Reader(str(root / f"{t:%Y%m%d}.zip"))
     ref = t.replace(tzinfo=datetime.timezone.utc)
     out = []
     for rec in sf.iterShapeRecords():
@@ -147,8 +147,8 @@ def select():
     return chosen
 
 
-def weather(t, loc):
-    path = Path("bench_data") / f"{t:%Y%m%d}-{loc['lat']}-{loc['lon']}.json"
+def weather(t, loc, root=Path("bench_data")):
+    path = root / f"{t:%Y%m%d}-{loc['lat']}-{loc['lon']}.json"
     h = json.loads(path.read_text())["hourly"]
     j = h["time"].index(t.strftime("%Y-%m-%dT%H:00"))
     return dict(

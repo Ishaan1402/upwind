@@ -18,20 +18,30 @@ Ranker output is recomputed for each arm from the same captured signals, so the 
 
 ## Cases
 
-Not used anywhere before: no date, site or ZIP from the 210 dev captures or the December trial.
+Built by `python -m backend.bench.confirm build` from public archives, with no model calls. `check` rebuilds them
+and compares every input hash and case.
 
-- Elevated stratum, primary: 200 site hours with AQI 101 or higher.
-- Ambiguous stratum, secondary: 60 site hours with AQI 51 to 100 and either a fire or smoke signal present or a
-  fire feed unavailable.
-- Clustering: at most 2 sites per date and state, at least 60 distinct date-state clusters, at most 25% of the
-  elevated stratum from one state. Sites in the same cluster share weather and smoke, so they are not independent.
-- Mix targets for the elevated stratum, by lead pollutant and smoke overlap: about 40% PM2.5 under an HMS plume,
-  20% PM2.5 without a plume, 20% PM10, 20% ozone. Report the achieved mix.
-- Sources: AirNow hourly files for the site hour, HMS polygons ending in the prior six hours, Open-Meteo historical
-  weather. FIRMS archive and historical WFIGS where the archive covers the hour; otherwise unavailable. OPEN: whether
-  to add a live stratum collected nightly from the highest AQI sites until it reaches 60 cases.
-- Dates: OPEN. Proposal: 23 UTC on days 2, 9, 16 and 23 of each month, January 2025 to November 2026, which avoids
-  the December trial days.
+- Dates: 23 UTC on days 2, 9, 16 and 23 of each month, January 2025 to November 2026 (92 hours). None is a December
+  trial day. Dates with no FIRMS archive for that day and the day before are dropped and listed.
+- Sites: US AirNow sites with a state, excluding every December trial site and anything within 0.25 degrees of a
+  December trial site or one of the 210 dev captures.
+- Elevated stratum, primary: 200 site hours with AQI 101 or higher. Cells filled in turn from a seeded shuffle:
+  80 PM2.5 under an HMS plume, 40 PM2.5 without one, 40 PM10, 40 ozone. Unfilled places are topped up from any
+  cell in the same shuffled order. The achieved mix is reported, not forced.
+- Ambiguous stratum, secondary: 60 site hours with AQI 51 to 100 where the smoke map, the particle column or the
+  hotspot feed shows something or is down, taken in seeded order.
+- Clustering: at most 2 sites per date and state in each stratum, at most 25% of the elevated stratum from one
+  state, each site once. Sites in the same cluster share weather and smoke, so they are not independent.
+- Evidence: AirNow hourly file for the site hour, HMS polygons ending in the six hours before, Open-Meteo
+  historical weather, Open-Meteo hourly aerosol optical depth, and VIIRS hotspots from the FIRMS archive for the
+  48 hours before the hour (near-real-time products when the archive still has them, otherwise standard
+  processing). Detections after the hour are dropped. Local monitors, WFIGS, alerts and news are unavailable.
+- Each case stores the evidence once and both rankings: arm A from score.py at ad7f8f0, arm B from the build
+  commit. Each arm's own llm module turns that into writer input at generation.
+- Feeds matter here. The December historical packets had FIRMS and the particle column unavailable, so every one
+  was an outage case. On 300 elevated pool cases with those two feeds down, the two rankings disagree on the top
+  cause or its confidence in 153; with all feeds up and quiet they agree in all 300.
+- Live stratum: OPEN. Proposal: 60 cases collected nightly from the highest AQI sites, reported separately.
 
 ## Sample size
 
