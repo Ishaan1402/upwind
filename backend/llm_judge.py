@@ -155,6 +155,26 @@ def _grounding(verdict):
     return verdict["grounded"] and supported and not verdict.get("hallucinations"), checks
 
 
+# Checks with no false alarms on the December paired-trial drafts under both reviewers.
+# They run in milliseconds, so they can stop a bad draft before anyone reads it.
+CLAIM_GATE = ("altitude", "aqi_source", "direction", "analysis")
+
+
+def blocked_claims(evidence_payload: Dict[str, Any], narrative: str) -> List[str]:
+    """Codes of high-precision deterministic checks the narrative fails. Empty means not blocked, not verified."""
+    from backend.bench import wind
+    from backend.bench.guard import flags
+    from backend.bench.provenance import wrong_source
+
+    packet = text_evidence({k: v for k, v in evidence_payload.items() if k != "narrative"})
+    found = set(flags(packet, narrative))
+    if wind.check(narrative, packet):
+        found.add("direction")
+    if wrong_source(packet, narrative):
+        found.add("aqi_source")
+    return sorted(found & set(CLAIM_GATE))
+
+
 async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> JudgeResult:
     """Judge a narrative against its evidence and return a ``JudgeResult``
     carrying the verdict plus real token usage from the API response so the

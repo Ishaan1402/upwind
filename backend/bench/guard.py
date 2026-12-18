@@ -12,7 +12,7 @@ EXCLUSION = re.compile(
     re.I,
 )
 VERTICAL = re.compile(
-    r"\b(?:likely|probably|appears? to be|is|stays?) (?:staying |remaining )?(?:aloft|high (?:up|above))",
+    r"\b(?:likely|probably|appears? to be|is|stays?|remains?) (?:staying |remaining )?(?:aloft|high (?:up|above))",
     re.I,
 )
 NO_ANALYSIS = re.compile(r"\bno (?:overhead )?smoke[- ]plume analysis\b", re.I)

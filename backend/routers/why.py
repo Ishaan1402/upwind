@@ -17,7 +17,7 @@ from backend.engine.signals import (
 )
 from backend.engine.score import score_hypotheses
 from backend.llm import text_evidence, generate_narrative_briefing, generate_narrative_briefing_stream, generate_fallback_narrative, StreamMeta
-from backend.llm_judge import judge_narrative, JudgeResult
+from backend.llm_judge import judge_narrative, JudgeResult, blocked_claims
 from backend.db import get_cached_narrative, set_cached_narrative, apply_stream_verdict
 from backend.config import (
     DEEPSEEK_API_KEY,
@@ -153,14 +153,21 @@ async def get_why_explanation(req: WhyRequest):
             "narrative": narrative
         }
 
+        async def _gate(text: str) -> JudgeResult:
+            # The deterministic gate counts as a fail without spending a judge call.
+            blocked = blocked_claims(evidence_payload, text)
+            if blocked:
+                return JudgeResult(verdict="fail", reasoning="claim check: " + ", ".join(blocked))
+            return await _judge(evidence_payload, text)
+
         # Runtime Gatekeeper Evaluation
-        verdict = await _judge(evidence_payload, narrative)
+        verdict = await _gate(narrative)
         if verdict.verdict == "fail":
             print(f"[LLM Judge Gatekeeper Fail]: Retrying narrative generation... Reason: {verdict.reasoning}")
             gatekeeper_retries += 1
             narrative = await _brief()
             evidence_payload["narrative"] = narrative
-            verdict = await _judge(evidence_payload, narrative)
+            verdict = await _gate(narrative)
             if verdict.verdict == "fail":
                 print(f"[LLM Judge Gatekeeper Fail 2nd Time]: Falling back to deterministic narrative. Reason: {verdict.reasoning}")
                 narrative = generate_fallback_narrative(
@@ -360,6 +367,14 @@ async def stream_why_explanation(
                 full_narrative += token
                 yield f"event: llm_token\ndata: {json.dumps({'token': token})}\n\n"
             
+            if not stream_meta.fell_back and full_narrative.strip():
+                # Streamed text is already on screen. The complete event replaces it, so a
+                # draft that fails a high-precision check is swapped before it is final or cached.
+                blocked = blocked_claims({"location": location, "observation": observation, "signals": signals,
+                                          "hypotheses": hypotheses, "open_questions": open_questions}, full_narrative)
+                if blocked:
+                    stream_meta.fell_back = True
+                    execution_trace.append({"step": "claim_check", "status": "warning", "result": ",".join(blocked)})
             if stream_meta.fell_back or not full_narrative.strip():
                 stream_meta.fell_back = True
                 full_narrative = generate_fallback_narrative(

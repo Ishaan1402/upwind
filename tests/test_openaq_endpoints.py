@@ -1,6 +1,8 @@
 """Endpoint tests verifying OpenAQ signal wiring in both /api/why paths."""
 
 import asyncio
+
+import pytest
 import json
 from contextlib import ExitStack
 from unittest.mock import AsyncMock, patch
@@ -218,6 +220,50 @@ def test_stream_emits_openaq_events_and_signal():
     signals_ready = events.get("signals_ready", [])
     assert signals_ready
     assert any(s["id"] == "openaq_concentrations" for s in signals_ready[0]["signals"])
+
+
+@pytest.mark.parametrize("draft,swapped", [
+    ("Air is Moderate. Any smoke is likely aloft rather than at breathing level.", True),
+    ("Air is Moderate. Fine particles are the main pollutant and the cause is uncertain.", False),
+])
+def test_stream_swaps_a_draft_that_fails_the_claim_gate(draft, swapped):
+    from backend.main import app
+
+    async def fake_stream(*args, **kwargs):
+        yield draft
+
+    judge = AsyncMock(return_value=JudgeResult(verdict="pass"))
+    with patch("backend.engine.signals.fetch_openmeteo_weather", new_callable=AsyncMock, return_value=WEATHER), \
+         patch("backend.engine.signals.fetch_aod_signal", new_callable=AsyncMock, return_value=AOD_RESULT), \
+         patch("backend.engine.signals.fetch_hms_smoke", new_callable=AsyncMock, return_value=HMS_RESULT), \
+         patch("backend.engine.signals.fetch_wfigs_incident", new_callable=AsyncMock, return_value=WFIGS_RESULT), \
+         patch("backend.engine.signals.fetch_dust_alert", new_callable=AsyncMock, return_value=NWS_RESULT), \
+         patch("backend.engine.signals.fetch_metar_dust", new_callable=AsyncMock, return_value=METAR_RESULT), \
+         patch("backend.engine.signals.fetch_firms_hotspots", new_callable=AsyncMock, return_value=FIRMS_RESULT), \
+         patch("backend.engine.signals.search_fire_incident_name", new_callable=AsyncMock, return_value=None), \
+         patch("backend.engine.signals.collect_openaq_signal", new_callable=AsyncMock, return_value=PRESENT_SIGNAL), \
+         patch("backend.engine.signals.fetch_place_context", new_callable=AsyncMock, return_value=PLACE_RESULT), \
+         patch("backend.routers.why.generate_narrative_briefing_stream", side_effect=fake_stream), \
+         patch("backend.routers.why.get_cached_narrative", return_value=None), \
+         patch("backend.routers.why.set_cached_narrative", return_value=None) as cache, \
+         patch("backend.routers.why.judge_narrative", judge):
+        with TestClient(app) as client:
+            with client.stream(
+                "GET",
+                "/api/why/stream?lat=34.05&lon=-118.24&zip_code=90012&city=Los+Angeles&state=CA"
+                "&aqi=85&primary_pollutant=PM2.5&category=Moderate",
+            ) as resp:
+                complete, current = None, None
+                for line in resp.iter_lines():
+                    if line.startswith("event:"):
+                        current = line.split(":", 1)[1].strip()
+                    elif line.startswith("data:") and current == "complete":
+                        complete = json.loads(line.split(":", 1)[1].strip())
+
+    assert complete["fallback_used"] is swapped
+    assert (complete["narrative"] == draft) is not swapped
+    assert "aloft" not in complete["narrative"] or not swapped
+    assert cache.called is not swapped
 
 
 def test_stream_and_post_share_identical_signals():
