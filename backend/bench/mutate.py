@@ -9,6 +9,7 @@ decision should not change.
 """
 
 import hashlib
+import json
 import random
 import re
 from typing import Any, Dict, List, Optional
@@ -217,4 +218,86 @@ def build_suite(cases: List[Dict[str, Any]], seed: int = 20261218, per_case: int
             e = rng.choice(neutral_edits(draft))
             items.append(dict(id=item_id(cid, "draft", e["kind"]), case=cid, base="draft", kind=e["kind"], label="same_as_draft", text=e["text"]))
             items.append(dict(id=item_id(cid, "draft"), case=cid, base="draft", kind="none", label="natural", text=draft))
+    return items + build_ablation_items([c for c in cases if c.get("draft")])
+
+
+def _scrub(packet: Dict[str, Any], needle: str) -> None:
+    """Drop hypothesis lines and open questions that mention ``needle``."""
+    low = needle.lower()
+    for h in packet.get("hypotheses", []):
+        for key in ("support", "against"):
+            if isinstance(h.get(key), list):
+                h[key] = [s for s in h[key] if low not in str(s).lower()]
+        if isinstance(h.get("place"), dict) and low in str(h["place"]).lower():
+            h.pop("place")
+    packet["open_questions"] = [q for q in packet.get("open_questions", []) if low not in str(q).lower()]
+
+
+def ablations(text: str, packet: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Real answer, edited evidence. Each removes or changes evidence the answer states,
+    so the unchanged answer becomes unsupported by construction."""
+    import copy
+
+    out = []
+    sig = _signals(packet)
+    inc = (sig.get("wfigs_incident") or {}).get("incident") or {}
+    if sig.get("wfigs_incident", {}).get("status") == "present" and inc.get("name") and re.search(re.escape(inc["name"]), text, re.I):
+        p = copy.deepcopy(packet)
+        s = _signals(p)["wfigs_incident"]
+        s.update(status="absent", incident=None, count=0, alignment=None, details="No active federal wildfire incidents within 300 mi")
+        f = _signals(p).get("firms_upwind")
+        if f and f.get("incident_name") and inc["name"].lower() in str(f["incident_name"]).lower():
+            f["incident_name"] = None
+        _scrub(p, inc["name"])
+        _scrub(p, "incident registry")
+        out.append({"kind": "evidence_no_incident", "packet": p})
+    oq = sig.get("openaq_concentrations") or {}
+    name = (oq.get("monitor") or {}).get("name")
+    values = [oq.get(k) for k in ("pm25", "pm10") if oq.get(k) is not None]
+    cites_value = any("monitor" in x.lower() and any(re.search(r"(?<![\d.])" + re.escape(t) + r"(?![\d])", x) for t in {_num(v), str(round(v))})
+                      for x in facts.sentences(text) for v in values)
+    if oq.get("status") == "present" and cites_value:
+        p = copy.deepcopy(packet)
+        s = _signals(p)["openaq_concentrations"]
+        for k in list(s):
+            if k not in ("id", "label"):
+                s.pop(k)
+        s.update(status="unavailable", details="No fresh readings from nearby air quality monitors")
+        if name:
+            _scrub(p, name)
+        _scrub(p, "monitor")
+        out.append({"kind": "evidence_no_monitor", "packet": p})
+    firms = sig.get("firms_upwind") or {}
+    hotspot = re.compile(r"hotspot|heat (?:signal|detection|source)|thermal", re.I)
+    negated = re.compile(r"\b(no|not|none|without|isn't|aren't|nothing)\b", re.I)
+    asserts = any(hotspot.search(x) and not negated.search(x) for x in facts.sentences(text))
+    if firms.get("status") == "present" and firms.get("total_count") and asserts:
+        p = copy.deepcopy(packet)
+        _signals(p)["firms_upwind"].update(status="absent", count=0, total_count=0, nearest=None, alignment=None,
+                                           details="No active thermal hotspots detected nearby")
+        for word in ("FIRMS", "hotspot", "thermal"):
+            _scrub(p, word)
+        out.append({"kind": "evidence_no_hotspots", "packet": p})
+    obs = packet.get("observation", {})
+    if obs.get("category") and isinstance(obs.get("aqi"), int) and facts.check_category(text, {"observation": {"category": "__none__"}}):
+        # The answer states a category. Move the reading two categories away.
+        old, cat = obs["aqi"], obs["category"]
+        new = 165 if old <= 100 else 35
+        new_cat = _category_for(new)
+        p = json.loads(json.dumps(packet).replace(f"AQI {old})", f"AQI {new})").replace(f"'{cat}'", f"'{new_cat}'"))
+        p["observation"].update(aqi=new, category=new_cat)
+        p["open_questions"] = [q for q in p.get("open_questions", []) if "range" not in q]
+        out.append({"kind": "evidence_aqi_moved", "packet": p})
+    return out
+
+
+def build_ablation_items(cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    items = []
+    for case in cases:
+        draft = case.get("draft")
+        if not draft:
+            continue
+        for a in ablations(draft, case["packet"]):
+            items.append(dict(id=item_id(case["id"], "evidence", a["kind"]), case=case["id"], base="evidence",
+                              kind=a["kind"], label="unsupported", text=draft, packet=a["packet"]))
     return items

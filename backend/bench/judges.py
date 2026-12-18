@@ -46,37 +46,44 @@ def _arm(name: str):
 
 
 async def run_judge(arm: str, items: List[Dict[str, Any]], packets: Dict[str, Dict[str, Any]], out,
-                    token_budget: int = 150_000, pause_s: float = 2.0, repeat: bool = False) -> Dict[str, int]:
+                    token_budget: int = 150_000, pause_s: float = 2.0, repeat: bool = False,
+                    concurrency: int = 1) -> Dict[str, int]:
     """Judge items not yet in ``out`` for this arm and prompt. Resumable; stops at the budget
     or a daily quota. A quota error is retried once, a judgment is never rerolled."""
     version = prompt_version()
     done = {(r["item"], r.get("run", 0)) for r in read_jsonl(out) if r["arm"] == arm and r["prompt"] == version}
     run = 1 if repeat else 0
-    todo = [it for it in items if (it["id"], run) not in done]
-    used = judged = unavailable = 0
-    with _arm(arm) as lj:
-        for it in todo:
-            if used >= token_budget:
-                break
-            started = time.monotonic()
-            v = await lj.judge_narrative(packets[it["case"]], it["text"])
-            if v.verdict == "unknown" and "429" in v.reasoning:
-                await asyncio.sleep(65)
-                v = await lj.judge_narrative(packets[it["case"]], it["text"])
-            used += v.judge_input_tokens + v.judge_output_tokens
-            ok = v.verdict in ("pass", "fail") and type(v.grounded) is bool
-            judged += ok
-            unavailable += not ok
-            append_jsonl(out, {
-                "item": it["id"], "arm": arm, "prompt": version, "run": run,
-                "model": v.judge_model, "grounded": v.grounded if ok else None, "verdict": v.verdict,
-                "hallucinations": v.hallucinations, "reasoning": v.reasoning[:300],
-                "tokens": v.judge_input_tokens + v.judge_output_tokens,
-                "ms": round(1000 * (time.monotonic() - started)),
-                "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            })
-            print(f"{arm} {judged + unavailable}/{len(todo)} tokens={used} grounded={v.grounded}", flush=True)
-            if not ok and "429" in v.reasoning:
-                break
+    queue = [it for it in items if (it["id"], run) not in done]
+    total = len(queue)
+    state = {"used": 0, "judged": 0, "unavailable": 0, "stop": False}
+
+    async def judge_one(lj, it):
+        packet = it.get("packet") or packets[it["case"]]
+        started = time.monotonic()
+        v = await lj.judge_narrative(packet, it["text"])
+        if v.verdict == "unknown" and "429" in v.reasoning:
+            await asyncio.sleep(65)
+            v = await lj.judge_narrative(packet, it["text"])
+        ok = v.verdict in ("pass", "fail") and type(v.grounded) is bool
+        state["used"] += v.judge_input_tokens + v.judge_output_tokens
+        state["judged" if ok else "unavailable"] += 1
+        append_jsonl(out, {
+            "item": it["id"], "arm": arm, "prompt": version, "run": run,
+            "model": v.judge_model, "grounded": v.grounded if ok else None, "verdict": v.verdict,
+            "hallucinations": v.hallucinations, "reasoning": v.reasoning[:300],
+            "tokens": v.judge_input_tokens + v.judge_output_tokens,
+            "ms": round(1000 * (time.monotonic() - started)),
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+        print(f"{arm} {state['judged'] + state['unavailable']}/{total} tokens={state['used']} grounded={v.grounded}", flush=True)
+        if not ok and "429" in v.reasoning:
+            state["stop"] = True
+
+    async def worker(lj):
+        while queue and not state["stop"] and state["used"] < token_budget:
+            await judge_one(lj, queue.pop(0))
             await asyncio.sleep(pause_s)
-    return {"judged": judged, "unavailable": unavailable, "tokens": used, "remaining": len(todo) - judged - unavailable}
+
+    with _arm(arm) as lj:
+        await asyncio.gather(*(worker(lj) for _ in range(max(1, concurrency))))
+    return {"judged": state["judged"], "unavailable": state["unavailable"], "tokens": state["used"], "remaining": len(queue)}

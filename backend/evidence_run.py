@@ -25,6 +25,30 @@ def load(path, default):
     return json.loads(path.read_text())
 
 
+def bench_summary(root):
+    """Headline benchmark numbers for the run history. None when the job did not run."""
+    cand = load(root / "candidate.json", None)
+    if not cand:
+        return None
+    from backend.bench.score import compare
+
+    base = load(root / "base.json", None)
+    w = cand["writer"]
+    judged = {a: j["flagged"] for a, j in w.get("judged", {}).items()}
+    arms = {a: dict(n=m["n"], recall=m["recall"]["value"], specificity=m["specificity"]["value"], f1=m["f1"])
+            for a, m in cand["verifier"].items() if m["n"] and a != "rules"}
+    return dict(
+        answers=w["answers"],
+        fallback=w["fallback"]["value"],
+        wrong_claims=w["checked_claim_errors"],
+        flagged=judged,
+        verifier=arms,
+        writer=cand["meta"].get("writer"),
+        judge_prompt=cand["meta"].get("judge_prompt"),
+        regressions=[r["metric"] for r in compare(base, cand)["rows"] if r["regression"]] if base else None,
+    )
+
+
 def make(root, run_id, attempt, sha, kind, status, at):
     if not re.fullmatch(r"\d+-\d+", f"{run_id}-{attempt}") or not re.fullmatch(
         "[0-9a-f]{40}", sha
@@ -150,6 +174,7 @@ def make(root, run_id, attempt, sha, kind, status, at):
         writer_ms=median(durations) if durations else None,
         cases=cases,
         probes=load(root / "probes.json", []),
+        bench=bench_summary(root),
     )
 
 

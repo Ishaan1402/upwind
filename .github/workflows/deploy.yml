@@ -102,8 +102,9 @@ jobs:
         run: |
           test -n "$DEEPSEEK_API_KEY" || exit 1
           python -m backend.bench score --out base.json
-          python -m backend.bench write --out drafts.jsonl
-          python -m backend.bench score --drafts drafts.jsonl --out candidate.json
+          python -m backend.bench write --concurrency 6 --out drafts.jsonl
+          python -m backend.bench judge --arm deepseek-v4-flash --drafts drafts.jsonl --concurrency 6 --pause 0 --budget 4000000 --out replay-verdicts.jsonl
+          python -m backend.bench score --drafts drafts.jsonl --verdicts backend/bench/data/verdicts-v1.jsonl replay-verdicts.jsonl --out candidate.json
           python -m backend.bench compare base.json candidate.json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -113,10 +114,11 @@ jobs:
             base.json
             candidate.json
             drafts.jsonl
+            replay-verdicts.jsonl
 
   publish-evidence:
     name: Archive evidence even when checks fail
-    needs: [quality]
+    needs: [quality, benchmark]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -128,7 +130,6 @@ jobs:
       - run: pip install -r backend/requirements.txt
       - uses: actions/download-artifact@v4
         with:
-          pattern: release-evaluation
           path: eval-results
           merge-multiple: true
       - name: Publish immutable snapshot

@@ -80,9 +80,10 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           python -m backend.bench score --out base.json
-          python -m backend.bench write --out drafts.jsonl
-          python -m backend.bench judge --arm deepseek-v4-flash --label supported unsupported --sample 120 --budget 600000 --pause 0.3 --out nightly-verdicts.jsonl
-          python -m backend.bench score --drafts drafts.jsonl --verdicts backend/bench/data/verdicts-v1.jsonl nightly-verdicts.jsonl --out candidate.json
+          python -m backend.bench write --concurrency 6 --out drafts.jsonl
+          python -m backend.bench judge --arm deepseek-v4-flash --drafts drafts.jsonl --concurrency 6 --pause 0 --budget 4000000 --out nightly-verdicts.jsonl
+          python -m backend.bench judge --arm deepseek-v4-flash --label supported unsupported --sample 150 --concurrency 6 --pause 0 --budget 1000000 --out nightly-verdicts.jsonl
+          python -m backend.bench score --drafts drafts.jsonl --verdicts nightly-verdicts.jsonl --out candidate.json
           python -m backend.bench compare base.json candidate.json
       - uses: actions/upload-artifact@v4
         if: always()

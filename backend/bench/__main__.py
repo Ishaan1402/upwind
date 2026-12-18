@@ -77,6 +77,8 @@ def cmd_score(a):
 def summary(r):
     w, s = r["writer"], r["source"]["by_source"]
     lines = [f"answers {w['answers']}  fallback {_pct(w['fallback'])}  wrong checked claim {_pct(w['checked_claim_errors'])}"]
+    for arm, j in sorted(w.get("judged", {}).items()):
+        lines.append(f"answers flagged by {arm}: {_pct(j['flagged'])}")
     for src, row in sorted(s.items()):
         lines.append(f"source {src}: {row['wrong']}/{row['checked']} wrong {dict(row['fields'])}")
     for arm, m in sorted(r["verifier"].items()):
@@ -140,6 +142,14 @@ def cmd_judge(a):
     from backend.bench.judges import run_judge
 
     cases = {c["id"]: c["packet"] for c in cs.load_cases(Path(a.cases))}
+    if a.drafts:
+        from backend.bench.score import answer_id
+
+        items = [{"id": answer_id(d["case"], d), "case": d["case"], "base": "draft", "kind": "rewrite",
+                  "label": "natural", "text": d["draft"]}
+                 for d in cs.read_jsonl(Path(a.drafts)) if d.get("draft") and not d.get("fallback") and d["case"] in cases]
+        print(json.dumps(asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, False, a.concurrency))))
+        return
     items = load_suite(list(cs.load_cases(Path(a.cases))))
     if a.label:
         items = [it for it in items if it["label"] in a.label]
@@ -151,7 +161,7 @@ def cmd_judge(a):
         if it["label"] == "same_as_draft" and natural.get(it["case"]) and natural[it["case"]]["id"] not in chosen:
             items.append(natural[it["case"]])
             chosen.add(natural[it["case"]]["id"])
-    res = asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, a.repeat))
+    res = asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, a.repeat, a.concurrency))
     print(json.dumps(res))
 
 
@@ -159,7 +169,7 @@ def cmd_write(a):
     _env()
     from backend.bench.writer import run_writer
 
-    print(json.dumps(asyncio.run(run_writer(cs.load_cases(Path(a.cases)), Path(a.out), a.limit))))
+    print(json.dumps(asyncio.run(run_writer(cs.load_cases(Path(a.cases)), Path(a.out), a.limit, a.concurrency))))
 
 
 def cmd_capture(a):
@@ -192,11 +202,14 @@ def main(argv=None):
     s.add_argument("--budget", type=int, default=150_000, help="token budget for this run")
     s.add_argument("--pause", type=float, default=2.0)
     s.add_argument("--repeat", action="store_true", help="second pass for repeat agreement")
+    s.add_argument("--drafts", help="judge answers from `write` instead of the suite")
+    s.add_argument("--concurrency", type=int, default=1)
     s.add_argument("--out", default=str(VERDICTS))
     s.set_defaults(fn=cmd_judge)
     s = sub.add_parser("write", help="regenerate answers from frozen packets (network)")
     s.add_argument("--cases", default=str(cs.DEFAULT_CASES))
     s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--concurrency", type=int, default=1)
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_write)
     s = sub.add_parser("capture", help="live capture against a local server (network, keys)")

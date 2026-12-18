@@ -667,6 +667,11 @@
         "/attempts/" +
         encodeURIComponent(x.key.split("-")[1]) +
         '">Actions ↗</a>';
+      const frac = (m) => (m && m.n ? m.k + "/" + m.n : "—");
+      const benchCell = (x, f) =>
+        !x.bench
+          ? "—"
+          : '<span class="' + (x.bench.regressions && x.bench.regressions.length ? "bad" : "") + '">' + f(x.bench) + "</span>";
       function historyView() {
         const night = data.runs.find((x) => x.kind === "nightly");
         const stale = night && Date.now() - Date.parse(night.at) > 36 * 3600000;
@@ -692,6 +697,9 @@
                 "Grounded",
                 "Pairs",
                 "Writer p50",
+                "Wrong claims",
+                "Flagged",
+                "Judge F1",
                 "Commit",
                 "",
               ],
@@ -709,6 +717,15 @@
                   x.grounded == null ? "—" : x.grounded + "/10",
                   x.pairs == null ? "—" : x.pairs + "/6",
                   ms(x.writer_ms),
+                  benchCell(x, (b) => frac(b.wrong_claims)),
+                  benchCell(x, (b) => {
+                    const f = Object.values(b.flagged || {})[0];
+                    return f ? frac(f) : "—";
+                  }),
+                  benchCell(x, (b) => {
+                    const v = Object.values(b.verifier || {})[0];
+                    return v && v.f1 != null ? v.f1.toFixed(3) : "—";
+                  }),
                   "<code>" + esc(x.sha.slice(0, 8)) + "</code>",
                   link(x),
                 ]),
@@ -812,7 +829,6 @@
               "–" +
               (100 * m.hi).toFixed(0) +
               "</span>";
-        const frac = (m) => (m && m.n ? m.k + "/" + m.n : "—");
         $("context").textContent =
           s.delivery.cases +
           " ZIPs · captured " +

@@ -70,7 +70,7 @@ def test_suite_labels_and_ids_are_stable():
     a, b = mutate.build_suite([case]), mutate.build_suite([case])
     assert [x["id"] for x in a] == [x["id"] for x in b]
     labels = [x["label"] for x in a]
-    assert labels.count("supported") == 1 and labels.count("natural") == 1 and labels.count("unsupported") == 4
+    assert labels.count("supported") == 1 and labels.count("natural") == 1 and labels.count("unsupported") == 6
 
 
 def test_source_check_flags_wrong_primary_and_inconsistent_airnow_map():
@@ -108,3 +108,28 @@ def test_compare_flags_regression():
                            "fallback": {"value": 0}}, "source": {"by_source": {}}, "verifier": {}}
     assert not score.compare(rep(0), rep(1))["regressed"]
     assert score.compare(rep(0), rep(12))["regressed"]
+
+
+def test_evidence_ablation_keeps_the_answer_and_breaks_its_support():
+    ab = {a["kind"]: a["packet"] for a in mutate.ablations(DRAFT, PACKET)}
+    assert set(ab) == {"evidence_no_incident", "evidence_aqi_moved"}
+    gone = ab["evidence_no_incident"]
+    assert "Marsh 2" not in json.dumps(gone)
+    assert {f["check"] for f in facts.check(DRAFT, gone)} >= {"name"}
+    moved = ab["evidence_aqi_moved"]["observation"]
+    assert moved["aqi"] == 165 and moved["category"] == "Unhealthy"
+    assert PACKET["observation"]["aqi"] == 36  # original untouched
+
+
+def test_rewritten_answers_are_compared_pairwise():
+    cases = [{"id": str(i), "packet": PACKET, "draft": DRAFT, "fallback": False} for i in range(30)]
+    drafts = {str(i): {"case": str(i), "writer": "w:1", "draft": DRAFT} for i in range(30)}
+    base_ids = {str(i): score.answer_id(str(i), {"draft": DRAFT}) for i in range(30)}
+    cand_ids = {str(i): score.answer_id(str(i), drafts[str(i)]) for i in range(30)}
+    assert base_ids["0"] != cand_ids["0"]
+    vb = [{"item": base_ids[str(i)], "arm": "j", "grounded": True} for i in range(30)]
+    vc = [{"item": cand_ids[str(i)], "arm": "j", "grounded": i >= 12} for i in range(30)]
+    b = {"writer": score.writer(cases, None, vb), "source": {"by_source": {}}, "verifier": {}}
+    c = {"writer": score.writer(cases, drafts, vc), "source": {"by_source": {}}, "verifier": {}}
+    rows = {r["metric"]: r for r in score.compare(b, c)["rows"]}
+    assert rows["answers flagged by j"]["regression"]

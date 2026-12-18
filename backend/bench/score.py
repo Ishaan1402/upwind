@@ -37,22 +37,39 @@ def delivery(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def writer(cases: List[Dict[str, Any]], drafts: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
-    """Exact checks on every answer. ``drafts`` replaces the captured answers."""
+def answer_id(case_id: str, draft: Dict[str, Any]) -> str:
+    """Suite id of a captured answer, or of a rewritten one keyed by writer version."""
+    from backend.bench.mutate import item_id
+
+    return item_id(case_id, "draft", draft["writer"]) if draft.get("writer") else item_id(case_id, "draft")
+
+
+def writer(cases: List[Dict[str, Any]], drafts: Optional[Dict[str, Dict[str, Any]]] = None,
+           verdicts: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Exact checks on every answer, plus judge flags where verdicts exist.
+    ``drafts`` replaces the captured answers."""
     rows = []
     for c in cases:
         d = (drafts or {}).get(c["id"]) if drafts is not None else {"draft": c.get("draft"), "fallback": c.get("fallback")}
         if not d or not d.get("draft"):
             continue
         found = facts.check(d["draft"], c["packet"])
-        rows.append({"id": c["id"], "fallback": bool(d.get("fallback")), "findings": found,
-                     "words": len(d["draft"].split())})
+        rows.append({"id": c["id"], "item": answer_id(c["id"], d), "fallback": bool(d.get("fallback")),
+                     "findings": found, "words": len(d["draft"].split())})
     llm = [r for r in rows if not r["fallback"]]
     by_check: Dict[str, int] = defaultdict(int)
     for r in llm:
         for f in {x["check"] for x in r["findings"]}:
             by_check[f] += 1
+    judged = {}
+    by_item = {r["item"]: r["id"] for r in llm}
+    for arm in sorted({v["arm"] for v in verdicts or []}):
+        flags = {by_item[v["item"]]: v["grounded"] is False for v in verdicts
+                 if v["arm"] == arm and not v.get("run") and v["item"] in by_item and v["grounded"] is not None}
+        if flags:
+            judged[arm] = {"flagged": rate(sum(flags.values()), len(flags)), "_flags": flags}
     return {
+        "judged": judged,
         "answers": len(rows),
         "fallback": rate(sum(r["fallback"] for r in rows), len(rows)),
         "checked_claim_errors": rate(sum(bool(r["findings"]) for r in llm), len(llm)),
@@ -72,7 +89,7 @@ def verifier(items: List[Dict[str, Any]], verdicts: List[Dict[str, Any]], packet
     for v in verdicts:
         (repeats if v.get("run") else by_arm)[v["arm"]][v["item"]] = v["grounded"]
     by_id = {it["id"]: it for it in items}
-    rules = {it["id"]: rules_verdict(it["text"], packets[it["case"]])["grounded"] for it in items}
+    rules = {it["id"]: rules_verdict(it["text"], it.get("packet") or packets[it["case"]])["grounded"] for it in items}
     arms = {"rules": rules}
     for arm, got in by_arm.items():
         arms[arm] = got
@@ -124,7 +141,7 @@ def report(cases, items, verdicts, drafts=None, reference=None, meta=None) -> Di
         "meta": meta or {},
         "delivery": delivery(cases),
         "source": source.summarize(cases),
-        "writer": writer(cases, drafts),
+        "writer": writer(cases, drafts, verdicts),
         "verifier": verifier(items, verdicts, packets),
     }
     if reference:
@@ -158,6 +175,12 @@ def compare(base: Dict[str, Any], cand: Dict[str, Any], arm: str = "rules") -> D
     c_only = sum(cf[i] and not bf[i] for i in shared)
     add("answers with a wrong checked claim", base["writer"]["checked_claim_errors"], cand["writer"]["checked_claim_errors"],
         "lower", mcnemar(b_only, c_only) if shared else None)
+    for a in sorted(set(base["writer"].get("judged", {})) & set(cand["writer"].get("judged", {}))):
+        bj, cj = base["writer"]["judged"][a], cand["writer"]["judged"][a]
+        both = set(bj["_flags"]) & set(cj["_flags"])
+        add(f"answers flagged by {a}", bj["flagged"], cj["flagged"], "lower",
+            mcnemar(sum(bj["_flags"][i] and not cj["_flags"][i] for i in both),
+                    sum(cj["_flags"][i] and not bj["_flags"][i] for i in both)) if both else None)
     add("fallback rate", base["writer"]["fallback"], cand["writer"]["fallback"], "lower", None)
     for src in sorted(set(base["source"]["by_source"]) | set(cand["source"]["by_source"])):
         add(f"source errors ({src})", base["source"]["by_source"].get(src, {}).get("error_rate"),
