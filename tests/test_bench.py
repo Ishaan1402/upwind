@@ -148,3 +148,10 @@ def test_airnow_reference_from_hourly_file():
     assert {f["field"] for f in source.check_case(case)} == {"aqi", "primary_pollutant"}
     case["packet"]["observation"].update(aqi=41, primary_pollutant="OZONE", pollutants={"OZONE": 41})
     assert source.check_case(case) == []  # a one-point gap is averaging, not an error
+
+
+def test_open_meteo_response_is_not_a_reference_for_airnow_readings():
+    raw = {"air-quality-api.open-meteo.com/v1/air-quality": {"current": {"us_aqi": 80, "us_aqi_pm2_5": 80}}}
+    case = {"id": "x", "raw": raw, "packet": {"observation": {"source": "AirNow", "aqi": 30, "primary_pollutant": "PM2.5",
+                                                              "pollutants": {"PM2.5": 30}}}}
+    assert source.check_case(case) == []

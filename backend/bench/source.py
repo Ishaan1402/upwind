@@ -129,7 +129,9 @@ def check_case(case: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Findings for one case. Each has a field, the reported value and the expected value."""
     obs = case["packet"]["observation"]
     found = []
-    ref = case.get("source_reference") or reference_from_raw(case)
+    # The Open-Meteo response is captured for every case (it also feeds the haze signal),
+    # but it is only a reference for readings that came from Open-Meteo.
+    ref = case.get("source_reference") or (reference_from_raw(case) if obs.get("source") == "Open-Meteo" else None)
     if obs.get("source") == "Open-Meteo" and ref:
         expected = leader(ref["sub_index"])
         if expected and _norm(obs.get("primary_pollutant")) != expected:
@@ -175,8 +177,8 @@ def summarize(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
         if not checkable:
             continue
         row["checked"] += 1
-        ref = c.get("source_reference") or reference_from_raw(c)
         obs = c["packet"]["observation"]
+        ref = c.get("source_reference") or (reference_from_raw(c) if src == "Open-Meteo" else None)
         if ref and ref.get("aqi") is not None and obs.get("aqi") is not None:
             row.setdefault("_gaps", []).append(abs(obs["aqi"] - ref["aqi"]))
         f = check_case(c)
