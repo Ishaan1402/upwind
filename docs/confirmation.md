@@ -1,7 +1,8 @@
-# Confirmation trial (draft, not frozen)
+# Confirmation trial
 
-Status: draft. Frozen only when this file, the case list and the lock are committed together before any generation.
-Open items are marked OPEN and need a decision before freezing.
+Frozen by `python -m backend.bench.confirm freeze`, which writes backend/bench/data/confirmation/lock.json with the
+digest of this file, the cases, both arms' code and prompts, the reviewer prompt and models, and the spend cap.
+Generation and review refuse to run if any of those change.
 
 ## Question
 
@@ -9,8 +10,9 @@ On bad-air hours, does the new pipeline give fewer answers with a material unsup
 pipeline, without becoming less useful?
 
 - A, current: writer prompt, ranker and fallback at ad7f8f0. No provenance note, no claim gate.
-- B, new: ranker, provenance note, fallback and claim gate at the frozen commit. Writer prompt chosen on the
-  December dev rerun (trial-20261218-dev2) before freezing. OPEN until that rerun is scored.
+- B, new: ranker, provenance note, fallback and claim gate at the frozen commit, with the writer prompt in
+  backend/bench/candidate.txt. It was chosen on the December dev rerun, where it had 2 claim-gate flags and 6
+  drafts with any rule flag against 3 and 13 for the current prompt.
 - Both arms: same evidence per case, deepseek-v4-flash, temperature 0.4, 280 output tokens, one attempt each,
   random order. Raw drafts are kept. The served text for B is the draft after the claim gate. Fallbacks count.
 
@@ -53,7 +55,7 @@ and compares every input hash and case.
   the same in 259 of 260 cases, but the ranking text differs in 209. Arm A's ranking says smoke is aloft in 61
   cases and arm B's in none. So this trial mostly tests the ranking text, provenance note, fallback and gate, not
   a change of cause.
-- Live stratum: OPEN. Proposal: 60 cases collected nightly from the highest AQI sites, reported separately.
+- Live stratum: not part of this trial. Live cases can be added later as a separate, separately reported trial.
 
 ## Sample size
 
@@ -65,8 +67,14 @@ arms the net difference shrinks, so a null result here is inconclusive, not evid
 ## Grading
 
 - Rubric v2 (below), frozen with this file.
-- Two blind reviewers that wrote neither arm, from different model families. They see the packet and one answer,
-  never the arm, the other answer, a judge verdict or the rule flags. Disagreements go to a third blind reviewer.
+- Reviewers, none of which wrote either arm: r1 gpt-oss-120b on Groq, r2 deepseek-v4-flash with thinking off, and
+  r3 Qwen 3.8 27B on Groq for answers where r1 and r2 disagree on U or on useful, or where one failed twice.
+  r2 is the writer model for both arms, so any preference for its own text applies to both.
+- Prompt: backend/bench/reviewer.txt, which states rubric v2. Each reviewer sees one served answer and the
+  evidence: location, observation with its measured or modeled note, and signals. No ranking, so both arms'
+  answers are judged against the same evidence. Never the arm, the other answer, a judge verdict or the rule flags.
+- Consensus: r1 and r2 when they agree, otherwise the majority of all three. An answer still unresolved drops its
+  pair from the primary analysis, and the count is reported.
 - These labels measure agreement with the rubric, not truth. A human check of 80 answers calibrates them (below).
 - The production judge and the rules are graded as verifiers on the same answers, never used as the label.
 
@@ -102,9 +110,11 @@ is, with no retuning on these cases.
 
 ## Spending
 
-- Generation: 520 drafts, under $0.40 at off-peak prices.
-- LLM reviewers: OPEN. Roughly $0.002 to $0.01 per answer per reviewer depending on model.
-- Hard cap for the whole trial: OPEN. Runs stop at the cap and report partial counts.
+- Hard cap: $3 for all generation and review, approved 2026-12-18. Each record keeps its cost; review costs come
+  from returned token counts, generation from a size estimate at DeepSeek's peak price.
+- Each job refuses to start if what is spent plus its own estimate passes the cap. Order: generation, r1, r2, r3,
+  then the production judge as a verifier on the served answers if the cap still covers it.
+- Expected: generation about $0.40, r1 about $0.80, r2 about $0.50, r3 about $0.70.
 
 ## Human calibration
 

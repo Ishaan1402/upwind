@@ -150,3 +150,99 @@ def test_built_cases_meet_the_protocol():
     assert not december & {r["id"].split("-", 1)[0] for r in rows}
     lock = json.loads((folder / "sources.lock").read_text())
     assert all("{MAP_KEY}" in x["url"] for x in lock if "firms.modaps" in x["url"])
+
+
+class FakeWriter:
+    """Stands in for an arm's llm module."""
+
+    class StreamMeta:
+        fell_back = False
+
+    def __init__(self, text):
+        self.text, self.calls = text, []
+
+    async def generate_narrative_briefing_stream(self, location, observation, signals, hypotheses, questions,
+                                                 stream_meta=None, system_prompt=None):
+        self.calls.append((hypotheses, system_prompt))
+        yield self.text
+
+    def generate_fallback_narrative(self, *args):
+        return "fallback text"
+
+
+def test_generation_uses_each_arms_code_and_gates_only_b(tmp_path):
+    import asyncio
+
+    from backend.bench.cases import read_jsonl, write_jsonl
+
+    obs = dict(aqi=130, category="Unhealthy for Sensitive Groups", primary_pollutant="PM2.5", source="AirNow")
+    row = dict(
+        id="20250709-1", stratum="elevated", cell="pm25", cluster="c", aqi=130, lead="PM2.5",
+        inputs=dict(location=dict(name="X", lat=1.0, lon=2.0), observation=obs, signals=[]),
+        arms=dict(A=dict(hypotheses=[dict(id="a")], open_questions=[]),
+                  B=dict(hypotheses=[dict(id="b")], open_questions=[])),
+    )
+    write_jsonl(tmp_path / "packets.jsonl.gz", [row])
+    lock = dict(
+        cases={row["id"]: confirm.digest(row)}, cap_usd=1.0,
+        arms=dict(A=dict(prompt="prompt A", gate=False), B=dict(prompt="prompt B", gate=True)),
+    )
+    (tmp_path / "lock.json").write_text(json.dumps(lock))
+    (tmp_path / "order.json").write_text(json.dumps([dict(id=row["id"], arm="B", blind="b1"),
+                                                     dict(id=row["id"], arm="A", blind="a1")]))
+    bad = "Smoke is staying high above the ground, so the air here is fine."
+    a, b = FakeWriter(bad), FakeWriter(bad)
+    asyncio.run(confirm.generate(1, offpeak=False, modules=dict(A=a, B=b), folder=tmp_path))
+    drafts = {d["blind"]: d for d in read_jsonl(tmp_path / "drafts.jsonl")}
+    assert a.calls == [([dict(id="a")], "prompt A")] and b.calls == [([dict(id="b")], "prompt B")]
+    assert drafts["a1"]["served"] == bad and drafts["a1"]["gate"] == []
+    assert "altitude" in drafts["b1"]["gate"] and drafts["b1"]["served"] == "fallback text"
+    assert drafts["b1"]["raw"] == bad and drafts["b1"]["fallback"] and not drafts["b1"]["writer_fallback"]
+    asyncio.run(confirm.generate(1, offpeak=False, modules=dict(A=a, B=b), folder=tmp_path))
+    assert len(read_jsonl(tmp_path / "drafts.jsonl")) == 2 and len(a.calls) == 1
+
+
+def test_review_is_blind_and_third_reviewer_only_breaks_ties(tmp_path):
+    import asyncio
+
+    from backend.bench.cases import read_jsonl, write_jsonl
+
+    obs = dict(aqi=130, category="Unhealthy for Sensitive Groups", primary_pollutant="PM2.5", source="AirNow")
+    rows = [
+        dict(id=f"20250709-{i}", stratum="elevated", cell="pm25", cluster="c", aqi=130, lead="PM2.5",
+             inputs=dict(location=dict(name="X", lat=1.0, lon=2.0), observation=obs, signals=[]),
+             arms=dict(A=dict(hypotheses=[dict(id="secret-a")], open_questions=[]),
+                       B=dict(hypotheses=[dict(id="secret-b")], open_questions=[])))
+        for i in range(2)
+    ]
+    write_jsonl(tmp_path / "packets.jsonl.gz", rows)
+    order = [dict(id=r["id"], arm=arm, blind=f"{arm}{i}") for i, r in enumerate(rows) for arm in "AB"]
+    (tmp_path / "order.json").write_text(json.dumps(order))
+    (tmp_path / "lock.json").write_text(json.dumps(dict(cap_usd=1.0, reviewer=dict(prompt="grade it"))))
+    write_jsonl(tmp_path / "drafts.jsonl", [dict(blind=x["blind"], served=f"answer {x['blind']}", cost_usd=0.01) for x in order])
+    seen = []
+
+    async def call(reviewer, prompt, request):
+        seen.append((reviewer, request))
+        answer = json.loads(request)["answer"]
+        label = "U" if (reviewer == "r2" and answer == "answer A0") or (reviewer == "r3") else "S"
+        issues = [dict(type="altitude", quote="x", why="y")] if label == "U" else []
+        return json.dumps(dict(label=label, issues=issues, useful=True)), 1000, 100
+
+    for reviewer in ("r1", "r2", "r3"):
+        asyncio.run(confirm.review(reviewer, 2, folder=tmp_path, call=call))
+    assert not any("secret" in request or '"arm"' in request for _, request in seen)
+    assert [b for r, b in seen if r == "r3"] and sum(r == "r3" for r, _ in seen) == 1
+    result = confirm.consensus(read_jsonl(tmp_path / "reviews.jsonl"))
+    assert result["A0"] == (True, True) and result["B0"] == (False, True)
+    assert confirm.spent(tmp_path) > 0.04
+
+
+def test_parse_review_rejects_bad_output():
+    import pytest
+
+    assert confirm.parse_review('<think>hm</think>{"label": "S", "issues": [], "useful": false}')["label"] == "S"
+    for raw in ('{"label": "X", "issues": [], "useful": true}', '{"label": "U", "issues": [], "useful": true}',
+                '{"label": "S", "issues": [], "useful": "yes"}', "not json"):
+        with pytest.raises(Exception):
+            confirm.parse_review(raw)

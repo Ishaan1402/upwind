@@ -2,6 +2,9 @@
 
     python -m backend.bench.confirm build   # fetch into bench_data/confirm and write the case folder
     python -m backend.bench.confirm check   # rebuild, fetching any missing archive, and compare hashes and cases
+    python -m backend.bench.confirm freeze --prompt backend/bench/candidate.txt --cap-usd 3
+    python -m backend.bench.confirm generate
+    python -m backend.bench.confirm review --reviewer r1   # then r2, then r3 on disagreements
 
 Rules are in docs/confirmation.md. Each case keeps the raw evidence once and the ranker output of both arms:
 A is the ranker at ARM_A, B is the ranker in this checkout. Writer input is made at generation time by each
@@ -491,15 +494,333 @@ def build(offline=False):
     return rows, summary, archive.lock
 
 
+# Generation. Nothing below runs until the protocol and lock.json are committed.
+
+PROTOCOL = REPO / "docs" / "confirmation.md"
+
+
+def digest(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()
+
+
+SERVED_CODE = ("backend/llm.py", "backend/llm_judge.py", "backend/bench/guard.py", "backend/bench/wind.py",
+               "backend/bench/provenance.py", "backend/bench/facts.py", "backend/bench/reviewer.txt")
+
+
+def code_digests():
+    """Files that shape arm B's served answer or the reviewer input. Later commits may touch anything else."""
+    return {f: digest((REPO / f).read_text()) for f in SERVED_CODE}
+
+
+def check_code(lock):
+    if code_digests() != lock["arms"]["B"]["code"]:
+        raise ValueError("arm B code or the reviewer prompt changed since freeze")
+    if digest(PROTOCOL.read_text()) != lock["protocol"]:
+        raise ValueError("protocol changed since freeze")
+
+
+def arm_code(commit):
+    """The llm module of a commit, loaded from git, so arm A runs the code it had."""
+    return at_commit(commit, "backend/llm.py", f"llm_{commit}")
+
+
+def design(rows, prompt_b, cap_usd):
+    from backend import llm
+
+    old, old_digest = arm_code(ARM_A)
+    head = git("rev-parse", "HEAD")
+    return dict(
+        schema="confirm-1",
+        protocol=digest(PROTOCOL.read_text()),
+        cases={r["id"]: digest(r) for r in rows},
+        cap_usd=cap_usd,
+        reviewer=dict(prompt=REVIEWER_PROMPT.read_text(), models={k: v["model"] for k, v in REVIEWERS.items()},
+                      prices=PRICES),
+        arms=dict(
+            A=dict(commit=ARM_A, llm=old_digest, model=old.WRITER_MODEL, prompt=old.SYSTEM_PROMPT, gate=False),
+            B=dict(commit=head, code=code_digests(), model=llm.WRITER_MODEL, prompt=prompt_b, gate=True),
+        ),
+    )
+
+
+def freeze(prompt_file, cap_usd):
+    """Lock cases, code, prompts, protocol and cap together, and draw the blind order. Run once."""
+    import secrets
+
+    if (OUT / "lock.json").exists():
+        raise ValueError("already frozen")
+    if git("status", "--porcelain", "backend", "docs"):
+        raise ValueError("commit code and protocol first")
+    rows = read_jsonl(OUT / "packets.jsonl.gz")
+    lock = design(rows, Path(prompt_file).read_text(), cap_usd)
+    if lock["arms"]["A"]["model"] != lock["arms"]["B"]["model"]:
+        raise ValueError("arms must use the same writer model")
+    order = [dict(id=r["id"], arm=arm, blind=secrets.token_hex(6)) for r in rows for arm in ("A", "B")]
+    random.SystemRandom().shuffle(order)
+    (OUT / "lock.json").write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n")
+    (OUT / "order.json").write_text(json.dumps(order) + "\n")
+    print("frozen", len(rows), digest(lock))
+
+
+def deepseek_peak(now):
+    """DeepSeek's peak-price hours, 01-04 and 06-10 UTC. Estimates use peak prices anyway; this just saves money."""
+    return 1 <= now.hour < 4 or 6 <= now.hour < 10
+
+
+def writer_input(row, arm):
+    return dict(**row["inputs"], **row["arms"][arm])
+
+
+async def draft(row, arm, lock, modules):
+    """One answer as the arm would serve it. B's draft goes through the claim gate, as production does."""
+    from backend.llm_judge import blocked_claims
+
+    module = modules[arm]
+    payload = writer_input(row, arm)
+    meta = module.StreamMeta()
+    parts = [
+        piece
+        async for piece in module.generate_narrative_briefing_stream(
+            payload["location"], payload["observation"], payload["signals"], payload["hypotheses"],
+            payload["open_questions"], stream_meta=meta, system_prompt=lock["arms"][arm]["prompt"],
+        )
+    ]
+    text = "".join(parts).strip()
+    fell_back = bool(meta.fell_back or not text)
+    gate = [] if fell_back or not lock["arms"][arm]["gate"] else blocked_claims(payload, text)
+    served = text
+    if gate:
+        served = module.generate_fallback_narrative(
+            payload["location"], payload["observation"], payload["signals"], payload["hypotheses"],
+            payload["open_questions"],
+        )
+    return dict(raw=text, served=served, fallback=fell_back or bool(gate), writer_fallback=fell_back, gate=gate)
+
+
+def reserve(row, arm, lock):
+    from backend.llm import text_evidence
+
+    return guess(lock["arms"][arm].get("model", "deepseek-v4-flash"),
+                 lock["arms"][arm]["prompt"] + json.dumps(text_evidence(writer_input(row, arm)), indent=2), 280)
+
+
+async def generate(concurrency=4, offpeak=True, modules=None, folder=None):
+    """Write every blind draft once; reruns only fill gaps. Stops before starting if the cap can't cover the rest."""
+    import asyncio
+
+    from backend import llm
+    from backend.bench.cases import append_jsonl
+
+    folder = folder or OUT
+    lock = json.loads((folder / "lock.json").read_text())
+    rows = {r["id"]: r for r in read_jsonl(folder / "packets.jsonl.gz")}
+    if lock["cases"] != {k: digest(v) for k, v in rows.items()}:
+        raise ValueError("cases changed since freeze")
+    if modules is None:
+        check_code(lock)
+        old, old_digest = arm_code(ARM_A)
+        if old_digest != lock["arms"]["A"]["llm"]:
+            raise ValueError("arm A code differs from the lock")
+        modules = dict(A=old, B=llm)
+    if offpeak and deepseek_peak(datetime.datetime.now(datetime.timezone.utc)):
+        raise ValueError("DeepSeek peak hours; run outside 01-04 and 06-10 UTC")
+    path = folder / "drafts.jsonl"
+    done = {d["blind"] for d in read_jsonl(path)} if path.exists() else set()
+    order = json.loads((folder / "order.json").read_text())
+    todo = [x for x in order if x["blind"] not in done]
+    need = sum(reserve(rows[x["id"]], x["arm"], lock) for x in todo)
+    print("estimate", round(need, 4), "spent", round(spent(folder), 4), flush=True)
+    if spent(folder) + need > lock["cap_usd"]:
+        raise ValueError("the locked cap can't cover the remaining drafts")
+    sem = asyncio.Semaphore(concurrency)
+
+    async def one(x):
+        async with sem:
+            started = time.perf_counter()
+            result = await draft(rows[x["id"]], x["arm"], lock, modules)
+            append_jsonl(path, dict(
+                blind=x["blind"], ms=round(1000 * (time.perf_counter() - started)),
+                cost_usd=reserve(rows[x["id"]], x["arm"], lock), **result,
+            ))
+
+    await asyncio.gather(*(one(x) for x in todo))
+    print(json.dumps(dict(drafts=len(done) + len(todo))))
+
+
+# Review. Each reviewer sees the same evidence for both arms (no ranking) and one served answer, never the arm.
+
+REVIEWER_PROMPT = Path(__file__).with_name("reviewer.txt")
+REVIEWERS = {
+    "r1": dict(base_url="https://api.groq.com/openai/v1", key="GROQ_API_KEY", model="openai/gpt-oss-120b"),
+    "r2": dict(base_url="https://api.deepseek.com", key="DEEPSEEK_API_KEY", model="deepseek-v4-flash"),
+    "r3": dict(base_url="https://api.groq.com/openai/v1", key="GROQ_API_KEY", model="qwen/qwen3.8-27b"),
+}
+# USD per million input and output tokens. DeepSeek at its peak rate, so estimates hold at any hour.
+PRICES = {"deepseek-v4-flash": (0.30, 1.20), "openai/gpt-oss-120b": (0.15, 0.60), "qwen/qwen3.8-27b": (0.80, 4.00)}
+LABELS = ("S", "M", "U")
+
+
+def cost(model, tokens_in, tokens_out):
+    rate_in, rate_out = PRICES[model]
+    return (tokens_in * rate_in + tokens_out * rate_out) / 1e6
+
+
+def guess(model, text, out_tokens):
+    """Upper-bound estimate before a call: about 3 characters per token."""
+    return cost(model, len(text) / 3, out_tokens)
+
+
+def reviewer_evidence(row):
+    from backend.llm import text_evidence
+
+    return text_evidence(dict(row["inputs"]))
+
+
+def reviewer_request(row, answer):
+    return json.dumps(dict(evidence=reviewer_evidence(row), answer=answer), ensure_ascii=False)
+
+
+def parse_review(raw):
+    import re
+
+    answer = json.loads(re.sub(r"<think>.*?</think>", "", raw or "", flags=re.DOTALL).strip())
+    if answer.get("label") not in LABELS or type(answer.get("useful")) is not bool:
+        raise ValueError("invalid review")
+    issues = answer.get("issues") or []
+    if not isinstance(issues, list) or (answer["label"] != "S" and not issues):
+        raise ValueError("missing issues")
+    return dict(label=answer["label"], useful=answer["useful"], issues=issues)
+
+
+async def ask(reviewer, prompt, request):
+    import os
+
+    from openai import AsyncOpenAI
+
+    spec = REVIEWERS[reviewer]
+    kwargs = dict(model=spec["model"], temperature=0.0, response_format={"type": "json_object"},
+                  messages=[{"role": "system", "content": prompt}, {"role": "user", "content": request}])
+    if "gpt-oss" in spec["model"]:
+        kwargs.update(max_tokens=3000, extra_body={"reasoning_effort": "medium", "include_reasoning": False})
+    elif "qwen" in spec["model"]:
+        kwargs.update(max_tokens=4000, extra_body={"reasoning_format": "hidden"})
+    else:
+        kwargs.update(max_tokens=700, extra_body={"thinking": {"type": "disabled"}})
+    async with AsyncOpenAI(base_url=spec["base_url"], api_key=os.environ[spec["key"]], timeout=90, max_retries=1) as client:
+        response = await client.chat.completions.create(**kwargs)
+    usage = response.usage
+    return response.choices[0].message.content, usage.prompt_tokens, usage.completion_tokens
+
+
+def needs_third(first, second):
+    if not (first and second and first.get("label") and second.get("label")):
+        return True
+    return (first["label"] == "U") != (second["label"] == "U") or first["useful"] != second["useful"]
+
+
+def consensus(reviews):
+    """blind -> (unsupported, useful) by agreement of r1 and r2, else majority with r3. None if unresolved."""
+    out = {}
+    for blind in {r["blind"] for r in reviews}:
+        got = {r["reviewer"]: r for r in reviews if r["blind"] == blind and r.get("label")}
+        votes = [got[k] for k in ("r1", "r2", "r3") if k in got]
+        if not needs_third(got.get("r1"), got.get("r2")):
+            votes = [got["r1"], got["r2"]]
+        elif len(votes) < 3:
+            out[blind] = None
+            continue
+        bad = sum(v["label"] == "U" for v in votes)
+        useful = sum(v["useful"] for v in votes)
+        out[blind] = (bad * 2 > len(votes), useful * 2 > len(votes))
+    return out
+
+
+def spent(folder):
+    total = 0.0
+    for name in ("drafts.jsonl", "reviews.jsonl"):
+        if (folder / name).exists():
+            total += sum(r.get("cost_usd", 0.0) for r in read_jsonl(folder / name))
+    return total
+
+
+async def review(reviewer, concurrency=4, folder=None, call=None):
+    """Grade served answers once per reviewer. r3 only sees answers where r1 and r2 disagree or one failed."""
+    import asyncio
+
+    from backend.bench.cases import append_jsonl
+
+    folder = folder or OUT
+    lock = json.loads((folder / "lock.json").read_text())
+    rows = {r["id"]: r for r in read_jsonl(folder / "packets.jsonl.gz")}
+    order = {x["blind"]: x for x in json.loads((folder / "order.json").read_text())}
+    drafts = {d["blind"]: d for d in read_jsonl(folder / "drafts.jsonl")}
+    if set(drafts) != set(order):
+        raise ValueError("generation is incomplete")
+    prompt = lock["reviewer"]["prompt"]
+    path = folder / "reviews.jsonl"
+    reviews = read_jsonl(path) if path.exists() else []
+    done = {r["blind"] for r in reviews if r["reviewer"] == reviewer}
+    todo = sorted(set(order) - done)
+    if reviewer == "r3":
+        by = {(r["blind"], r["reviewer"]): r for r in reviews}
+        todo = [b for b in todo if needs_third(by.get((b, "r1")), by.get((b, "r2")))]
+    random.SystemRandom().shuffle(todo)
+    model = REVIEWERS[reviewer]["model"]
+    out_tokens = 3000 if reviewer != "r2" else 700
+    need = sum(guess(model, prompt + reviewer_request(rows[order[b]["id"]], drafts[b]["served"]), out_tokens) for b in todo)
+    print("reviewer", reviewer, "answers", len(todo), "estimate", round(need, 4), "spent", round(spent(folder), 4), flush=True)
+    if spent(folder) + need > lock["cap_usd"]:
+        raise ValueError("the locked cap can't cover this review")
+    if call is None:
+        check_code(lock)
+        if REVIEWERS[reviewer]["key"] == "DEEPSEEK_API_KEY" and deepseek_peak(datetime.datetime.now(datetime.timezone.utc)):
+            raise ValueError("DeepSeek peak hours; run outside 01-04 and 06-10 UTC")
+    call = call or ask
+    sem = asyncio.Semaphore(concurrency)
+
+    async def one(blind):
+        async with sem:
+            request = reviewer_request(rows[order[blind]["id"]], drafts[blind]["served"])
+            record = dict(blind=blind, reviewer=reviewer, model=model, cost_usd=0.0)
+            for attempt in range(2):
+                try:
+                    raw, tokens_in, tokens_out = await call(reviewer, prompt, request)
+                    record["cost_usd"] += cost(model, tokens_in, tokens_out)
+                    record.update(parse_review(raw), error=None)
+                    break
+                except Exception as exc:
+                    record["error"] = type(exc).__name__
+            append_jsonl(path, record)
+
+    await asyncio.gather(*(one(b) for b in todo))
+    print(json.dumps(dict(reviewer=reviewer, reviewed=len(todo), spent=round(spent(folder), 4))))
+
+
 def git(*args):
     return subprocess.run(["git", *args], cwd=REPO, check=True, capture_output=True, text=True).stdout.strip()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("job", choices=("build", "check"))
+    parser.add_argument("job", choices=("build", "check", "freeze", "generate", "review"))
+    parser.add_argument("--reviewer", choices=tuple(REVIEWERS))
+    parser.add_argument("--prompt", help="arm B writer prompt file, for freeze")
+    parser.add_argument("--cap-usd", type=float, help="hard spend cap for the whole trial, for freeze")
+    parser.add_argument("--concurrency", type=int, default=4)
     args = parser.parse_args()
-    if args.job == "build":
+    if args.job == "freeze":
+        if not args.prompt or args.cap_usd is None:
+            raise ValueError("freeze needs --prompt and --cap-usd")
+        freeze(args.prompt, args.cap_usd)
+    elif args.job == "generate":
+        import asyncio
+
+        asyncio.run(generate(args.concurrency))
+    elif args.job == "review":
+        import asyncio
+
+        asyncio.run(review(args.reviewer, args.concurrency))
+    elif args.job == "build":
         if OUT.exists():
             raise ValueError(f"{OUT} exists; cases are built once")
         if not FIRMS_MAP_KEY:
