@@ -31,6 +31,7 @@ from backend.engine.score import score_hypotheses
 from backend.engine.signals import build_evidence_signals
 from backend.services.airnow import _build_aqi_observation
 from backend.services.aod import classify_aod
+from backend.services.hms import _DENSITY_MAP as DENSITY_MAP, _parse_hms_analysis_time, point_in_polygon
 from backend.services.firms import (
     build_upwind_bbox,
     firms_search_radius_miles,
@@ -51,8 +52,11 @@ PER_CLUSTER = 2
 STATE_SHARE = 0.25
 NEAR_DEG = 0.25
 FIRMS_URL = "https://firms.modaps.eosdis.nasa.gov/api"
-NRT = ("VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT")
-SP = ("VIIRS_SNPP_SP", "VIIRS_NOAA20_SP")
+SATELLITES = (
+    ("VIIRS_SNPP_NRT", "VIIRS_SNPP_SP"),
+    ("VIIRS_NOAA20_NRT", "VIIRS_NOAA20_SP"),
+    ("VIIRS_NOAA21_NRT", None),
+)
 UNAVAILABLE = dict(status="unavailable", details="Not available in this historical replay")
 
 
@@ -225,11 +229,11 @@ def availability(archive):
 
 
 def firms_sources(spans, t):
-    """VIIRS products whose archive covers the day before and the day of t. NRT first, as live uses."""
+    """One product per VIIRS satellite live uses: near-real-time if the archive still has the day before and the
+    day of t, otherwise standard processing."""
     start, end = (t - datetime.timedelta(days=1)).date().isoformat(), t.date().isoformat()
     covered = lambda s: s in spans and spans[s][0] <= start and end <= spans[s][1]
-    nrt = [s for s in NRT if covered(s)]
-    return nrt or [s for s in SP if covered(s)]
+    return [next(s for s in pair if s and covered(s)) for pair in SATELLITES if any(s and covered(s) for s in pair)]
 
 
 def is_csv_like(body):
@@ -348,6 +352,36 @@ class Feeds:
         return self.done[key]
 
 
+def ring_parity(c):
+    """Even-odd containment over every ring of the smoke polygons, ignoring ring order and orientation.
+
+    pyshp warns that many HMS shapes are made only of interior rings; this checks the plume status and density
+    that replay.smoke gives against a reading that doesn't depend on ring orientation."""
+    t, x, y = c["t"], float(c["row"]["Longitude"]), float(c["row"]["Latitude"])
+    path = CACHE / f"{t:%Y%m%d}.zip"
+    if not path.exists():
+        return dict(status="unavailable", density=None)
+    import shapefile
+
+    ref = t.replace(tzinfo=datetime.timezone.utc)
+    found = []
+    for rec in shapefile.Reader(str(path)).iterShapeRecords():
+        end = _parse_hms_analysis_time(rec.record["End"])
+        if not end or not 0 <= (ref - end).total_seconds() <= 21600:
+            continue
+        a, b, cc, d = rec.shape.bbox
+        if not (a <= x <= cc and b <= y <= d):
+            continue
+        parts = list(rec.shape.parts) + [len(rec.shape.points)]
+        rings = [rec.shape.points[i:j] for i, j in zip(parts, parts[1:])]
+        if sum(point_in_polygon(x, y, [list(p) for p in ring]) for ring in rings if len(ring) > 2) % 2:
+            found.append(str(rec.record["Density"]))
+    if not found:
+        return dict(status="absent", density=None)
+    levels = {DENSITY_MAP.get(v.strip().lower()) for v in found}
+    return dict(status="present", density="heavy" if "heavy" in levels else ("medium" if "medium" in levels else "light"))
+
+
 def fire_question(feeds):
     """Ambiguous stratum: a fire or smoke feed shows something, or one is down."""
     return any(feeds[k].get("status") in ("present", "unavailable") for k in ("hms", "aod", "firms"))
@@ -427,6 +461,12 @@ def build(offline=False):
     rankers = {"A": old.score_hypotheses, "B": score_hypotheses}
     cases = elevated + ambiguous
     rows = [pack(c, feeds.all(c), rankers) for c in cases]
+    ring_mismatch = [
+        f"{c['t']:%Y%m%d}-{c['site']}"
+        for c in cases
+        if (feeds.all(c)["hms"].get("status"), feeds.all(c)["hms"].get("density")) != tuple(ring_parity(c).values())
+        and feeds.all(c)["hms"].get("status") != "unavailable"
+    ]
 
     def count(rows, key):
         return dict(sorted(Counter(r[key] for r in rows).items()))
@@ -443,6 +483,8 @@ def build(offline=False):
         ambiguous=dict(n=len(ambiguous), examined=examined, clusters=len({c["cluster"] for c in ambiguous})),
         feeds={k: dict(sorted(Counter(feeds.all(c)[k].get("status") for c in cases).items()))
                for k in ("hms", "aod", "firms")},
+        firms_satellites=dict(sorted(Counter(len(feeds.sources(c["t"])) for c in cases).items())),
+        hms_ring_mismatch=ring_mismatch,
         arm_a=dict(commit=ARM_A, score_sha256=old_digest),
         arm_b=dict(commit=git("rev-parse", "HEAD"), dirty=bool(git("status", "--porcelain", "backend"))),
     )
@@ -471,7 +513,7 @@ def main():
         (OUT / "selection.json").write_text(json.dumps(summary, indent=2) + "\n")
         (OUT / "sources.lock").write_text(json.dumps(
             [dict(file=k, **v) for k, v in sorted(lock.items())], indent=1) + "\n")
-        print(json.dumps(dict(elevated=summary["elevated"], ambiguous=summary["ambiguous"], feeds=summary["feeds"])))
+        print(json.dumps({k: summary[k] for k in ("elevated", "ambiguous", "feeds", "firms_satellites", "hms_ring_mismatch")}))
     else:
         rows, _, lock = build()
         frozen = {x["file"]: x for x in json.loads((OUT / "sources.lock").read_text())}

@@ -9,7 +9,6 @@ import time
 from pathlib import Path
 
 import httpx
-import shapefile
 
 from backend.bench.cases import DATA, load_cases, read_jsonl
 from backend.engine.score import score_hypotheses
@@ -51,6 +50,8 @@ def ensure_files(download):
 
 
 def plumes(t, root=Path("bench_data")):
+    import shapefile  # pyshp 3.0.3, only needed for archive replays
+
     sf = shapefile.Reader(str(root / f"{t:%Y%m%d}.zip"))
     ref = t.replace(tzinfo=datetime.timezone.utc)
     out = []

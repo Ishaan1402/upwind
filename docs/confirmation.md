@@ -34,8 +34,11 @@ and compares every input hash and case.
   state, each site once. Sites in the same cluster share weather and smoke, so they are not independent.
 - Evidence: AirNow hourly file for the site hour, HMS polygons ending in the six hours before, Open-Meteo
   historical weather, Open-Meteo hourly aerosol optical depth, and VIIRS hotspots from the FIRMS archive for the
-  48 hours before the hour (near-real-time products when the archive still has them, otherwise standard
-  processing). Detections after the hour are dropped. Local monitors, WFIGS, alerts and news are unavailable.
+  48 hours before the hour. Like live, it uses all three VIIRS satellites, each from its near-real-time product
+  when the archive still has the day, otherwise standard processing. Detections after the hour are dropped.
+  Local monitors, WFIGS, alerts and news are unavailable.
+- Many HMS shapes are stored as interior rings only. The build re-checks every case's plume status and density with
+  an even-odd test over all rings and lists any case where the two disagree.
 - Each case stores the evidence once and both rankings: arm A from score.py at ad7f8f0, arm B from the build
   commit. Each arm's own llm module turns that into writer input at generation.
 - Feeds matter here. The December historical packets had FIRMS and the particle column unavailable, so every one

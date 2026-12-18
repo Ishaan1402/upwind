@@ -59,15 +59,19 @@ def test_ambiguous_needs_a_fire_signal_or_a_feed_down():
     assert confirm.fire_question({**quiet, "firms": dict(status="unavailable")})
 
 
-def test_firms_sources_prefer_near_real_time_then_standard():
+def test_firms_sources_take_one_product_per_satellite():
     spans = {
         "VIIRS_NOAA20_NRT": ("2026-09-01", "2026-12-17"),
         "VIIRS_NOAA21_NRT": ("2026-09-01", "2026-12-17"),
         "VIIRS_NOAA20_SP": ("2018-04-01", "2026-06-30"),
         "VIIRS_SNPP_SP": ("2012-01-20", "2026-06-30"),
     }
+    spans["VIIRS_NOAA21_NRT"] = ("2024-01-17", "2026-12-17")
     assert confirm.firms_sources(spans, datetime.datetime(2026, 10, 9, 23)) == ["VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT"]
-    assert confirm.firms_sources(spans, datetime.datetime(2025, 7, 9, 23)) == ["VIIRS_SNPP_SP", "VIIRS_NOAA20_SP"]
+    assert confirm.firms_sources(spans, datetime.datetime(2025, 7, 9, 23)) == [
+        "VIIRS_SNPP_SP", "VIIRS_NOAA20_SP", "VIIRS_NOAA21_NRT"]
+    assert confirm.firms_sources(spans, datetime.datetime(2026, 8, 2, 23)) == ["VIIRS_NOAA21_NRT"]
+    del spans["VIIRS_NOAA21_NRT"]
     assert confirm.firms_sources(spans, datetime.datetime(2026, 8, 2, 23)) == []
 
 
@@ -100,3 +104,29 @@ def test_case_keeps_one_evidence_set_and_both_rankings():
     assert row["arms"]["B"]["hypotheses"]
     assert seen[0] is not row["inputs"]["signals"]
     assert json.loads(json.dumps(row)) == row
+
+
+def test_ring_check_ignores_ring_orientation(tmp_path, monkeypatch):
+    shapefile = __import__("pytest").importorskip("shapefile")
+    from backend.bench import archive_replay as replay
+
+    t = datetime.datetime(2025, 7, 9, 23)
+    w = shapefile.Writer(str(tmp_path / "hms"), shapeType=shapefile.POLYGON)
+    w.field("Start", "C")
+    w.field("End", "C")
+    w.field("Density", "C")
+    # Counterclockwise, which shapefiles read as a hole: the kind pyshp warns about in HMS files.
+    w.poly([[(-113.0, 33.0), (-111.0, 33.0), (-111.0, 34.0), (-113.0, 34.0), (-113.0, 33.0)]])
+    w.record("2025190 1700", "2025190 2200", "16")
+    w.close()
+    import zipfile
+
+    with zipfile.ZipFile(tmp_path / "20250709.zip", "w") as z:
+        for ext in ("shp", "shx", "dbf"):
+            z.write(tmp_path / f"hms.{ext}", f"hms.{ext}")
+    monkeypatch.setattr(confirm, "CACHE", tmp_path)
+    row = dict(Latitude="33.5", Longitude="-112.0")
+    assert confirm.ring_parity(dict(t=t, row=row)) == dict(status="present", density="medium")
+    assert replay.smoke(row, replay.plumes(t, tmp_path))["status"] == "present"
+    outside = dict(Latitude="35.5", Longitude="-112.0")
+    assert confirm.ring_parity(dict(t=t, row=outside))["status"] == "absent"
