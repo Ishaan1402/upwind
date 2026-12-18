@@ -144,6 +144,13 @@ def cmd_judge(a):
     if a.label:
         items = [it for it in items if it["label"] in a.label]
     items = score.stratified(items, a.sample) if a.sample else items
+    # A neutral edit is only scored next to the original answer, so judge both.
+    natural = {it["case"]: it for it in load_suite(list(cs.load_cases(Path(a.cases)))) if it["label"] == "natural"}
+    chosen = {it["id"] for it in items}
+    for it in list(items):
+        if it["label"] == "same_as_draft" and natural.get(it["case"]) and natural[it["case"]]["id"] not in chosen:
+            items.append(natural[it["case"]])
+            chosen.add(natural[it["case"]]["id"])
     res = asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, a.repeat))
     print(json.dumps(res))
 

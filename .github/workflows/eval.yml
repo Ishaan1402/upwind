@@ -64,6 +64,36 @@ jobs:
             controls.json
             quality.json
 
+  benchmark:
+    name: Fixed benchmark
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt
+      - name: Rewrite all cases, judge a fixed sample, compare with the captured build
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          python -m backend.bench score --out base.json
+          python -m backend.bench write --out drafts.jsonl
+          python -m backend.bench judge --arm deepseek-v4-flash --label supported unsupported --sample 120 --budget 600000 --pause 0.3 --out nightly-verdicts.jsonl
+          python -m backend.bench score --drafts drafts.jsonl --verdicts backend/bench/data/verdicts-v1.jsonl nightly-verdicts.jsonl --out candidate.json
+          python -m backend.bench compare base.json candidate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-benchmark
+          path: |
+            base.json
+            candidate.json
+            drafts.jsonl
+            nightly-verdicts.jsonl
+
   probes:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
