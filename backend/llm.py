@@ -56,8 +56,33 @@ Rules:
 12. No Invented Fire Size: Never assign a size, acreage, or rank to a fire whose name is sourced only from news headlines. If a fire's size is unknown, say the size is unknown - do not invent one, and do not describe it as a cluster of smaller fires.
 """
 
+READINGS = {
+    "AirNow": (
+        "This is a monitor reading from {area}.",
+        "This is a measured reading: the hourly AQI from the {area} monitor, reported by AirNow. "
+        "Pollutant values are AQI sub-indexes.",
+    ),
+    "Open-Meteo": (
+        "This is a modeled estimate, not a monitor reading.",
+        "This is a modeled estimate from the Open-Meteo air quality model for these coordinates, "
+        "not a monitor reading. Pollutant values are modeled concentrations in micrograms per cubic meter.",
+    ),
+}
+
+
+def reading_note(observation, short=False):
+    """Plain statement of where the AQI came from, so nobody has to guess measured vs modeled."""
+    pair = READINGS.get((observation or {}).get("source"))
+    if not pair:
+        return ""
+    return pair[0 if short else 1].format(area=observation.get("reporting_area") or "the nearest site")
+
+
 def text_evidence(payload):
-    """Keep FIRMS counts and nearest-cluster evidence, omit the map overlay."""
+    """Keep FIRMS counts and nearest-cluster evidence, omit the map overlay, and state the AQI's provenance."""
+    observation = payload.get("observation")
+    if isinstance(observation, dict) and reading_note(observation):
+        payload = {**payload, "observation": {**observation, "reading": reading_note(observation)}}
     signals = payload.get("signals")
     if not isinstance(signals, list):
         return payload
@@ -80,21 +105,25 @@ def generate_fallback_narrative(
     category = observation.get("category", "Good")
     pollutant = observation.get("primary_pollutant", "PM2.5")
 
+    reading = reading_note(observation, short=True)
     if aqi_val <= 50:
-        text = f"Air quality in {loc_name} is currently Good (AQI {aqi_val}). Breathing air at the ground level is clean and healthy. "
-        # Check all satellite and ground smoke feeds for clean ground aloft context
-        aloft_feeds = ("aerosol_plume", "firms_upwind", "hms_smoke", "wfigs_incident")
-        if any(s.get("status") == "present" for s in signals if s.get("id") in aloft_feeds):
-            text += "Satellites detect some high-altitude smoke or regional fire activity, but it remains aloft without affecting ground air. "
-        text += "\n\nIt's a great day to enjoy outdoor activities!"
+        text = f"Air quality in {loc_name} is currently Good (AQI {aqi_val}). Breathing air at the ground level is clean and healthy. {reading} "
+        fire_feeds = ("aerosol_plume", "firms_upwind", "hms_smoke", "wfigs_incident")
+        if any(s.get("status") == "present" for s in signals if s.get("id") in fire_feeds):
+            text += "Some fire or smoke activity is reported in the region, but surface readings here are not elevated. "
+        text += "\n\nIt's a good day to be outside."
         return text
 
     top_h = hypotheses[0] if hypotheses else None
     pollutant_desc = "coarse dust particulate (PM10)" if pollutant == "PM10" else ("fine particulate pollution (PM2.5)" if "PM" in pollutant else pollutant)
-    text = f"Air quality in {loc_name} is currently {category} (AQI {aqi_val}), with {pollutant_desc} as the primary reporting pollutant. "
+    text = f"Air quality in {loc_name} is currently {category} (AQI {aqi_val}), with {pollutant_desc} as the primary reporting pollutant. {reading} "
 
-    if top_h:
-        text += f"The primary cause is {top_h['title'].lower()} ({top_h['confidence']} confidence). "
+    if top_h and top_h.get("confidence") == "low":
+        top_h = None
+        text += "The available data can't pin down the cause. "
+    elif top_h:
+        lead = "The most likely cause is" if top_h["confidence"] == "high" else "A possible cause, not confirmed, is"
+        text += f"{lead} {top_h['title'].lower()}. "
         if top_h["support"]:
             clean_support = [
                 s.replace("Dense atmospheric column particle plume detected", "Thick overhead smoke plume detected")
@@ -104,7 +133,7 @@ def generate_fallback_narrative(
                 for s in top_h["support"]
             ]
             text += "Key observations: " + "; ".join(clean_support) + ". "
-    else:
+    elif not hypotheses:
         text += "No strong attribution signals were identified. "
 
     if open_questions:

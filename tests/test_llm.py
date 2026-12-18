@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pytest
 
 from backend import llm_judge
-from backend.llm import generate_fallback_narrative, SYSTEM_PROMPT
+from backend.llm import generate_fallback_narrative, SYSTEM_PROMPT, text_evidence
 from backend.llm_judge import JUDGE_SYSTEM_PROMPT
 
 LOC = {"name": "Test Town"}
@@ -28,19 +28,39 @@ def test_good_aqi_fallback_leads_with_clean_air():
     assert "aloft" not in text
 
 
-def test_good_aqi_hms_plume_gets_aloft_context():
+def test_good_aqi_hms_plume_gets_regional_context_without_altitude():
     text = generate_fallback_narrative(LOC, GOOD_OBS, _signals("hms_smoke"), [], [])
     assert "clean and healthy" in text
-    assert "aloft" in text
+    assert "not elevated" in text
+    assert "aloft" not in text
 
 
-def test_good_aqi_wfigs_incident_gets_aloft_context():
+def test_good_aqi_wfigs_incident_gets_regional_context_without_altitude():
     text = generate_fallback_narrative(LOC, GOOD_OBS, _signals("wfigs_incident"), [], [])
     assert "clean and healthy" in text
-    assert "aloft" in text
+    assert "not elevated" in text
+    assert "aloft" not in text
 
 
 @pytest.mark.honesty
+def test_evidence_states_measured_or_modeled():
+    airnow = text_evidence({"observation": {"source": "AirNow", "reporting_area": "Capitol"}, "signals": []})
+    model = text_evidence({"observation": {"source": "Open-Meteo"}, "signals": []})
+    assert "measured reading" in airnow["observation"]["reading"] and "Capitol" in airnow["observation"]["reading"]
+    assert "modeled estimate" in model["observation"]["reading"]
+    assert "reading" not in text_evidence({"observation": {"source": "unknown"}, "signals": []})["observation"]
+
+
+def test_fallback_names_provenance_and_does_not_overstate_cause():
+    obs = {"aqi": 120, "primary_pollutant": "PM2.5", "category": "Unhealthy for Sensitive Groups", "source": "Open-Meteo"}
+    weak = [{"id": "urban_industrial_pm", "title": "Localized Urban / Industrial PM", "confidence": "medium", "support": []}]
+    none = [{"id": "wildfire_smoke", "title": "Wildfire Smoke", "confidence": "low", "support": ["x"]}]
+    text = generate_fallback_narrative(LOC, obs, [], weak, [])
+    assert "modeled estimate" in text and "not confirmed" in text and "most likely" not in text
+    text = generate_fallback_narrative(LOC, obs, [], none, [])
+    assert "can't pin down the cause" in text and "wildfire" not in text.lower()
+
+
 def test_system_prompt_has_no_invented_fire_size_rule():
     """Track C Part 1: the narrative system prompt forbids inventing a size,
     acreage, or rank for news-sourced fire names and forbids the 'cluster of
