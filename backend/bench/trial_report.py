@@ -85,6 +85,7 @@ def report(folder):
                 dict(
                     id=case["id"],
                     group=case["group"],
+                    aqi=obs["aqi"],
                     arm=arm,
                     passed=label["support"] == "S" and complete and not d["fallback"],
                     unsupported=error,
@@ -124,6 +125,15 @@ def report(folder):
     }
     for group in sorted(set(r["group"] for r in answers)):
         groups[group] = summary([r for r in answers if r["group"] == group])
+    # Exploratory breakdown chosen after review. These are disjoint strata.
+    bands = {
+        label: summary([r for r in answers if lo <= r["aqi"] <= hi])["passed"]
+        for label, lo, hi in [
+            ("0–50", 0, 50),
+            ("51–100", 51, 100),
+            ("101+", 101, float("inf")),
+        ]
+    }
     eligible = [r for r in answers if not r["ambiguous"] and not r["fallback"]]
     judged = [r for r in eligible if r["critic"] is not None]
     metrics = {
@@ -146,6 +156,7 @@ def report(folder):
         if c["packet"]["observation"]["source"] == "AirNow"
     ]
     return dict(
+        exploratory_aqi=bands,
         airnow_as_modeled=paired(airnow),
         lock=digest(locked),
         groups=groups,
@@ -225,6 +236,13 @@ def snapshot():
     cases, drafts = matched(folder)
     labels = labels_for(folder, drafts)
     selected = result["lost"] + result["gained"][:1]
+    selected.extend(
+        c["id"]
+        for c in cases
+        if c["group"] == "fine"
+        and c["id"] in result["gained"]
+        and c["id"] not in selected
+    )
     result["examples"] = []
     for case_id in selected:
         c = next(c for c in cases if c["id"] == case_id)

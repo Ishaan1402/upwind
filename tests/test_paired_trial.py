@@ -36,6 +36,8 @@ def test_published_trial_replays():
         4,
     )
     assert passed["p"] == pytest.approx(0.00053352117538)
+    high = result["exploratory_aqi"]["101+"]
+    assert (high["before"], high["after"], high["n"]) == (16, 21, 30)
     assert result["eligible"] == result["judged"] == 102
     v = result["controls"]["judge"]
     assert (v["tp"], v["fp"], v["tn"], v["fn"], v["unavailable"], v["both"]["k"]) == (

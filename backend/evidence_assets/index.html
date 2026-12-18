@@ -457,6 +457,10 @@
           </div>
           <div id="pairs"></div>
           <details>
+            <summary>Passes by AQI · exploratory</summary>
+            <div id="bands"></div>
+          </details>
+          <details>
             <summary>Verifier · controls and agent labels</summary>
             <div id="matrices"></div>
           </details>
@@ -804,6 +808,12 @@
           rows.map(([name, m]) => [
             name, m.before + "/" + m.n, m.after + "/" + m.n,
             (m.after > m.before ? "+" : "") + (m.after - m.before),
+          ]),
+        );
+        $("bands").innerHTML = table(
+          ["AQI", "Current", "Candidate", "Gains", "Losses"],
+          Object.entries(t.exploratory_aqi).sort(([a], [b]) => parseInt(a) - parseInt(b)).map(([name, m]) => [
+            esc(name), m.before + "/" + m.n, m.after + "/" + m.n, m.gained, m.lost,
           ]),
         );
         const metrics = (entries) => table(

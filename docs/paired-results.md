@@ -20,6 +20,20 @@ A pass requires a supported answer with the right category, leading pollutant an
 
 The difference was 30 percentage points (exact two-sided McNemar p = 0.00053). The historical subset alone was inconclusive (p = 0.109). These tests treat cases as independent. Shared weather, fire events, reviewer preferences and one draw per arm limit inference. Subgroups are descriptive.
 
+### How much changed on bad air days?
+
+This split was chosen after review. Eleven of the 18 net gains came on Good days. For readings over 100, the candidate improved seven answers and lost two. That result is inconclusive (p = 0.18). Every reading above 100 came from the historical replay, so severity and feed availability are intertwined.
+
+| AQI | Current | Candidate |
+|---|---:|---:|
+| 0–50 | 3/24 | 14/24 |
+| 51–100 | 2/6 | 4/6 |
+| 101+ | 16/30 | 21/30 |
+
+In Ashland, Alabama (AQI 144), the original draft named urban or industrial particles as the likely cause. The candidate cited the light wind and missing fire and dust feeds, leaving the source unresolved. Neither packet nor draft establishes a cause.
+
+### Other outcomes
+
 Unsupported answers fell from 28 to 14. Ambiguous answers fell from 11 to 7. Both versions included a category, lead and local detail in 60/60 with zero writer fallbacks. The index value appeared correctly in 4 versus 60 drafts. Mean length grew from 94.5 to 97.7 words. This does not measure reader comprehension, causal attribution or the accuracy of the underlying packet.
 
 The candidate often stopped claiming that smoke was aloft because surface particles were low. It sometimes confused a modeled atmospheric column with the source of an AQI reading. At Virgin Valley it wrote “That reading is modeled, not from a local monitor” for an AirNow monitor index of 125. The mechanism behind the error is uncertain. The source check was added **after** review. It catches selected explicit phrases and cannot verify omitted or paraphrased provenance.
