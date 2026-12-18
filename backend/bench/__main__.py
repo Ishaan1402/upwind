@@ -199,6 +199,17 @@ def cmd_judge(a):
     _env()
     from backend.bench.judges import run_judge
 
+    if a.trial:
+        from backend.bench.mutate import digest, item_id
+        from backend.bench.trial import matched
+
+        trial_cases, drafts = matched(Path(a.trial))
+        packets = {c["id"]: c["packet"] for c in trial_cases}
+        items = [{"id": item_id(d["blind"], digest(d["text"]), digest(packets[case])), "case": case, "blind": d["blind"],
+                  "label": "natural", "text": d["text"]}
+                 for (case, _), d in sorted(drafts.items(), key=lambda kv: kv[1]["blind"]) if not d["fallback"]]
+        print(json.dumps(asyncio.run(run_judge(a.arm, items, packets, Path(a.out), a.budget, a.pause, False, a.concurrency, a.recover))))
+        return
     cases = {c["id"]: c["packet"] for c in cs.load_cases(Path(a.cases))}
     if a.drafts:
         from backend.bench.score import answer_id
@@ -268,6 +279,7 @@ def main(argv=None):
     s.add_argument("--pause", type=float, default=2.0)
     s.add_argument("--repeat", action="store_true", help="second pass for repeat agreement")
     s.add_argument("--drafts", help="judge answers from `write` instead of the suite")
+    s.add_argument("--trial", help="judge the saved drafts of a paired trial directory instead of the suite")
     s.add_argument("--concurrency", type=int, default=1)
     s.add_argument("--out", default=str(VERDICTS))
     s.set_defaults(fn=cmd_judge)

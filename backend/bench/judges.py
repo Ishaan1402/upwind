@@ -91,6 +91,7 @@ async def run_judge(arm: str, items: List[Dict[str, Any]], packets: Dict[str, Di
             "retry_reasons": failures, "item": it["id"], "arm": arm, "prompt": version, "run": run,
             "model": v.judge_model, "grounded": v.grounded if ok else None, "verdict": v.verdict,
             "hallucinations": v.hallucinations, "reasoning": v.reasoning[:300], "error": None if ok else v.reasoning[:300],
+            "failed_checks": [c for c in v.checks if not c.get("supported") or str(c.get("evidence", "")).strip().lower() == "missing"],
             "tokens": v.judge_input_tokens + v.judge_output_tokens,
             "ms": round(1000 * (time.monotonic() - started)),
             "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
