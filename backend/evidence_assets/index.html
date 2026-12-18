@@ -240,35 +240,8 @@
       #more {
         margin-top: 10px;
       }
-      #matrix th[colspan] {
-        text-align: center;
-        color: var(--ink);
-        font-weight: 500;
-      }
-      #matrix thead tr + tr {
-        border-top: 1px solid var(--line);
-      }
-      #matrix td,
-      #matrix th {
-        width: 19%;
-        padding: 8px;
-        text-align: center;
-      }
-      #matrix td:first-child,
-      #matrix th:first-child {
-        width: 24%;
-        text-align: left;
-        padding-left: 0;
-      }
-      #matrix :is(td, th):nth-child(2),
-      #matrix :is(td, th):nth-child(4),
-      #matrix th[colspan] {
-        border-left: 1px solid var(--line);
-      }
-      #matrix td:not(:first-child) {
-        font:
-          16px ui-monospace,
-          monospace;
+      #study h3 {
+        margin: 28px 0 4px;
       }
       #method {
         margin-top: 12px;
@@ -379,19 +352,6 @@
         .stat:last-child b {
           font-size: 18px;
         }
-        #matrix th,
-        #matrix td {
-          font-size: 12px;
-          padding: 7px 3px;
-          white-space: normal;
-        }
-        #matrix td:not(:first-child) {
-          font-size: 14px;
-        }
-        #matrix th:first-child,
-        #matrix td:first-child {
-          width: 26%;
-        }
         td,
         th {
           padding: 9px 10px 9px 0;
@@ -496,7 +456,7 @@
         <h3>Answers</h3>
         <div id="answers"></div>
         <h3>Verifier</h3>
-        <div id="matrix"></div>
+        <div id="verifier"></div>
         <details id="method">
           <summary>Recall by error type</summary>
           <div id="kinds"></div>
@@ -855,8 +815,18 @@
           ["Answers", "Fallback", "Wrong checked claim", "Median words"],
           [[w.answers, frac(w.fallback), pct(w.checked_claim_errors), w.median_words ?? "—"]],
         );
+        const judged = Object.entries(w.judged || {});
+        if (judged.length)
+          $("answers").innerHTML += table(
+            ["Judge", "Real answers flagged", "κ vs review", "Review n"],
+            judged.map(([arm, j]) => {
+              const a = (s.agreement || {})[arm] || {};
+              return [esc(arm), pct(j.flagged), a.kappa == null ? "—" : a.kappa.toFixed(2), a.n || "—"];
+            }),
+          );
         const arms = Object.entries(s.verifier).filter(([, m]) => m.n);
-        $("matrix").innerHTML = table(
+        const neg = (m) => m.tn + m.fp > 0;
+        $("verifier").innerHTML = table(
           ["Verifier", "TP", "FN", "FP", "TN", "Precision", "Recall", "Specificity", "F1", "Neutral edits", "Repeat"],
           arms.map(([arm, m]) => [
             esc(arm),
@@ -864,10 +834,10 @@
             m.fn,
             m.fp,
             m.tn,
-            pct(m.precision),
+            neg(m) ? pct(m.precision) : "—",
             pct(m.recall),
             pct(m.specificity),
-            m.f1 == null
+            m.f1 == null || !neg(m)
               ? "—"
               : m.f1.toFixed(3) +
                 (m.f1_ci && m.f1_ci[0] != null
@@ -917,7 +887,7 @@
           $("stamp").textContent = date(data.as_of);
           service();
           historyView();
-          if (!$("matrix").children.length) research();
+          if (!$("verifier").children.length) research();
         } catch {
           if (id === seq) {
             $("error").hidden = false;

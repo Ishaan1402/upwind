@@ -135,12 +135,12 @@ def check_names(text: str, packet: Dict[str, Any]) -> List[Dict[str, Any]]:
                 continue
             candidate = " ".join(words)
             if (candidate.lower() in haystack or candidate.lower().replace(" ", "") in squashed
-                    or all(w.lower().strip("'’s") in haystack for w in words)):
+                    or all(re.sub(r"['’]s$", "", w.lower()) in haystack for w in words)):
                 continue
-            state = STATES.get(candidate.lower().strip("'’s"))
+            state = STATES.get(re.sub(r"['’]s$", "", candidate.lower()))
             if state and re.search(r"\b" + state + r"\b", packet_text(packet)):
                 continue
-            if candidate.lower().strip("'’s") in DIRECTIONS:
+            if re.sub(r"['’]s$", "", candidate.lower()) in DIRECTIONS:
                 continue
             found.append({"check": "name", "claim": candidate, "context": sent})
     return found

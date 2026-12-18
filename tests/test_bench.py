@@ -73,6 +73,14 @@ def test_suite_labels_and_ids_are_stable():
     assert labels.count("supported") == 1 and labels.count("natural") == 1 and labels.count("unsupported") == 6
 
 
+def test_new_capture_of_same_zip_gets_new_ids():
+    packet = json.loads(json.dumps(PACKET))
+    packet["observation"]["as_of"] = "2026-12-19T08:00:00+00:00"
+    old = {x["id"] for x in mutate.build_suite([{"id": "86335", "packet": PACKET, "draft": DRAFT}])}
+    new = {x["id"] for x in mutate.build_suite([{"id": "86335", "packet": packet, "draft": DRAFT}])}
+    assert not old & new
+
+
 def test_source_check_flags_wrong_primary_and_inconsistent_airnow_map():
     om = {"id": "1", "packet": PACKET, "source_reference": {"aqi": 36, "sub_index": {"PM2.5": 33, "O3": 36}}}
     assert [f["expected"] for f in source.check_case(om)] == ["O3"]
@@ -124,8 +132,8 @@ def test_evidence_ablation_keeps_the_answer_and_breaks_its_support():
 def test_rewritten_answers_are_compared_pairwise():
     cases = [{"id": str(i), "packet": PACKET, "draft": DRAFT, "fallback": False} for i in range(30)]
     drafts = {str(i): {"case": str(i), "writer": "w:1", "draft": DRAFT} for i in range(30)}
-    base_ids = {str(i): score.answer_id(str(i), {"draft": DRAFT}) for i in range(30)}
-    cand_ids = {str(i): score.answer_id(str(i), drafts[str(i)]) for i in range(30)}
+    base_ids = {str(i): score.answer_id(str(i), {"draft": DRAFT}, PACKET) for i in range(30)}
+    cand_ids = {str(i): score.answer_id(str(i), drafts[str(i)], PACKET) for i in range(30)}
     assert base_ids["0"] != cand_ids["0"]
     vb = [{"item": base_ids[str(i)], "arm": "j", "grounded": True} for i in range(30)]
     vc = [{"item": cand_ids[str(i)], "arm": "j", "grounded": i >= 12} for i in range(30)]
@@ -155,3 +163,9 @@ def test_open_meteo_response_is_not_a_reference_for_airnow_readings():
     case = {"id": "x", "raw": raw, "packet": {"observation": {"source": "AirNow", "aqi": 30, "primary_pollutant": "PM2.5",
                                                               "pollutants": {"PM2.5": 30}}}}
     assert source.check_case(case) == []
+
+
+def test_state_names_starting_or_ending_in_s():
+    packet = json.loads(json.dumps(PACKET))
+    packet["signals"][2]["incident"]["state"] = "SD"
+    assert facts.check("A registry lists a fire in South Dakota.", packet) == []

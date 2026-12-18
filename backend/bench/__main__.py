@@ -34,8 +34,8 @@ def _env():
 
 
 def load_suite(cases):
-    if SUITE.exists():
-        return cs.read_jsonl(SUITE)
+    """The suite is rebuilt from the cases every time. Ids hash the text and
+    evidence, so verdicts only count for the exact item they were given on."""
     return mutate.build_suite([{"id": c["id"], "packet": c["packet"], "draft": None if c.get("fallback") else c.get("draft")} for c in cases])
 
 
@@ -121,6 +121,7 @@ def cmd_publish(a):
                          "result": "passed" if v["grounded"] else "flagged", "text": it["text"],
                          "evidence": cases[it["case"]]["packet"]})
     writer = {k: v for k, v in r["writer"].items() if not k.startswith("_")}
+    writer["judged"] = {a: {"flagged": j["flagged"]} for a, j in writer.get("judged", {}).items()}
     out = {"schema": 2, "captured": a.captured, "meta": r["meta"], "delivery": r["delivery"], "sources": sources,
            "writer": writer, "verifier": r["verifier"], "agreement": r.get("agreement"), "cases": examples}
     Path(a.out).write_text(json.dumps(out, indent=1, sort_keys=True))
@@ -146,7 +147,7 @@ def cmd_judge(a):
     if a.drafts:
         from backend.bench.score import answer_id
 
-        items = [{"id": answer_id(d["case"], d), "case": d["case"], "base": "draft", "kind": "rewrite",
+        items = [{"id": answer_id(d["case"], d, cases[d["case"]]), "case": d["case"], "base": "draft", "kind": "rewrite",
                   "label": "natural", "text": d["draft"]}
                  for d in cs.read_jsonl(Path(a.drafts)) if d.get("draft") and not d.get("fallback") and d["case"] in cases]
         print(json.dumps(asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, False, a.concurrency))))

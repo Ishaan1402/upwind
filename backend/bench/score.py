@@ -37,11 +37,11 @@ def delivery(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def answer_id(case_id: str, draft: Dict[str, Any]) -> str:
+def answer_id(case_id: str, draft: Dict[str, Any], packet: Dict[str, Any]) -> str:
     """Suite id of a captured answer, or of a rewritten one keyed by writer version."""
-    from backend.bench.mutate import item_id
+    from backend.bench.mutate import draft_id
 
-    return item_id(case_id, "draft", draft["writer"]) if draft.get("writer") else item_id(case_id, "draft")
+    return draft_id(case_id, draft["draft"], packet, draft.get("writer"))
 
 
 def writer(cases: List[Dict[str, Any]], drafts: Optional[Dict[str, Dict[str, Any]]] = None,
@@ -54,7 +54,7 @@ def writer(cases: List[Dict[str, Any]], drafts: Optional[Dict[str, Dict[str, Any
         if not d or not d.get("draft"):
             continue
         found = facts.check(d["draft"], c["packet"])
-        rows.append({"id": c["id"], "item": answer_id(c["id"], d), "fallback": bool(d.get("fallback")),
+        rows.append({"id": c["id"], "item": answer_id(c["id"], d, c["packet"]), "fallback": bool(d.get("fallback")),
                      "findings": found, "words": len(d["draft"].split())})
     llm = [r for r in rows if not r["fallback"]]
     by_check: Dict[str, int] = defaultdict(int)
@@ -92,6 +92,7 @@ def verifier(items: List[Dict[str, Any]], verdicts: List[Dict[str, Any]], packet
     rules = {it["id"]: rules_verdict(it["text"], it.get("packet") or packets[it["case"]])["grounded"] for it in items}
     arms = {"rules": rules}
     for arm, got in by_arm.items():
+        got = {i: g for i, g in got.items() if i in by_id}  # verdicts on retired items stay in the file only
         arms[arm] = got
         arms[f"rules+{arm}"] = {i: (None if g is None else (g and rules[i])) for i, g in got.items()}
     out = {}

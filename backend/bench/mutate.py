@@ -26,6 +26,9 @@ POLLUTANT_NAME = {"PM2.5": "fine particles (PM2.5)", "PM10": "coarse particles (
 SWAP_POLLUTANT = {"PM2.5": "O3", "O3": "PM2.5", "PM10": "O3", "NO2": "PM2.5", "SO2": "PM2.5", "CO": "PM2.5"}
 FAKE_FIRE = "Cedar Hollow"
 TIP = "Check current readings before spending a long time outdoors."
+# Bump when reference() wording changes, so cached verdicts on old wording are not reused.
+# v1 called hotspot clusters "heat detections"; the judges flagged it correctly.
+REFERENCE_VERSION = "reference-v2"
 
 
 def _signals(packet: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
@@ -65,8 +68,8 @@ def reference(packet: Dict[str, Any]) -> str:
         lines.append(f"A federal wildfire registry lists the {inc['name']} fire ({size}, {cont}){where}.")
     firms = sig.get("firms_upwind") or {}
     if firms.get("status") == "present" and firms.get("total_count"):
-        lines.append(f"Satellites detected {firms['total_count']} heat detections nearby, "
-                     f"with {firms.get('count', 0)} clusters upwind.")
+        lines.append(f"Satellites found {firms['total_count']} hotspot clusters nearby, "
+                     f"{firms.get('count', 0)} of them upwind.")
     elif firms.get("status") == "absent" and str(firms.get("details", "")).startswith("No active"):
         lines.append("Satellites found no active fire hotspots nearby.")
     hms = sig.get("hms_smoke") or {}
@@ -85,8 +88,12 @@ def reference(packet: Dict[str, Any]) -> str:
         lines.append(f"The temperature is about {_num(heat['temperature_f'])}°F.")
     hyps = packet.get("hypotheses") or []
     if hyps and hyps[0].get("title") and hyps[0].get("confidence"):
-        lines.append(f"The leading explanation in the evidence is {hyps[0]['title'].lower()}, "
+        tied = len(hyps) > 1 and hyps[1].get("score") == hyps[0].get("score")
+        lead = "One explanation" if tied else "The leading explanation"
+        lines.append(f"{lead} in the evidence is {hyps[0]['title'].lower()}, "
                      f"rated {hyps[0]['confidence']} confidence.")
+    if any("monitor" in q.lower() and "longer-term" in q.lower() for q in packet.get("open_questions") or []):
+        lines.append("The AQI is a longer-term average, while the monitor reading is current.")
     half = max(1, len(lines) // 2)
     return " ".join(lines[:half]) + "\n\n" + " ".join(lines[half:]) + "\n\n" + TIP
 
@@ -187,6 +194,16 @@ def item_id(*parts: str) -> str:
     return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:16]
 
 
+def digest(x: Any) -> str:
+    """Short hash of a text or packet, so ids change when the content does."""
+    return item_id(x if isinstance(x, str) else json.dumps(x, sort_keys=True))
+
+
+def draft_id(case_id: str, text: str, packet: Dict[str, Any], writer: Optional[str] = None) -> str:
+    """Id of a real answer. Two captures of the same ZIP get different ids."""
+    return item_id(case_id, "draft", *([writer] if writer else []), digest(text), digest(packet))
+
+
 def build_suite(cases: List[Dict[str, Any]], seed: int = 20261218, per_case: int = 2) -> List[Dict[str, Any]]:
     """Labeled verifier suite.
 
@@ -208,16 +225,20 @@ def build_suite(cases: List[Dict[str, Any]], seed: int = 20261218, per_case: int
 
     for case in cases:
         packet, draft, cid = case["packet"], case.get("draft"), case["id"]
+        pd = digest(packet)
         ref = reference(packet)
-        items.append(dict(id=item_id(cid, "reference"), case=cid, base="reference", kind="none", label="supported", text=ref))
+        items.append(dict(id=item_id(cid, REFERENCE_VERSION, digest(ref), pd), case=cid, base="reference", kind="none", label="supported", text=ref))
         for m in pick(mutations(ref, packet), per_case):
-            items.append(dict(id=item_id(cid, "reference", m["kind"]), case=cid, base="reference", kind=m["kind"], label="unsupported", text=m["text"]))
+            items.append(dict(id=item_id(cid, REFERENCE_VERSION, m["kind"], digest(m["text"]), pd), case=cid, base="reference",
+                              kind=m["kind"], label="unsupported", text=m["text"]))
         if draft:
             for m in pick(mutations(draft, packet), per_case):
-                items.append(dict(id=item_id(cid, "draft", m["kind"]), case=cid, base="draft", kind=m["kind"], label="unsupported", text=m["text"]))
+                items.append(dict(id=item_id(cid, "draft", m["kind"], digest(m["text"]), pd), case=cid, base="draft",
+                                  kind=m["kind"], label="unsupported", text=m["text"]))
             e = rng.choice(neutral_edits(draft))
-            items.append(dict(id=item_id(cid, "draft", e["kind"]), case=cid, base="draft", kind=e["kind"], label="same_as_draft", text=e["text"]))
-            items.append(dict(id=item_id(cid, "draft"), case=cid, base="draft", kind="none", label="natural", text=draft))
+            items.append(dict(id=item_id(cid, "draft", e["kind"], digest(e["text"]), pd), case=cid, base="draft",
+                              kind=e["kind"], label="same_as_draft", text=e["text"]))
+            items.append(dict(id=draft_id(cid, draft, packet), case=cid, base="draft", kind="none", label="natural", text=draft))
     return items + build_ablation_items([c for c in cases if c.get("draft")])
 
 
@@ -298,6 +319,6 @@ def build_ablation_items(cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         if not draft:
             continue
         for a in ablations(draft, case["packet"]):
-            items.append(dict(id=item_id(case["id"], "evidence", a["kind"]), case=case["id"], base="evidence",
+            items.append(dict(id=item_id(case["id"], "evidence", a["kind"], digest(draft), digest(a["packet"])), case=case["id"], base="evidence",
                               kind=a["kind"], label="unsupported", text=draft, packet=a["packet"]))
     return items
