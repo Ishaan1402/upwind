@@ -702,6 +702,8 @@ async def ask(reviewer, prompt, request):
                   messages=[{"role": "system", "content": prompt}, {"role": "user", "content": request}])
     if "gpt-oss" in spec["model"]:
         kwargs.update(max_tokens=3000, extra_body={"reasoning_effort": "medium", "include_reasoning": False})
+    elif "gemini" in spec["model"]:
+        kwargs.update(max_tokens=700, extra_body={"reasoning_effort": "none"})
     elif "qwen" in spec["model"]:
         kwargs.update(max_tokens=4000, extra_body={"reasoning_format": "hidden"})
     else:
