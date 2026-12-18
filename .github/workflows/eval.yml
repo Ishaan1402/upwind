@@ -81,8 +81,8 @@ jobs:
         run: |
           python -m backend.bench score --out base.json
           python -m backend.bench write --concurrency 6 --out drafts.jsonl
-          python -m backend.bench judge --arm deepseek-v4-flash --drafts drafts.jsonl --concurrency 6 --pause 0 --budget 4000000 --out nightly-verdicts.jsonl
-          python -m backend.bench judge --arm deepseek-v4-flash --paired --sample 150 --concurrency 6 --pause 0 --budget 1000000 --out nightly-verdicts.jsonl
+          python -m backend.bench judge --recover --arm deepseek-v4-flash --drafts drafts.jsonl --concurrency 6 --pause 0 --budget 4000000 --out nightly-verdicts.jsonl
+          python -m backend.bench judge --recover --arm deepseek-v4-flash --paired --sample 150 --concurrency 6 --pause 0 --budget 1000000 --out nightly-verdicts.jsonl
           python -m backend.bench score --drafts drafts.jsonl --verdicts nightly-verdicts.jsonl --out candidate.json
           python -m backend.bench compare base.json candidate.json --require-judge deepseek-v4-flash --require-controls 150
       - uses: actions/upload-artifact@v4

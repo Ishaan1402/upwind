@@ -56,7 +56,7 @@ def _arm(name: str):
 
 async def run_judge(arm: str, items: List[Dict[str, Any]], packets: Dict[str, Dict[str, Any]], out,
                     token_budget: int = 150_000, pause_s: float = 2.0, repeat: bool = False,
-                    concurrency: int = 1) -> Dict[str, int]:
+                    concurrency: int = 1, recover: bool = False) -> Dict[str, int]:
     """Judge items not yet in ``out`` for this arm and prompt. Resumable; stops at the budget
     or a daily quota. A quota error is retried once, a judgment is never rerolled."""
     version = prompt_version()
@@ -69,15 +69,26 @@ async def run_judge(arm: str, items: List[Dict[str, Any]], packets: Dict[str, Di
     async def judge_one(lj, it):
         packet = it.get("packet") or packets[it["case"]]
         started = time.monotonic()
-        v = await lj.judge_narrative(packet, it["text"])
-        if v.verdict == "unknown" and "429" in v.reasoning:
-            await asyncio.sleep(65)
+        failures = []
+        while True:
             v = await lj.judge_narrative(packet, it["text"])
+            if v.verdict != "unknown" or v.grounded is not None:
+                break
+            if "429" in v.reasoning and not failures:
+                failures.append("quota")
+                await asyncio.sleep(65)
+            elif recover and len(failures) < 2 and state["used"] < token_budget and v.reasoning.startswith((
+                "Judge unavailable: JSONDecodeError", "Judge unavailable: APITimeoutError",
+                "Judge unavailable: ValueError  Could not parse JSON",
+            )):
+                failures.append("timeout" if "APITimeoutError" in v.reasoning else "parse")
+            else:
+                break
         ok = v.verdict in ("pass", "fail") and type(v.grounded) is bool
         state["used"] += v.judge_input_tokens + v.judge_output_tokens
         state["judged" if ok else "unavailable"] += 1
         append_jsonl(out, {
-            "item": it["id"], "arm": arm, "prompt": version, "run": run,
+            "retry_reasons": failures, "item": it["id"], "arm": arm, "prompt": version, "run": run,
             "model": v.judge_model, "grounded": v.grounded if ok else None, "verdict": v.verdict,
             "hallucinations": v.hallucinations, "reasoning": v.reasoning[:300], "error": None if ok else v.reasoning[:300],
             "tokens": v.judge_input_tokens + v.judge_output_tokens,

@@ -174,12 +174,23 @@ def cmd_compare(a):
             if (v.get("n") != a.require_controls or v.get("unavailable") or
                     v.get("tn", 0) + v.get("fp", 0) != a.require_controls // 2):
                 res["errors"].append("missing or unbalanced control decisions")
+            elif a.require_controls == 150:
+                from backend.bench.control_gate import compare_controls
+                try:
+                    checks = compare_controls(v, judge, cand["meta"]["judge_prompt"])
+                except ValueError as exc:
+                    res["errors"].append(str(exc))
+                    checks = []
+                res["rows"].extend(checks)
+                res["regressed"] |= any(check["regression"] for check in checks)
     for error in res["errors"]:
         print("INCOMPLETE", error)
     for row in res["rows"]:
         fmt = lambda v: "n/a" if v is None else f"{v:.3f}"
         flag = "REGRESSION" if row["regression"] else ""
         p = "" if row["p"] is None else f" p={row['p']:.3f}"
+        if row.get("new"):
+            print("New cases", ", ".join(row["new"]))
         print(f"{row['metric']:<48} {fmt(row['base']):>7} -> {fmt(row['candidate']):>7}{p} {flag}")
     sys.exit(1 if res["regressed"] or res["errors"] else 0)
 
@@ -195,7 +206,7 @@ def cmd_judge(a):
         items = [{"id": answer_id(d["case"], d, cases[d["case"]]), "case": d["case"], "base": "draft", "kind": "rewrite",
                   "label": "natural", "text": d["draft"]}
                  for d in valid_drafts(a.drafts, cases).values() if not d["fallback"]]
-        print(json.dumps(asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, False, a.concurrency))))
+        print(json.dumps(asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, False, a.concurrency, a.recover))))
         return
     items = load_suite(list(cs.load_cases(Path(a.cases))))
     if a.label:
@@ -211,7 +222,7 @@ def cmd_judge(a):
         if it["label"] == "same_as_draft" and natural.get(it["case"]) and natural[it["case"]]["id"] not in chosen:
             items.append(natural[it["case"]])
             chosen.add(natural[it["case"]]["id"])
-    res = asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, a.repeat, a.concurrency))
+    res = asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, a.repeat, a.concurrency, a.recover))
     print(json.dumps(res))
 
 
@@ -249,6 +260,7 @@ def main(argv=None):
     s = sub.add_parser("judge", help="run a judge arm on the labeled suite (network, resumable)")
     s.add_argument("--arm", required=True)
     s.add_argument("--cases", default=str(cs.DEFAULT_CASES))
+    s.add_argument("--recover", action="store_true", help="retry missing responses (parse/timeout only), at most twice")
     s.add_argument("--paired", action="store_true", help="matched supported references and controlled edits")
     s.add_argument("--sample", type=int, default=0, help="stratified sample size")
     s.add_argument("--label", nargs="*", help="only these labels, e.g. supported unsupported natural")

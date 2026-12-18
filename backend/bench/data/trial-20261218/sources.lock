@@ -1,0 +1,602 @@
+[
+  {
+    "file": "20260105.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260105/HourlyAQObs_2026010523.dat",
+    "sha256": "b3fb2d6c7c8a3981ced499a86d342eb5a67376fc0e1ff1a3746a971fbeb06c3a"
+  },
+  {
+    "file": "20260105.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/01/hms_smoke20260105.zip",
+    "sha256": "2f4025c5b6e6710a9e4630e36d22d15cd23f2537a9cac0bce3f8f30a1dd007ea"
+  },
+  {
+    "file": "20260112.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260112/HourlyAQObs_2026011223.dat",
+    "sha256": "af069d631d2d0bc9ea59d3034a47f73188bfc894a2b27ca59741845ef907dc8e"
+  },
+  {
+    "file": "20260112.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/01/hms_smoke20260112.zip",
+    "sha256": "8794d3eb367ffb9ddd1bfc376acc20ca1498cc1b37dd09094b7645ac208430ec"
+  },
+  {
+    "file": "20260119.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260119/HourlyAQObs_2026011923.dat",
+    "sha256": "575318200490dc12a19b6ea3f697e198aeec0cdf00abdaa4c121a22ee375450c"
+  },
+  {
+    "file": "20260119.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/01/hms_smoke20260119.zip",
+    "sha256": "bc1a8215dee9d27834dd90b6ac636a02ca4d213c16f7cc6008c6397c38fb532c"
+  },
+  {
+    "file": "20260126.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260126/HourlyAQObs_2026012623.dat",
+    "sha256": "32ca884775017e08c5ee80de61a9ee521a4129cc20d4aa569530899880486369"
+  },
+  {
+    "file": "20260126.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/01/hms_smoke20260126.zip",
+    "sha256": "d40d4162a0083879e2f766d38011d29a2fa6df4357328bb94b6f885a01885be8"
+  },
+  {
+    "file": "20260205.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260205/HourlyAQObs_2026020523.dat",
+    "sha256": "fbc02fba21e6553c025bce7d2e890266e5615f68bef92cb7d1d9b5bd805470be"
+  },
+  {
+    "file": "20260205.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/02/hms_smoke20260205.zip",
+    "sha256": "1c735506812cf6cd5d7f81c54ae269a00eba015fb283d8cba78fa4035fe0c3fb"
+  },
+  {
+    "file": "20260212.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260212/HourlyAQObs_2026021223.dat",
+    "sha256": "45c41a181e40b574b61a3251a6c772120ce578e8e3ba22c2b2d1df69a54b1abe"
+  },
+  {
+    "file": "20260212.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/02/hms_smoke20260212.zip",
+    "sha256": "430e29740e8a28609b42436552ed3fa77e7e8dde1ac35613e111bba861705328"
+  },
+  {
+    "file": "20260219.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260219/HourlyAQObs_2026021923.dat",
+    "sha256": "0b2851cc91340d8df38f5a9c0a3777dc51ad67caa17b9f3ae9057757b170d42c"
+  },
+  {
+    "file": "20260219.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/02/hms_smoke20260219.zip",
+    "sha256": "c2479b4743e54e380a9cd4dca87339ed3f2b09146c0b22ef59334ef5da112d7f"
+  },
+  {
+    "file": "20260226.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260226/HourlyAQObs_2026022623.dat",
+    "sha256": "010fd569efe3a9fac002423105f91c965c5693f0381ad365eb536ba25e18193c"
+  },
+  {
+    "file": "20260226.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/02/hms_smoke20260226.zip",
+    "sha256": "39206cb90f03d475afce5ac1e02a33c3dfface0e2ba6bb46786a32a40d046156"
+  },
+  {
+    "file": "20260305.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260305/HourlyAQObs_2026030523.dat",
+    "sha256": "e2b74a2326ecff7bdeb9542fe2bd0e9321a33dc3055ebf1bad36c54a09f49c0b"
+  },
+  {
+    "file": "20260305.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/03/hms_smoke20260305.zip",
+    "sha256": "104cadf7e0c808d82b1e4040ec64e95b8576da18f8a157d37d027fcec1c543bf"
+  },
+  {
+    "file": "20260312.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260312/HourlyAQObs_2026031223.dat",
+    "sha256": "eb6c6ecc282b5137001900b6437c6defabbc0e621469797da0e8e5d6deb833eb"
+  },
+  {
+    "file": "20260312.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/03/hms_smoke20260312.zip",
+    "sha256": "98cfd381198e29cdf4a99de88c64a8459de72dda1a14416813ba13dc8f33c730"
+  },
+  {
+    "file": "20260319.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260319/HourlyAQObs_2026031923.dat",
+    "sha256": "330638f5344b341afaa476f11b51f62263c4125ab4aa335282ecdfef73e44b9a"
+  },
+  {
+    "file": "20260319.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/03/hms_smoke20260319.zip",
+    "sha256": "0a5b5c6957c2820c7d0c0d626124fb21b68f04d6ab6a1dc43589fa8addd0dd03"
+  },
+  {
+    "file": "20260326.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260326/HourlyAQObs_2026032623.dat",
+    "sha256": "ceee59fa6fd1fa1db3ec6f713d81a96fe0f049950364223407bd1d510c64dc22"
+  },
+  {
+    "file": "20260326.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/03/hms_smoke20260326.zip",
+    "sha256": "6396262a6aa7e42dd212a9b9915ced476da1d53e083fb1feb10c81940b1b1da4"
+  },
+  {
+    "file": "20260405.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260405/HourlyAQObs_2026040523.dat",
+    "sha256": "84e250e7d1f56d23716375d48663dc44c709507279c6476d402d7aa0162c11b4"
+  },
+  {
+    "file": "20260405.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/04/hms_smoke20260405.zip",
+    "sha256": "55d964d54d46f7ff16b79475ed1f517a32045816ffa0d54ce246115de876e9ed"
+  },
+  {
+    "file": "20260412.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260412/HourlyAQObs_2026041223.dat",
+    "sha256": "57243af147006927619d16e60f97d2095a3577125978ced2d4a7778ea6b8fd31"
+  },
+  {
+    "file": "20260412.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/04/hms_smoke20260412.zip",
+    "sha256": "cf5dbe4a4e3de77f1bed5c6a477c001dde6ea75fe2c1f35eef51d6467960e1f3"
+  },
+  {
+    "file": "20260419.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260419/HourlyAQObs_2026041923.dat",
+    "sha256": "0dbb4dd8e7cc74f601b75c4815bcdb920ac6fa31cdb37dabedcfe07f7eb7d88e"
+  },
+  {
+    "file": "20260419.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/04/hms_smoke20260419.zip",
+    "sha256": "5344bb653095c5397b768534e041badb23df91ecdb2d02d6900422473efd89a4"
+  },
+  {
+    "file": "20260426.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260426/HourlyAQObs_2026042623.dat",
+    "sha256": "0e01a68b26af0bd8cbd4d95d4dae01a007fdee333e65422eb65430db1df0d9b9"
+  },
+  {
+    "file": "20260426.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/04/hms_smoke20260426.zip",
+    "sha256": "6145f7e38acc77ea15ba39325d99660e3cfd99451cfb626f6ac260741f9b6d97"
+  },
+  {
+    "file": "20260505.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260505/HourlyAQObs_2026050523.dat",
+    "sha256": "949dae0123e3bb92c94fe29f75a5e15fb89a54da7dbef3063113d8a5c64a15e7"
+  },
+  {
+    "file": "20260505.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/05/hms_smoke20260505.zip",
+    "sha256": "6536e5147dfd4c18103f8c1bf4819a883e87b049744611987f36b04ed76a5695"
+  },
+  {
+    "file": "20260512.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260512/HourlyAQObs_2026051223.dat",
+    "sha256": "1b50e3c92c8a437bdf4c4d57b8e6bff931b411fcff8ce4a681b4ee002229c4b0"
+  },
+  {
+    "file": "20260512.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/05/hms_smoke20260512.zip",
+    "sha256": "29376c4db9b4f637271e6eedaf04e42cb6802461dfacea08d49ab5a54ad8b671"
+  },
+  {
+    "file": "20260519.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260519/HourlyAQObs_2026051923.dat",
+    "sha256": "2541038dff313cb0c82cd9fd5eeda5b4f3e131fdc66857d8d12d4d2650f359ea"
+  },
+  {
+    "file": "20260519.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/05/hms_smoke20260519.zip",
+    "sha256": "36407b22a066366d8b56b8d43fcf771910d95d17a0b2d424d2030de6470cc69f"
+  },
+  {
+    "file": "20260526.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260526/HourlyAQObs_2026052623.dat",
+    "sha256": "e5b0b6fb5afbe6283a19ae44703857970cd98d7b74e8b199125d2a5be4380dcd"
+  },
+  {
+    "file": "20260526.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/05/hms_smoke20260526.zip",
+    "sha256": "885ed3afde8f7a94296302bb2e842d46df4a1efd366c54ec1139f1f107bc14a5"
+  },
+  {
+    "file": "20260605.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260605/HourlyAQObs_2026060523.dat",
+    "sha256": "16ca0b027ebc3ef876b6cca1a1729d1ab9449097d56fb2947366714222b7cad9"
+  },
+  {
+    "file": "20260605.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/06/hms_smoke20260605.zip",
+    "sha256": "a825f8b40b93d7cb7acfe0d775ef8433d1468ab9f80b83aa67ed50690b2bfbb2"
+  },
+  {
+    "file": "20260612.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260612/HourlyAQObs_2026061223.dat",
+    "sha256": "2d33e10fa8d3fd77b67eef07208646fc1ecd5e55357e2ecc1a948aec6c153810"
+  },
+  {
+    "file": "20260612.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/06/hms_smoke20260612.zip",
+    "sha256": "96a07fd370fe3c94dc279a1378477df22a5338ae6ac7fe17e77651d01b788c1c"
+  },
+  {
+    "file": "20260619.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260619/HourlyAQObs_2026061923.dat",
+    "sha256": "e381f13333dda1557988ad8164cf52155e070bd23dab26ba64c72177a8db74c8"
+  },
+  {
+    "file": "20260619.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/06/hms_smoke20260619.zip",
+    "sha256": "7a8301f856185a92a6b9ec6cedce097262bba5363b0bf67230bbfb52c26211f2"
+  },
+  {
+    "file": "20260626.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260626/HourlyAQObs_2026062623.dat",
+    "sha256": "7870a7e0a2b81410ec2c29b7ca37f945e8109ef856d77e5dd8b1ae41dfa0e263"
+  },
+  {
+    "file": "20260626.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/06/hms_smoke20260626.zip",
+    "sha256": "0d303e28bdbe6c4760394b13b0f48f95d7fee4afa2796591d9c24712ea832928"
+  },
+  {
+    "file": "20260705.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260705/HourlyAQObs_2026070523.dat",
+    "sha256": "87a209d78ca4ef57540b4cced62bd7f66e65548564a30a1c01f201e09b0fe69c"
+  },
+  {
+    "file": "20260705.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/07/hms_smoke20260705.zip",
+    "sha256": "9b4ee9871c2023e6fcf6cde34f7e02c3813e4d8599a6ef3d060d4557178cc26b"
+  },
+  {
+    "file": "20260712.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260712/HourlyAQObs_2026071223.dat",
+    "sha256": "4b86e3baa92b062d60f329bd7c0872af3c7ccead9b648d30309edbbea5a9a910"
+  },
+  {
+    "file": "20260712.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/07/hms_smoke20260712.zip",
+    "sha256": "d25e57ac23ab040a1ee830bc079dd1b5d0f7c5b70065e18eed40cdf197c29f86"
+  },
+  {
+    "file": "20260719.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260719/HourlyAQObs_2026071923.dat",
+    "sha256": "7125c55d039e9b50f8164963b2a3189a3f8773e450e056cc59ddff31ccf130f9"
+  },
+  {
+    "file": "20260719.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/07/hms_smoke20260719.zip",
+    "sha256": "f521708fc969d145cd761a331674c138027df740587ba41e091e07b6ce8a444c"
+  },
+  {
+    "file": "20260726.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260726/HourlyAQObs_2026072623.dat",
+    "sha256": "b35c6330c4f1145696410f2150fe8c0bba578fb94012a495d496c6dc7eb6f334"
+  },
+  {
+    "file": "20260726.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/07/hms_smoke20260726.zip",
+    "sha256": "0e12461e668983901f4720b2e4656c1f20f86f28ce7e8f33aa7b5fd69ee95ddd"
+  },
+  {
+    "file": "20260805.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260805/HourlyAQObs_2026080523.dat",
+    "sha256": "2be346ef89329fdd26663fec7a06489223f242431d0a71721809db45571534db"
+  },
+  {
+    "file": "20260805.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/08/hms_smoke20260805.zip",
+    "sha256": "977f14aaaef3360cbef51eb89b5706ccac303d3e8869dad1578e44f22b12ff01"
+  },
+  {
+    "file": "20260812.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260812/HourlyAQObs_2026081223.dat",
+    "sha256": "2be31996b9407170de6a5f10039d8ed142d10f70dc67c53336ec67edbd7e100f"
+  },
+  {
+    "file": "20260812.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/08/hms_smoke20260812.zip",
+    "sha256": "69456eae7a65f1cce69049acbb22c28d006fdb89f9c0b2f43d30f12dd7f072ad"
+  },
+  {
+    "file": "20260819.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260819/HourlyAQObs_2026081923.dat",
+    "sha256": "73d6cbb50a7fdeb90d25e4ef8ec390cfe5cdbfb77d6be0e69eab84e5a06632ee"
+  },
+  {
+    "file": "20260819.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/08/hms_smoke20260819.zip",
+    "sha256": "21f664202bc3bbbb132f9787344fadb8f94688f716f243925195db33ba262bae"
+  },
+  {
+    "file": "20260826.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260826/HourlyAQObs_2026082623.dat",
+    "sha256": "10ca4122361bac1949a3179876fe8e1b11a0efee920f398cc431963485e2f3d4"
+  },
+  {
+    "file": "20260826.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/08/hms_smoke20260826.zip",
+    "sha256": "9409e6e6694581dde48faa8f29ce7ce213f5b843fb492ebd95ccb893c5288d0e"
+  },
+  {
+    "file": "20260905.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260905/HourlyAQObs_2026090523.dat",
+    "sha256": "31a5012d49b2a802bf5db73d583012e3031114cd8f57e0aa7f51c755caa9ff97"
+  },
+  {
+    "file": "20260905.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/09/hms_smoke20260905.zip",
+    "sha256": "f03dad9056af39713a95b16fddc0f107b627f6748d8a949bd2f9583699cc35ac"
+  },
+  {
+    "file": "20260912.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260912/HourlyAQObs_2026091223.dat",
+    "sha256": "0481b0359c06f7a7af00e8fc13b6ba5ac1409b9a6db21530de815a486b6b65e3"
+  },
+  {
+    "file": "20260912.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/09/hms_smoke20260912.zip",
+    "sha256": "8e76a47aa6819f3a34e7d42054b4f2efdd665b52934850610fe91f6d82c274d3"
+  },
+  {
+    "file": "20260919.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260919/HourlyAQObs_2026091923.dat",
+    "sha256": "e2b9e6458fde102cfdfbcbd2ee431fe32da44e93ea179cb5a3888d6bdbd6c3ce"
+  },
+  {
+    "file": "20260919.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/09/hms_smoke20260919.zip",
+    "sha256": "6f493e018bb8f9e8681b552d9f0f40635616bcbab7eca0a5357c06569525d165"
+  },
+  {
+    "file": "20260926.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20260926/HourlyAQObs_2026092623.dat",
+    "sha256": "067567d73ecaa1de84877e0f0162187d23b9085f0b5c47a484daf09677fa5299"
+  },
+  {
+    "file": "20260926.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/09/hms_smoke20260926.zip",
+    "sha256": "9ef9eb1b333cac4056e27528fcd0a1bc1194070883d0f3a62615199c1ee4332c"
+  },
+  {
+    "file": "20261005.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20261005/HourlyAQObs_2026100523.dat",
+    "sha256": "86e58d1526e96620b6ffa835047404cc2da98bcee93b3174c1a7ba8aacb55f65"
+  },
+  {
+    "file": "20261005.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/10/hms_smoke20261005.zip",
+    "sha256": "9011457b8401a9c5b3ae466f4694ed523ddc48e2975b0af9b8638791927a7c56"
+  },
+  {
+    "file": "20261012.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20261012/HourlyAQObs_2026101223.dat",
+    "sha256": "9e69c386c0fa30da62c34f0d6d15b2d5c4ebe0f8d2655e3c33de4db2494f000c"
+  },
+  {
+    "file": "20261012.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/10/hms_smoke20261012.zip",
+    "sha256": "c8f4d7a2ea95107081026b3ab81b6aad23a1cc0e1360c54d62bb18f3eb568b9e"
+  },
+  {
+    "file": "20261019.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20261019/HourlyAQObs_2026101923.dat",
+    "sha256": "f9d47c31b61317c0281b8a1af58e6df3d877afcd00fc9c9217bbd5a7c943ebb7"
+  },
+  {
+    "file": "20261019.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/10/hms_smoke20261019.zip",
+    "sha256": "8e92bace254344a3e01df3fbe1219da2e99e4cfec8dde42273ecd89e805e8461"
+  },
+  {
+    "file": "20261026.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20261026/HourlyAQObs_2026102623.dat",
+    "sha256": "c95bf2156ff423b61593bf44b07eeb1bce76b8710c4cf5f1a1eee7f33c8cd647"
+  },
+  {
+    "file": "20261026.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/10/hms_smoke20261026.zip",
+    "sha256": "7bb2a95757775bd364efae62eace83d7d9cdcd76dc341f3991671752d757961c"
+  },
+  {
+    "file": "20261105.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20261105/HourlyAQObs_2026110523.dat",
+    "sha256": "ee0a12cd162be3be8a7d5591264396bef077c7df54008f88522c80b4e500c26c"
+  },
+  {
+    "file": "20261105.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/11/hms_smoke20261105.zip",
+    "sha256": "0b873966ecd6afea815b5c3f1c5dafdef565f39e8860f9a909c436049fec48d2"
+  },
+  {
+    "file": "20261112.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20261112/HourlyAQObs_2026111223.dat",
+    "sha256": "9ff835a7dea9e43d2b6e07b646228a57d0272e77315ef1a8bb8cc1e2e6bee193"
+  },
+  {
+    "file": "20261112.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/11/hms_smoke20261112.zip",
+    "sha256": "8f915e6a56cbb165744e0f2b67abc43226337e4a92394044b9ca0ff4b49fb69d"
+  },
+  {
+    "file": "20261119.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20261119/HourlyAQObs_2026111923.dat",
+    "sha256": "a703fa9ea2d61a20b7de485f83303dcba179b007bc34a45cf3a984b9add5d94e"
+  },
+  {
+    "file": "20261119.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/11/hms_smoke20261119.zip",
+    "sha256": "37e2b6e56dabdd2f8e2719f0e38c18488a4ede538c468bd4340aead134f8e1bd"
+  },
+  {
+    "file": "20261126.dat",
+    "url": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/2026/20261126/HourlyAQObs_2026112623.dat",
+    "sha256": "927e3f7caf24c137b0cb6b49e6e51f74f63e44abd632ef6969d760b9b6ae0777"
+  },
+  {
+    "file": "20261126.zip",
+    "url": "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/2026/11/hms_smoke20261126.zip",
+    "sha256": "568d2402e1f114e70a69ef6b0ab48532845346b828e3fcbaddc47c519ff7db44"
+  },
+  {
+    "file": "20260805-47.67565--120.20941.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=47.67565&longitude=-120.20941&start_date=2026-08-05&end_date=2026-08-05&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "2fb795e22b741f878c994b6aac5e8730b477d6548058cd7eec28833a5c0792af"
+  },
+  {
+    "file": "20260726-45.3235--118.0778.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=45.3235&longitude=-118.0778&start_date=2026-07-26&end_date=2026-07-26&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "cc7248b73e91337cd72cca81ffdbdc8c5c9072e97e7fed60fe3072e7ee76e059"
+  },
+  {
+    "file": "20260719-44.33466--90.7868.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=44.33466&longitude=-90.7868&start_date=2026-07-19&end_date=2026-07-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "3f869aaf304e263c89458481157d4304af5c38c1967b4be57c8a38fd2df35f08"
+  },
+  {
+    "file": "20260819-48.36472--120.12007.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=48.36472&longitude=-120.12007&start_date=2026-08-19&end_date=2026-08-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "db10ffeb767e004059b8d0135758f6d304ddd395e79ee629e303f5ad15e706b3"
+  },
+  {
+    "file": "20260812-48.54469--117.903222.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=48.54469&longitude=-117.903222&start_date=2026-08-12&end_date=2026-08-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "3ffc129f28417c05856f6d107b76375be35938de03d6e2259e4de10ca5f3958d"
+  },
+  {
+    "file": "20260712-42.623225--122.810158.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=42.623225&longitude=-122.810158&start_date=2026-07-12&end_date=2026-07-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "a21e24a021072967a4a5f981ecb1ec0ca4e140dd6931fb561e398654ce2864d9"
+  },
+  {
+    "file": "20260319-31.5767--84.1002.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=31.5767&longitude=-84.1002&start_date=2026-03-19&end_date=2026-03-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "14bf82e124882ffc888d6dca6cb480349c13f5fdee38a977654cd97c20eb1025"
+  },
+  {
+    "file": "20260705-37.937952--107.813188.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=37.937952&longitude=-107.813188&start_date=2026-07-05&end_date=2026-07-05&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "69d65e09f9407666a2264f829a4700468fcaba2432ff46874197e1dbf26af45b"
+  },
+  {
+    "file": "20260426-32.11--106.51.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=32.11&longitude=-106.51&start_date=2026-04-26&end_date=2026-04-26&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "1c888cab94b7f8a470f0c97af9c28b57b99cff0f189b0fe950b9b19b4bea153b"
+  },
+  {
+    "file": "20260305-33.561122--116.153561.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=33.561122&longitude=-116.153561&start_date=2026-03-05&end_date=2026-03-05&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "52632116b9e78767addcd867f7089d73bd2e6d863718527b4affc2f94139f574"
+  },
+  {
+    "file": "20261012-33.0325--115.6225.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=33.0325&longitude=-115.6225&start_date=2026-10-12&end_date=2026-10-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "1b30b0272950110c469114e0867ee351cead2ed0d46f7a3ec53d364cf578c230"
+  },
+  {
+    "file": "20260605-46.2183--119.2015.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=46.2183&longitude=-119.2015&start_date=2026-06-05&end_date=2026-06-05&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "465d0b37aa15131f750f8a19f1b6f4b539ca3952d1817919f052e06570df9367"
+  },
+  {
+    "file": "20260526-36.815897--114.050347.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=36.815897&longitude=-114.050347&start_date=2026-05-26&end_date=2026-05-26&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "4d1646e8669f48a9d69b29c30742c7d6389b9c4c6dfb6bc49cbddc0c427b024a"
+  },
+  {
+    "file": "20260219-46.682299--68.016195.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=46.682299&longitude=-68.016195&start_date=2026-02-19&end_date=2026-02-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "73cda10810178c6aac7a4623a983af022430665286b8c6f8e1eb807af90484db"
+  },
+  {
+    "file": "20260612-47.594395--115.323746.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=47.594395&longitude=-115.323746&start_date=2026-06-12&end_date=2026-06-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "2dc96bd4f728ec2b0198c850cd3b99eb1a35d1fcdacfe725cf8b8f93fe1b0372"
+  },
+  {
+    "file": "20260326-37.7667--100.0333.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=37.7667&longitude=-100.0333&start_date=2026-03-26&end_date=2026-03-26&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "fd48e5f689a1073ee518f53aebfdabb9127c1d1f8aab9ee320e136fbaf388396"
+  },
+  {
+    "file": "20260826-32.6558--97.0886.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=32.6558&longitude=-97.0886&start_date=2026-08-26&end_date=2026-08-26&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "0db3faeed2138a90fba36542e5699138588be8331aacc2fbf5b222c3c8640147"
+  },
+  {
+    "file": "20260512-36.0319--119.055.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=36.0319&longitude=-119.055&start_date=2026-05-12&end_date=2026-05-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "26f8225e6e2f3353dec4a6f2c37cb243ae6081b9684b894936e03167f59d4170"
+  },
+  {
+    "file": "20260919-34.059626--117.147347.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=34.059626&longitude=-117.147347&start_date=2026-09-19&end_date=2026-09-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "9ee7ef6dd016ff8009b772472aad99cff6cfaf1956463942fd0167b631bd1261"
+  },
+  {
+    "file": "20260419-34.7254--118.1786.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=34.7254&longitude=-118.1786&start_date=2026-04-19&end_date=2026-04-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "8efb9c8895fa94685e83b837002c35b5d8be39843785dfe503e2f64d9290feb4"
+  },
+  {
+    "file": "20261005-37.28973--120.42972.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=37.28973&longitude=-120.42972&start_date=2026-10-05&end_date=2026-10-05&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "8189ebfac7f4765046ad07bedb49b30abb1f5d87b638c43666f3c9bf50c51209"
+  },
+  {
+    "file": "20260926-33.4107--96.9437.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=33.4107&longitude=-96.9437&start_date=2026-09-26&end_date=2026-09-26&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "d00c1fceb62e9bbb085efb47979df71dbc37f88dc5d64f2d7a19ef202fc8bdea"
+  },
+  {
+    "file": "20260519-36.308889--79.859167.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=36.308889&longitude=-79.859167&start_date=2026-05-19&end_date=2026-05-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "c6bcdef713c8192d4b6707aa3a10f9a6e6e55701de03af226679dff35afe917b"
+  },
+  {
+    "file": "20260626-34.894054--117.024756.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=34.894054&longitude=-117.024756&start_date=2026-06-26&end_date=2026-06-26&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "51d23904fcf1510e3a881a6cb1e93339f5def4e82195c46412163d80c5f9d3b0"
+  },
+  {
+    "file": "20260312-41.875556--103.658056.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=41.875556&longitude=-103.658056&start_date=2026-03-12&end_date=2026-03-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "b3ebe7ab1f0751117e5d8850ac02d0bbe712faa0f7121d0ce5bb0d5a45d5a579"
+  },
+  {
+    "file": "20261019-32.9672--82.807.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=32.9672&longitude=-82.807&start_date=2026-10-19&end_date=2026-10-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "f808bce63bf44d418c1f850c8b680228084e5ce4107c5ce49c8fad88b7a49576"
+  },
+  {
+    "file": "20260119-28.5997--81.3628.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=28.5997&longitude=-81.3628&start_date=2026-01-19&end_date=2026-01-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "328cc6efa90f6e52b36d9bdd4c3703565a994fd2f2f2eda861ce9bdb98b1e376"
+  },
+  {
+    "file": "20260212-33.2811--85.8022.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=33.2811&longitude=-85.8022&start_date=2026-02-12&end_date=2026-02-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "0f6950f70e8cd98ec454dd01a909855b6edc36cb4e7ac3ce6dba35a81a01572c"
+  },
+  {
+    "file": "20261112-39.18919--121.99887.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=39.18919&longitude=-121.99887&start_date=2026-11-12&end_date=2026-11-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "1ff4f6671378cbf2760a18f5519bee09d50eb2ef9f1b34ef70071b16a5c942a6"
+  },
+  {
+    "file": "20260105-64.8458--147.72727.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=64.8458&longitude=-147.72727&start_date=2026-01-05&end_date=2026-01-05&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "5864c9bc47a578475e2fdd0c4d2398b72f81ec503c0bd2ce6c2630a0d0eeae76"
+  },
+  {
+    "file": "20260912-18.428388--66.141657.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=18.428388&longitude=-66.141657&start_date=2026-09-12&end_date=2026-09-12&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "414bef53737eac87d72abf4b49ba4e59572f59ecae65e0da599682373b311662"
+  },
+  {
+    "file": "20260619-38.566055--109.537167.json",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=38.566055&longitude=-109.537167&start_date=2026-06-19&end_date=2026-06-19&hourly=temperature_2m%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit",
+    "sha256": "5068c5d511c92a2ca0a4314cfd0359c55558950d7d596a17fe548873be8723c9"
+  }
+]

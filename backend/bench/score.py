@@ -6,7 +6,8 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from backend.bench import facts, source
+from backend.bench import facts, source, wind
+from backend.bench.provenance import wrong_source
 from backend.bench.stats import bootstrap_f1, confusion, kappa, mcnemar, percentile, rate
 
 POSITIVE = "unsupported"
@@ -74,7 +75,10 @@ def writer(cases: List[Dict[str, Any]], drafts: Optional[Dict[str, Dict[str, Any
         d = (drafts or {}).get(c["id"]) if drafts is not None else {"draft": c.get("draft"), "fallback": c.get("fallback")}
         if not d or not d.get("draft"):
             continue
-        found = facts.check(d["draft"], c["packet"])
+        found = [f for f in facts.check(d["draft"], c["packet"]) if f["check"] != "direction"]
+        found.extend(wind.check(d["draft"], c["packet"]))
+        if wrong_source(c["packet"], d["draft"]):
+            found.append({"check": "aqi_source", "claim": "AirNow called modeled", "context": d["draft"][:240]})
         rows.append({"id": c["id"], "item": answer_id(c["id"], d, c["packet"]), "fallback": bool(d.get("fallback")),
                      "findings": found, "words": len(d["draft"].split())})
     llm = [r for r in rows if not r["fallback"]]
@@ -92,6 +96,7 @@ def writer(cases: List[Dict[str, Any]], drafts: Optional[Dict[str, Dict[str, Any
     return {
         "judged": judged,
         "answers": len(rows),
+        "source_conflicts": sorted(r["id"] for r in rows if any(f["check"] == "aqi_source" for f in r["findings"])),
         "fallback": rate(sum(r["fallback"] for r in rows), len(rows)),
         "checked_claim_errors": rate(sum(bool(r["findings"]) for r in llm), len(llm)),
         "by_check": {k: rate(v, len(llm)) for k, v in sorted(by_check.items())},
@@ -136,6 +141,8 @@ def verifier(items: List[Dict[str, Any]], verdicts: List[Dict[str, Any]], packet
             m.update(f1=None, accuracy=rate(0, 0), precision=rate(0, 0))
         m["f1_ci"] = bootstrap_f1(labeled) if m["f1"] is not None else None
         m["control_ids"] = sorted(i for i in attempted if got[i] is not None)
+        m["control_errors"] = sorted(i for i in m["control_ids"]
+                                     if (by_id[i]["label"] == POSITIVE) == got[i])
         m["unavailable"] = len(attempted) - len(labeled)
         m["recall_by_kind"] = {k: rate(sum(v), len(v)) for k, v in sorted(kinds.items())}
         m["invariance"] = rate(sum(same), len(same))
@@ -220,6 +227,13 @@ def compare(base: Dict[str, Any], cand: Dict[str, Any], arm: str = "rules") -> D
         rows.append({"metric": name, "base": bv, "candidate": cv, "delta": delta, "better": better,
                      "p": p, "regression": bool(worse)})
 
+    before = base["writer"].get("source_conflicts", [])
+    after = cand["writer"].get("source_conflicts", [])
+    if "source_conflicts" in base["writer"] and "source_conflicts" not in cand["writer"]:
+        errors.append("missing AQI source checks")
+    rows.append({"metric": "AirNow labeled modeled", "base": len(before), "candidate": len(after),
+                 "delta": len(after)-len(before), "better": "lower", "p": None,
+                 "regression": bool(set(after)-set(before)), "new": sorted(set(after)-set(before))})
     bf, cf = base["writer"].get("_flags", {}), cand["writer"].get("_flags", {})
     shared = set(bf) & set(cf)
     if not shared:

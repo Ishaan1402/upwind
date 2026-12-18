@@ -53,3 +53,31 @@ Nightly runs rewrite the 210 answers and judge 75 matched pairs from 75 distinct
 The comparison requires matching packets and complete answers. Paired writer rates and McNemar tests use the same shared cases. CI also requires judge coverage. A prompt change requires rescoring the baseline. Missing or mismatched control sets cannot establish a change in recall. A passing comparison means no detected regression under these checks. It does not establish equivalence or a better user experience.
 
 For changes to ranking or feeds, regenerate upstream evidence separately and inspect the changed cases. Replaying a writer on frozen hypotheses cannot measure the quality of a new ranking. Keep a new blind sample for confirmation once a development set has guided changes.
+
+## Paired writer and verifier checks
+
+Read the [December results](paired-results.md) and the [frozen protocol](holdout.md). Start offline.
+
+```
+python -m backend.bench.trial_report > /tmp/upwind-snapshot.json
+python -m backend.bench.review_replay > /tmp/upwind-rules.json
+python -m pytest tests/test_paired_trial.py -q
+```
+
+The snapshot checks hashes and reproduces the archived decisions in /evidence. The replay reruns the current checks on the same drafts, lists changed decisions, false alarms and misses by blind ID, and excludes ambiguous labels. Look up an ID in drafts.jsonl and order.json to find the text and packet. Inspect both gains and losses. A correct flag for the wrong reason is still a bug.
+
+Nightly and release comparisons fail on new explicit AirNow-as-modeled flags. The nightly run additionally requires all 150 decisions on the fixed control panel and tests for declines in matched recall and specificity against the frozen first pass. It excludes the five unavailable baseline decisions only from the paired tests. A different control panel or judge prompt needs a new reference run. The workflow option `--recover` retries parse failures or timeouts up to twice and records retry reasons. A valid verdict is final. Unresolved calls still fail coverage. The archived first-pass results have no recovery.
+
+To reproduce the release check on the two saved sets of answers, run `python -m backend.bench.trial compare backend/bench/data/trial-20261218`. Expect exit 1 with eight source conflicts. This is a local rejection on the saved outputs. The deployment workflow runs its own fresh 210-case comparison on main.
+
+For a new prompt, change candidate.txt and prepare new evidence-only rows with id, group, at and packet fields. Use distinct dates and locations outside development data. Record the sampling plan, expected failure modes and promotion criteria before generating. Use a fresh directory.
+
+```
+python -m backend.bench.trial freeze runs/test runs/inputs.jsonl
+python -m backend.bench.trial generate runs/test --cap-usd 0
+python -m backend.bench.trial blind runs/test
+python -m backend.bench.trial critic runs/test --cap-usd 0
+python -m backend.bench.trial score runs/test
+```
+
+Zero is a dry budget check that stops before sending requests. Use only explicitly approved amounts for each paid phase after checking current rates. The estimate is per invocation. Run one process per directory. Give the reviewer only review.jsonl and the rubric. Record one labels.jsonl row per draft with blind, hash (trial.digest of [case ID, exact text]), support (S, U or A), reason and boolean category, lead and context. Freeze labels before revealing order or critic results. Archive the inputs and outputs together. Never call a retest on these 60 cases a new holdout.

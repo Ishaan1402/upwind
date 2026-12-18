@@ -450,12 +450,24 @@
           <h2>Benchmark</h2>
           <button id="examples">View cases ↗</button>
         </div>
+        <div id="trial" hidden>
+          <div class="row">
+            <h3>Held-out explanations · agent review</h3>
+            <button id="losses">Compare drafts ↗</button>
+          </div>
+          <div id="pairs"></div>
+          <details>
+            <summary>Verifier · controls and agent labels</summary>
+            <div id="matrices"></div>
+          </details>
+          <h3>Development set</h3>
+        </div>
         <div id="context"></div>
         <h3>Source</h3>
         <div id="sources"></div>
         <h3>Answers</h3>
         <div id="answers"></div>
-        <h3>Verifier · controlled cases</h3>
+        <h3>Verifier · previous runs</h3>
         <div id="verifier"></div>
         <details id="method">
           <summary>Recall by error type</summary>
@@ -777,7 +789,47 @@
           openPanel("Run unavailable", "Unable to load this run.");
         }
       }
+      function renderTrial(t) {
+        if (!t) return;
+        $("trial").hidden = false;
+        const g = t.groups, all = g.all;
+        const rows = [
+          ["Pass", all.passed], ["Recent ZIPs", g.live.passed],
+          ["Historical monitors", g.archive.passed],
+          ["Unsupported", all.unsupported], ["Ambiguous", all.ambiguous],
+          ["AirNow called modeled", t.airnow_as_modeled],
+        ];
+        $("pairs").innerHTML = table(
+          ["Outcome", "Current", "Candidate", "Change"],
+          rows.map(([name, m]) => [
+            name, m.before + "/" + m.n, m.after + "/" + m.n,
+            (m.after > m.before ? "+" : "") + (m.after - m.before),
+          ]),
+        );
+        const metrics = (entries) => table(
+          ["Verifier", "TP", "FN", "FP", "TN", "Precision", "Recall", "F1", "Scored"],
+          entries.map(([name, m, n]) => [
+            name, m.tp, m.fn, m.fp, m.tn, frac(m.precision), frac(m.recall),
+            m.f1 == null ? "—" : m.f1.toFixed(3), m.n + "/" + n,
+          ]),
+        );
+        const c = t.controls, a = t.agent_agreement;
+        $("matrices").innerHTML =
+          "<h3>75 reference and error pairs</h3>" +
+          metrics([["Rules", c.rules, 150], ["DeepSeek", c.judge, 150], ["DeepSeek + rules", c.hybrid, 150]]) +
+          "<h3>Generated drafts · agent labels · ambiguous excluded</h3>" +
+          metrics([["Extended rules", a.rules, t.eligible], ["Short critic", a.critic, t.eligible], ["Short critic + rules", a.hybrid, t.eligible]]);
+        $("losses").onclick = () =>
+          openPanel("Paired review", t.examples.map((x) =>
+            "<details><summary>" + esc(x.change) + " · " + esc(x.id) + "</summary>" +
+            [["Current", x.baseline], ["Candidate", x.candidate]].map(([name, item]) =>
+              "<h3>" + name + "</h3><blockquote>" + esc(item.text) + "</blockquote><p>" + esc(item.reason) + "</p>"
+            ).join("") +
+            "<h3>Input evidence</h3><pre>" + esc(JSON.stringify(x.packet, null, 2)) + "</pre></details>"
+          ).join(""));
+      }
       function research() {
+        renderTrial(data.trial);
         const s = data.study;
         if (!s || !s.verifier) return;
         const pct = (m) =>

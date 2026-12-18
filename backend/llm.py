@@ -187,6 +187,7 @@ async def generate_narrative_briefing_stream(
     hypotheses: List[Dict[str, Any]],
     open_questions: List[str],
     stream_meta: Optional[StreamMeta] = None,
+    *, system_prompt: Optional[str] = None,
 ) -> AsyncGenerator[str, None]:
     """
     Stream narrative briefing tokens in real-time from DeepSeek API (stream=True).
@@ -225,7 +226,7 @@ async def generate_narrative_briefing_stream(
                 model=WRITER_MODEL,
                 extra_body={"thinking": {"type": "disabled"}},
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
                     {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(text_evidence(evidence_payload), indent=2)}"}
                 ],
                 max_tokens=280,

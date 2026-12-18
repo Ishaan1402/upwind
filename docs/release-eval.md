@@ -31,3 +31,5 @@ The nightly and release workflows create one JSON file per run and attempt in ~/
 The offline alert check uses 24 new public ZIP captures, with feed status deliberately changed on 16. One agent reviewed alert statements before inspecting verdicts. The original pilot used a different native schema and prompt from production. Check the frozen rule against the published cases with test_verifier_shadow_replay. An ambiguous alert claim remains ungraded. No human calibration, attribution accuracy or production reliability claim follows from these cases. Keep the alert rule out of the live judge until the live schema and independent labels are validated.
 
 The evidence page is served both by FastAPI and, where configured, the existing nginx static alias. The authenticated private report remains at /eval/. After deployment verify the marker in HTML, the release revision in /api/evidence and the run details. Old v1 observation tokens must be refreshed after the provenance migration.
+
+See [paired results](paired-results.md) for the held-out writer comparison and verifier controls.
