@@ -60,7 +60,7 @@ export const AqiCard: React.FC<AqiCardProps> = ({
             <span>{observation.category_description}</span>
           </div>
           <div className="meta-item" style={{ fontSize: '0.75rem', opacity: 0.7, marginTop: '2px' }}>
-            <span>Source: {observation.source || 'AirNow'}{formattedTime ? ` • ${formattedTime}` : ''}</span>
+            <span>Source: {observation.source || 'Unknown'}{formattedTime ? ` • ${formattedTime}` : ''}</span>
           </div>
           {coverage && coverage.mode !== 'us' && (
             <div className="meta-item" style={{ fontSize: '0.75rem', opacity: 0.7, marginTop: '2px' }}>

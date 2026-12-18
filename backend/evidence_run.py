@@ -1,0 +1,167 @@
+"""Create public CI records from fixed fixtures only. Never export live narratives."""
+
+import hashlib
+import json
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from statistics import median
+
+from backend.engine.score import score_hypotheses
+from backend.eval_corpus import CORPUS
+from backend.llm import SYSTEM_PROMPT, WRITER_MODEL
+from backend.llm_judge import JUDGE_SYSTEM_PROMPT
+from backend.release_eval import MIN_GROUNDED, MIN_PAIRS, fixed_pairs
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def load(path, default):
+    if not path.exists():
+        return default
+    return json.loads(path.read_text())
+
+
+def make(root, run_id, attempt, sha, kind, status, at):
+    if not re.fullmatch(r"\d+-\d+", f"{run_id}-{attempt}") or not re.fullmatch(
+        "[0-9a-f]{40}", sha
+    ):
+        raise ValueError("bad workflow identity")
+    rows = load(root / "corpus.json", [])
+    controls = load(root / "controls.json", [])
+    summary = load(root / "quality.json", {})
+    if summary and summary["sha"] != sha:
+        raise ValueError("artifact revision mismatch")
+    evidence = {}
+    for c in CORPUS:
+        h, q = score_hypotheses(c["observation"], c["signals"])
+        evidence[c["name"]] = {
+            k: c[k] for k in ("location", "observation", "signals")
+        } | dict(hypotheses=h, open_questions=q)
+    selection = fixed_pairs()
+    pairs = {c["id"]: c for c in selection}
+    cases = []
+    for r in rows + controls:
+        v = r["verdict"]
+        rating = v.get("grounded") if v.get("verdict") in ("pass", "fail") else None
+        if "scenario" in r:
+            name = r["scenario"]
+            packet = evidence[name]
+            if r.get("evidence", packet) != packet:
+                raise ValueError("unexpected evidence")
+            text = r["narrative"]
+            expected = True
+            fallback = r["fallback"]
+        else:
+            c = pairs[r["id"]]
+            name = (
+                c["kind"]
+                + " · "
+                + ("supported" if c["expected"] == "pass" else "altered")
+            )
+            text, packet = c["text"], {"signals": c["facts"]}
+            expected = c["expected"] == "pass"
+            fallback = False
+        issue = (
+            "fallback"
+            if fallback
+            else "unjudged"
+            if type(rating) != bool
+            else "unexpected verdict"
+            if rating != expected
+            else None
+        )
+        cases.append(
+            dict(
+                name=name,
+                issue=issue,
+                text=text,
+                evidence=packet,
+                expected=expected,
+                grounded=rating,
+                judge=v.get("judge_model"),
+                writer_ms=r.get("writer_ms"),
+                checks=[
+                    dict(
+                        claim=x.get("claim"),
+                        evidence=x.get("evidence"),
+                        supported=x.get("supported"),
+                    )
+                    for x in v.get("checks", [])
+                    if isinstance(x, dict)
+                ],
+            )
+        )
+    complete = bool(
+        summary
+        and len(rows) == len(evidence) == len({x["scenario"] for x in rows})
+        and len(controls) == len(pairs) == len({x["id"] for x in controls})
+    )
+    # Recompute both halves of each control pair from the archived verdicts.
+    decisions = {r["id"]: r["verdict"].get("grounded") for r in controls}
+    correct_pairs = sum(
+        all(
+            decisions.get(c["id"]) is (c["expected"] == "pass")
+            for c in selection
+            if c["kind"] == kind
+        )
+        for kind in {c["kind"] for c in selection}
+    )
+    passed = (
+        complete
+        and status == "success"
+        and summary.get("passed") is True
+        and all(c["issue"] not in ("unjudged", "fallback") for c in cases)
+        and len({c["judge"] for c in cases}) == 1
+        and all(c["judge"] for c in cases)
+        and summary.get("grounded") == sum(c["grounded"] is True for c in cases[:10])
+        and summary["grounded"] >= MIN_GROUNDED
+        and summary.get("pairs_correct") == correct_pairs >= MIN_PAIRS
+    )
+    durations = [
+        r["writer_ms"]
+        for r in rows
+        if r.get("writer_ms") is not None and not r["fallback"]
+    ]
+    return dict(
+        schema=1,
+        key=f"{run_id}-{attempt}",
+        kind=kind,
+        sha=sha,
+        at=at,
+        result="passed"
+        if passed
+        else "incomplete"
+        if not complete or any(c["issue"] == "unjudged" for c in cases)
+        else "failed",
+        errors=summary.get("errors", [])
+        or ([] if passed else ["Workflow or artifact incomplete"]),
+        grounded=summary.get("grounded"),
+        pairs=correct_pairs if complete else None,
+        judged=sum(c["grounded"] is not None for c in cases),
+        suite=fingerprint([evidence, selection]),
+        writer=WRITER_MODEL,
+        prompt=fingerprint(SYSTEM_PROMPT),
+        judge=", ".join(sorted({c["judge"] for c in cases if c["judge"]})) or None,
+        judge_prompt=fingerprint(JUDGE_SYSTEM_PROMPT),
+        writer_ms=median(durations) if durations else None,
+        cases=cases,
+        probes=load(root / "probes.json", []),
+    )
+
+
+if __name__ == "__main__":
+    env = os.environ
+    record = make(
+        Path("eval-results"),
+        env["GITHUB_RUN_ID"],
+        env["GITHUB_RUN_ATTEMPT"],
+        env["GITHUB_SHA"],
+        env["RUN_KIND"],
+        env["GATE_STATUS"],
+        datetime.now(timezone.utc).isoformat(),
+    )
+    Path(record["key"] + ".json").write_text(json.dumps(record, indent=2) + "\n")

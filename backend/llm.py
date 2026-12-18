@@ -27,6 +27,8 @@ class StreamMeta:
     """
     fell_back: bool = False
 
+WRITER_MODEL = "deepseek-v4-flash"
+
 SYSTEM_PROMPT = """You are a friendly, engaging air quality expert explaining air pollution evidence to an everyday user.
 
 Use only evidence explicitly supplied. Give the reported category, pollutant
@@ -53,6 +55,18 @@ Rules:
 11. Reading Conflicts: If open_questions mention a mismatch between the reported AQI and a monitor reading, acknowledge it in one plain sentence that explains the difference (the AQI is a longer-term average; the monitor reading is current), and do not present it as a reason to doubt the overall AQI verdict.
 12. No Invented Fire Size: Never assign a size, acreage, or rank to a fire whose name is sourced only from news headlines. If a fire's size is unknown, say the size is unknown - do not invent one, and do not describe it as a cluster of smaller fires.
 """
+
+def text_evidence(payload):
+    """Keep FIRMS counts and nearest-cluster evidence, omit the map overlay."""
+    signals = payload.get("signals")
+    if not isinstance(signals, list):
+        return payload
+    return {**payload, "signals": [
+        {k: v for k, v in item.items() if k != "hotspots"}
+        if isinstance(item, dict) and item.get("id") == "firms_upwind" else item
+        for item in signals
+    ]}
+
 
 def generate_fallback_narrative(
     location: Dict[str, Any],
@@ -133,11 +147,11 @@ async def generate_narrative_briefing(
         client = AsyncOpenAI(base_url="https://api.deepseek.com", api_key=DEEPSEEK_API_KEY)
         
         response = await client.chat.completions.create(
-            model="deepseek-v4-flash",
+            model=WRITER_MODEL,
             extra_body={"thinking": {"type": "disabled"}},
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(evidence_payload, indent=2)}"}
+                {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(text_evidence(evidence_payload), indent=2)}"}
             ],
             max_tokens=280,
             temperature=0.4
@@ -208,11 +222,11 @@ async def generate_narrative_briefing_stream(
             loop = asyncio.get_running_loop()
             deadline = loop.time() + 16
             stream_response = await asyncio.wait_for(client.chat.completions.create(
-                model="deepseek-v4-flash",
+                model=WRITER_MODEL,
                 extra_body={"thinking": {"type": "disabled"}},
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(evidence_payload, indent=2)}"}
+                    {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(text_evidence(evidence_payload), indent=2)}"}
                 ],
                 max_tokens=280,
                 temperature=0.4,

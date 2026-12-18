@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="application-name" content="upwind-evidence-v1" />
+    <title>Evidence · Upwind</title>
+    <style>
+      :root {
+        --ink: #152322;
+        --dim: #566762;
+        --line: #d9dfdb;
+        --accent: #006953;
+        --warn: #a64319;
+        --pad: clamp(20px, 4vw, 100px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #fdfefc;
+        font:
+          14px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote {
+        margin: 0;
+      }
+      header,
+      section,
+      footer {
+        padding: 0 var(--pad);
+      }
+      header,
+      footer,
+      .row,
+      nav,
+      .tabs,
+      .actionline {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      header,
+      footer,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        height: 70px;
+        border-bottom: 1px solid var(--line);
+      }
+      nav {
+        gap: 14px;
+      }
+      h1,
+      nav a {
+        font-size: 18px;
+        font-weight: 550;
+        letter-spacing: -0.5px;
+        color: inherit;
+      }
+      nav a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      nav svg {
+        color: var(--accent);
+      }
+      nav span {
+        color: #9caaa4;
+        font-size: 19px;
+        font-weight: 300;
+      }
+      h2 {
+        font-size: 24px;
+        letter-spacing: -0.7px;
+        font-weight: 510;
+      }
+      h3 {
+        font-size: 16px;
+        font-weight: 550;
+      }
+      button,
+      select,
+      a,
+      summary {
+        cursor: pointer;
+        font: inherit;
+        color: var(--accent);
+        border: 0;
+        background: none;
+        padding: 0;
+        text-decoration: none;
+      }
+      a:hover,
+      button:hover,
+      summary:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      button[aria-pressed="true"] {
+        color: var(--ink);
+        font-weight: 560;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 6px;
+      }
+      select,
+      .tabs button {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      select {
+        border-radius: 0;
+      }
+      #stamp,
+      .meta,
+      small,
+      footer,
+      th {
+        color: var(--dim);
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .meta,
+      #stamp,
+      .num,
+      code {
+        font:
+          12px/1.6 ui-monospace,
+          SFMono-Regular,
+          monospace;
+      }
+      section {
+        padding-top: 34px;
+        padding-bottom: 32px;
+        border-bottom: 1px solid #b5c1bb;
+      }
+      #stats {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        margin: 28px 0 20px;
+        gap: 20px;
+      }
+      .stat b {
+        display: block;
+        font-size: clamp(24px, 2.5vw, 40px);
+        font-weight: 430;
+        letter-spacing: -1px;
+        line-height: 1.5;
+      }
+      .stat small {
+        display: block;
+      }
+      details {
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        list-style: none;
+        padding: 12px 0;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::before {
+        content: "+";
+        font:
+          16px ui-monospace,
+          monospace;
+      }
+      details[open] > summary::before {
+        content: "−";
+      }
+      #detail {
+        margin-bottom: -12px;
+      }
+      .ledger {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        text-align: right;
+        padding: 10px 12px 10px 0;
+        font-weight: 400;
+      }
+      td {
+        border-top: 1px solid var(--line);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      td:last-child,
+      th:last-child {
+        padding-right: 0;
+      }
+      tbody tr:hover {
+        background: #f4f7f5;
+      }
+      #history th:nth-child(2),
+      #history td:nth-child(2) {
+        text-align: left;
+      }
+      #history button {
+        min-width: 74px;
+        text-align: left;
+      }
+      .bad,
+      #error {
+        color: var(--warn);
+      }
+      .passed {
+        color: var(--accent);
+      }
+      #night,
+      #context {
+        margin: 8px 0 10px;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      #more {
+        margin-top: 10px;
+      }
+      #matrix th[colspan] {
+        text-align: center;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      #matrix thead tr + tr {
+        border-top: 1px solid var(--line);
+      }
+      #matrix td,
+      #matrix th {
+        width: 19%;
+        padding: 8px;
+        text-align: center;
+      }
+      #matrix td:first-child,
+      #matrix th:first-child {
+        width: 24%;
+        text-align: left;
+        padding-left: 0;
+      }
+      #matrix :is(td, th):nth-child(2),
+      #matrix :is(td, th):nth-child(4),
+      #matrix th[colspan] {
+        border-left: 1px solid var(--line);
+      }
+      #matrix td:not(:first-child) {
+        font:
+          16px ui-monospace,
+          monospace;
+      }
+      #method {
+        margin-top: 12px;
+      }
+      #detail p,
+      #method p,
+      #content p {
+        margin: 8px 0;
+        color: var(--dim);
+        max-width: 76ch;
+      }
+      #content h3 {
+        margin: 24px 0 10px;
+      }
+      blockquote {
+        max-width: 76ch;
+        margin: 16px 0;
+        line-height: 1.6;
+        white-space: pre-line;
+      }
+      dialog {
+        border: 0;
+        width: min(840px, 100%);
+        margin: 0 0 0 auto;
+        height: 100dvh;
+        max-height: 100dvh;
+        max-width: 100%;
+        padding: 0;
+      }
+      dialog::backdrop {
+        background: #12231f55;
+      }
+      .sticky {
+        position: sticky;
+        top: 0;
+        padding: 20px var(--pad);
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      #content {
+        padding: 24px var(--pad);
+        overflow-wrap: anywhere;
+      }
+      #content summary {
+        flex-wrap: wrap;
+      }
+      pre {
+        white-space: pre-wrap;
+        font-size: 12px;
+        color: #254438;
+      }
+      footer {
+        padding-block: 20px;
+      }
+      #error {
+        padding: 12px var(--pad);
+      }
+      #daily svg {
+        width: 100%;
+        height: 75px;
+        display: block;
+        margin-top: 12px;
+      }
+      @media (max-width: 730px) {
+        header {
+          height: 58px;
+        }
+        nav {
+          gap: 9px;
+        }
+        h1,
+        nav a {
+          font-size: 16px;
+        }
+        #stamp {
+          font-size: 10px;
+          text-align: right;
+        }
+        h2 {
+          font-size: 20px;
+        }
+        .row,
+        .actionline,
+        .tabs {
+          gap: 14px;
+        }
+        section {
+          padding: 24px var(--pad);
+        }
+        #service > .row {
+          flex-wrap: wrap;
+        }
+        .actionline {
+          justify-content: space-between;
+          width: 100%;
+        }
+        #stats {
+          grid-template-columns: repeat(2, 1fr);
+          margin: 22px 0 15px;
+          gap: 15px;
+        }
+        .stat:last-child {
+          grid-column: 1/-1;
+          display: flex;
+          align-items: baseline;
+          gap: 12px;
+        }
+        .stat:last-child b {
+          font-size: 18px;
+        }
+        #matrix th,
+        #matrix td {
+          font-size: 12px;
+          padding: 7px 3px;
+          white-space: normal;
+        }
+        #matrix td:not(:first-child) {
+          font-size: 14px;
+        }
+        #matrix th:first-child,
+        #matrix td:first-child {
+          width: 26%;
+        }
+        td,
+        th {
+          padding: 9px 10px 9px 0;
+          font-size: 13px;
+        }
+        #history td:nth-child(n + 5):nth-child(-n + 7),
+        #history th:nth-child(n + 5):nth-child(-n + 7) {
+          display: none;
+        }
+        #history button {
+          display: block;
+          min-width: 0;
+        }
+        #history .meta {
+          font-size: 10px;
+        }
+        #night,
+        #context,
+        small,
+        footer {
+          font-size: 12px;
+        }
+        #runs .row {
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/"
+          ><svg
+            width="25"
+            height="25"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M2 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"
+            /></svg
+          >Upwind</a
+        ><span>/</span>
+        <h1>Evidence</h1>
+      </nav>
+      <span id="stamp" role="status"></span>
+    </header>
+    <main>
+      <div id="error" hidden role="alert"></div>
+      <section id="service">
+        <div class="row">
+          <h2>Service</h2>
+          <div class="actionline">
+            <div id="source" class="tabs">
+              <button data-source="traffic" aria-pressed="true">
+                App traffic</button
+              ><button data-source="probes" aria-pressed="false">Probes</button>
+            </div>
+            <div id="period" class="tabs">
+              <button data-days="1" aria-pressed="false">24h</button
+              ><button data-days="7" aria-pressed="true">7d</button
+              ><button data-days="30" aria-pressed="false">30d</button
+              ><button data-days="90" aria-pressed="false">90d</button>
+            </div>
+          </div>
+        </div>
+        <div id="stats"></div>
+        <details id="detail">
+          <summary>Request details</summary>
+          <div id="breakdown"></div>
+          <div id="daily"></div>
+          <div id="feeds"></div>
+        </details>
+      </section>
+      <section id="runs">
+        <div class="row">
+          <h2>Evaluations</h2>
+          <select id="filter" aria-label="Run type">
+            <option value="">All runs</option>
+            <option value="nightly">Nightly</option>
+            <option value="release">Release</option>
+            <option value="manual">Manual</option>
+          </select>
+        </div>
+        <div id="night"></div>
+        <div id="history"></div>
+        <button id="more" hidden>More runs</button>
+      </section>
+      <section id="study">
+        <div class="row">
+          <h2>Alert verification</h2>
+          <button id="examples">View cases ↗</button>
+        </div>
+        <div id="context"></div>
+        <div id="matrix"></div>
+        <details id="method">
+          <summary>Method</summary>
+          <div id="protocol"></div>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span id="revision" class="meta"></span
+      ><a
+        href="https://github.com/Ishaan1402/upwind/blob/main/docs/release-eval.md"
+        >Methodology ↗</a
+      >
+    </footer>
+    <dialog id="modal">
+      <div class="row sticky">
+        <h3 id="title"></h3>
+        <button id="close">Close</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const esc = (x) =>
+        String(x ?? "—").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const date = (iso) =>
+        new Date(iso).toLocaleString("en-US", {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZone: "UTC",
+        }) + " UTC";
+      const ms = (v) =>
+        v == null ? "—" : v >= 1000 ? (v / 1000).toFixed(2) + " s" : v + " ms";
+      const ratio = (v, n) => (n ? ((100 * v) / n).toFixed(1) + "%" : "—");
+      const table = (cols, rows) =>
+        '<div class="ledger"><table><thead><tr>' +
+        cols.map((c) => "<th>" + c + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (row) =>
+              "<tr>" + row.map((c) => "<td>" + c + "</td>").join("") + "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div>";
+      let data,
+        period = 7,
+        source = "traffic",
+        limit = 6,
+        seq = 0;
+      const stat = (k, v, d) =>
+        '<div class="stat"><small>' +
+        k +
+        "</small><b>" +
+        v +
+        "</b><small>" +
+        d +
+        "</small></div>";
+      function service() {
+        const t = data[source],
+          n = t.completed;
+        $("revision").textContent = "Build " + data.revision.slice(0, 8);
+        $("stats").innerHTML =
+          stat("First text · p50", ms(t.first.p50), "n = " + t.first.n) +
+          stat("Completion · p50", ms(t.complete.p50), "n = " + n) +
+          stat(
+            "Completion · p95",
+            ms(t.complete.p95),
+            n < 200 ? "n < 200" : "n = " + n,
+          ) +
+          stat("Fallbacks", ratio(t.fallback, n), t.fallback + " / " + n) +
+          stat("Cache hits", ratio(t.cached.n, n), t.cached.n + " / " + n);
+        $("breakdown").innerHTML =
+          table(
+            ["Server timing", "n", "p50", "p95"],
+            [
+              ["First text", t.first],
+              ["Completion", t.complete],
+              ["Cache hits", t.cached],
+              ["Cache misses", t.uncached],
+            ].map(([k, x]) => [k, x.n, ms(x.p50), ms(x.p95)]),
+          ) +
+          table(
+            ["Requests", "Count"],
+            [
+              ["HTTP requests", t.requests],
+              ["HTTP errors", t.http_errors],
+              ["Rate limits", t.limited],
+              ["Fresh drafts", t.generated],
+              ["Judged after display", t.judged],
+              ["Flagged", t.flagged],
+              ["Unresolved", t.generated - t.judged],
+              ["Cache replacements", t.replaced],
+            ],
+          ) +
+          "<p>Estimated writer cost per draft · " +
+          (t.priced
+            ? "$" + t.writer_usd.toFixed(6) + " · n = " + t.priced
+            : "—") +
+          "</p>";
+        $("feeds").innerHTML = t.feeds.length
+          ? table(
+              ["Source", "Checks", "Empty", "Unavailable"],
+              t.feeds.map((x) => [
+                esc(x.step.replaceAll("_", " ")),
+                x.n,
+                x.empty,
+                x.unavailable,
+              ]),
+            )
+          : "";
+        const now = Date.parse(data.as_of),
+          max = Math.max(1, ...t.daily.map((r) => r.n));
+        const days = new Map(t.daily.map((r) => [r.day, r]));
+        let lines = "";
+        for (let k = period; k >= 0; k--) {
+          const day = new Date(now - k * 86400000).toISOString().slice(0, 10),
+            r = days.get(day);
+          if (!r) continue;
+          const x = ((period - k + 0.5) * 100) / (period + 1) + "%";
+          lines +=
+            '<line x1="' +
+            x +
+            '" x2="' +
+            x +
+            '" y1="74" y2="' +
+            (74 - (70 * r.n) / max) +
+            '" stroke="currentColor" stroke-width="3"><title>' +
+            day +
+            " · n = " +
+            r.n +
+            " · p50 " +
+            ms(r.p50) +
+            " · fallback " +
+            r.fallback +
+            "</title></line>";
+        }
+        $("daily").innerHTML =
+          lines && period > 1
+            ? '<svg role="img" aria-label="Completed streams per UTC day"><path d="M0 74H10000" stroke="#d9dfdb"/>' +
+              lines +
+              '</svg><div class="row"><small>Daily streams · UTC</small><small>Peak ' +
+              max +
+              "</small></div>"
+            : "";
+      }
+      const badge = (x) =>
+        '<span class="' +
+        (x === "passed" ? "passed" : "bad") +
+        '">' +
+        esc(x) +
+        "</span>";
+      const link = (x) =>
+        '<a href="https://github.com/Ishaan1402/upwind/actions/runs/' +
+        encodeURIComponent(x.key.split("-")[0]) +
+        "/attempts/" +
+        encodeURIComponent(x.key.split("-")[1]) +
+        '">Actions ↗</a>';
+      function historyView() {
+        const night = data.runs.find((x) => x.kind === "nightly");
+        const stale = night && Date.now() - Date.parse(night.at) > 36 * 3600000;
+        $("night").innerHTML =
+          '<a href="https://github.com/Ishaan1402/upwind/actions/workflows/eval.yml">Nightly ↗</a> · 11:00 UTC · ' +
+          (!night
+            ? "No scheduled runs archived"
+            : (stale ? '<span class="bad">Overdue</span> · ' : "") +
+              date(night.at) +
+              " · " +
+              badge(night.result) +
+              " · Probes " +
+              night.probes.filter((p) => p.ok).length +
+              "/3");
+        const runs = data.runs.filter(
+          (x) => !$("filter").value || x.kind === $("filter").value,
+        );
+        $("history").innerHTML = runs.length
+          ? table(
+              [
+                "Run · UTC",
+                "Gate",
+                "Grounded",
+                "Pairs",
+                "Writer p50",
+                "Commit",
+                "",
+              ],
+              runs
+                .slice(0, limit)
+                .map((x) => [
+                  '<button data-key="' +
+                    esc(x.key) +
+                    '">' +
+                    esc(x.kind) +
+                    ' ↗</button> <span class="meta">' +
+                    date(x.at).slice(0, -4) +
+                    "</span>",
+                  badge(x.result),
+                  x.grounded == null ? "—" : x.grounded + "/10",
+                  x.pairs == null ? "—" : x.pairs + "/6",
+                  ms(x.writer_ms),
+                  "<code>" + esc(x.sha.slice(0, 8)) + "</code>",
+                  link(x),
+                ]),
+            )
+          : "<p>No runs</p>";
+        $("more").hidden = runs.length <= limit;
+      }
+      function openPanel(title, markup) {
+        $("title").textContent = title;
+        $("content").innerHTML = markup;
+        $("modal").showModal();
+        $("modal").scrollTop = 0;
+      }
+      async function inspect(key) {
+        try {
+          const res = await fetch(
+            "/api/evidence/run/" + encodeURIComponent(key),
+          );
+          if (!res.ok) throw Error();
+          const r = await res.json();
+          openPanel(
+            r.kind + " · " + date(r.at),
+            '<div class="row">' +
+              badge(r.result) +
+              link(r) +
+              "</div><p>" +
+              esc(r.errors.join(" · ")) +
+              "</p><p>" +
+              r.judged +
+              '/22 judgments · Gate requires 9/10 grounded drafts and 5/6 correct pairs.</p><div class="meta">Writer ' +
+              esc(r.writer) +
+              " · prompt " +
+              esc(r.prompt) +
+              "<br>Judge " +
+              esc(r.judge) +
+              " · prompt " +
+              esc(r.judge_prompt) +
+              "<br>Suite " +
+              esc(r.suite) +
+              " · commit " +
+              esc(r.sha) +
+              "</div>" +
+              (r.probes.length
+                ? "<h3>Public probes</h3>" +
+                  table(
+                    ["ZIP", "Result", "Lookup", "First text", "Complete"],
+                    r.probes.map((p) => [
+                      esc(p.zip),
+                      esc(
+                        p.ok
+                          ? p.fallback
+                            ? "fallback"
+                            : "complete"
+                          : p.stage + " · " + (p.http || p.error || "failed"),
+                      ),
+                      ms(p.lookup_ms),
+                      ms(p.first_ms),
+                      ms(p.total_ms),
+                    ]),
+                  ) +
+                  "<p>Client timing from lookup · build " +
+                  esc(r.probes[0].revision?.slice(0, 8)) +
+                  "</p>"
+                : "") +
+              "<h3>Fixed cases</h3>" +
+              r.cases
+                .sort((a, b) => Number(!!b.issue) - Number(!!a.issue))
+                .map(
+                  (c) =>
+                    "<details><summary>" +
+                    esc(c.name.replaceAll("_", " ")) +
+                    " · " +
+                    badge(c.issue || "passed") +
+                    "</summary><blockquote>" +
+                    esc(c.text) +
+                    "</blockquote><p>Expected support · " +
+                    esc(c.expected) +
+                    " &nbsp; Judge · " +
+                    esc(c.grounded) +
+                    "</p><h3>Input evidence</h3><pre>" +
+                    esc(JSON.stringify(c.evidence, null, 2)) +
+                    "</pre><h3>Claim checks</h3><pre>" +
+                    esc(JSON.stringify(c.checks, null, 2)) +
+                    "</pre></details>",
+                )
+                .join(""),
+          );
+        } catch {
+          openPanel("Run unavailable", "Unable to load this run.");
+        }
+      }
+      function research() {
+        const s = data.study;
+        const bad = s.cases.filter((c) =>
+          ["explicit_contradiction", "unsupported_absence"].includes(c.review),
+        );
+        const good = s.cases.filter((c) => c.review === "supported");
+        const n = bad.length + good.length;
+        $("context").textContent =
+          "Offline · NWS alerts · " +
+          n +
+          " agent labels · " +
+          (s.cases.length - n) +
+          " ambiguous";
+        const row = (title, items, expected) =>
+          "<tr><td>" +
+          title +
+          "</td>" +
+          ["v1", "v2"]
+            .map((k) =>
+              ["fail", "pass"]
+                .map((v) => {
+                  const count = items.filter((c) => c[k] === v).length;
+                  return (
+                    '<td class="' +
+                    (count && v !== expected ? "bad" : "") +
+                    '">' +
+                    count +
+                    "</td>"
+                  );
+                })
+                .join(""),
+            )
+            .join("") +
+          "</tr>";
+        $("matrix").innerHTML =
+          '<table aria-label="Confusion matrices for alert claims"><thead><tr><th></th><th colspan="2" scope="colgroup">v1 · Original</th><th colspan="2" scope="colgroup">v2 · Alert rule</th></tr><tr><th>Review</th><th>Flagged</th><th>Passed</th><th>Flagged</th><th>Passed</th></tr></thead><tbody>' +
+          row("Unsupported", bad, "fail") +
+          row("Supported", good, "pass") +
+          "</tbody></table>";
+        $("protocol").innerHTML =
+          "<p>8 unmodified captures, 8 simulated outages, 8 simulated expirations. All " +
+          bad.length +
+          ' unsupported claims came from simulations. One agent reviewed the alert claims before seeing the verdicts. No human validation.</p><p>v1 used rules and Qwen. v2 added an alert consistency check to the same decisions. Both used the pilot schema.</p><p class="meta">Inputs ' +
+          esc(s.versions["lock.json"]) +
+          " · rule " +
+          esc(s.versions["guard.py"]) +
+          "</p>";
+        $("examples").onclick = () =>
+          openPanel(
+            "Alert claims",
+            s.cases
+              .map(
+                (c) =>
+                  "<details><summary>" +
+                  String(c.id + 1).padStart(2, "0") +
+                  " · " +
+                  esc(c.variant) +
+                  " · " +
+                  esc(c.review.replaceAll("_", " ")) +
+                  "</summary><p>v1 · " +
+                  esc(c.v1) +
+                  " &nbsp; v2 · " +
+                  esc(c.v2) +
+                  "</p><blockquote>" +
+                  esc(c.text) +
+                  "</blockquote><pre>" +
+                  esc(
+                    JSON.stringify(
+                      {
+                        status: c.state,
+                        assessment: c.as_of,
+                        expiry: c.report_expiry,
+                      },
+                      null,
+                      2,
+                    ),
+                  ) +
+                  "</pre></details>",
+              )
+              .join(""),
+          );
+      }
+      async function refresh() {
+        const id = ++seq;
+        try {
+          const res = await fetch("/api/evidence?days=" + period, {
+            cache: "no-store",
+          });
+          if (!res.ok) throw Error();
+          const next = await res.json();
+          if (id !== seq) return;
+          data = next;
+          $("error").hidden = true;
+          $("stamp").textContent = date(data.as_of);
+          service();
+          historyView();
+          if (!$("matrix").children.length) research();
+        } catch {
+          if (id === seq) {
+            $("error").hidden = false;
+            $("error").textContent = "Refresh failed. Data may be stale.";
+          }
+        }
+      }
+      $("close").onclick = () => $("modal").close();
+      $("history").onclick = (e) => {
+        if (e.target.dataset.key) inspect(e.target.dataset.key);
+      };
+      $("filter").onchange = () => {
+        limit = 6;
+        historyView();
+      };
+      $("more").onclick = () => {
+        limit += 6;
+        historyView();
+      };
+      for (const id of ["source", "period"])
+        $(id).onclick = (e) => {
+          if (e.target.tagName !== "BUTTON") return;
+          for (const b of $(id).children)
+            b.setAttribute("aria-pressed", b === e.target);
+          if (id === "source") {
+            source = e.target.dataset.source;
+            if (data) service();
+          } else {
+            period = +e.target.dataset.days;
+            refresh();
+          }
+        };
+      refresh();
+      setInterval(refresh, 60000);
+    </script>
+  </body>
+</html>

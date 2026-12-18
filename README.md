@@ -8,14 +8,11 @@
 
 An AQI map for the US that explains why the air is bad instead of just displaying a number. Upwind breaks down local air quality spikes, pulling satellite feeds, sensor data, and current events to rank the most likely causes.
 
-## How it's verified
+## How explanations are checked
 
-- A nightly GitHub Actions run evaluates 7 fixed scenarios with the LLM judge plus deterministic jargon/header checks, and fails CI if fewer than 4 pass.
-- Every judge verdict from live traffic is stored in SQLite. `python -m backend.metrics report` turns request and explanation events into numbers: request counts, p95 latency, cache hit rate, LLM cost per explanation, and judge pass rate.
-- `python -m backend.eval_validation` scores the judge against a deterministic grounded/hallucinated set.
-- `python -m backend.human_labels export` creates a CSV of recent explanations to label by hand; `python -m backend.human_labels validate` reports agreement and Cohen's kappa in the same JSON the eval dashboard renders.
-- The eval dashboard and a public evidence page are published after each nightly run: [https://getupwind.me/evidence/](https://getupwind.me/evidence/).
+The streaming API displays model text before a background judge checks it. A rejected draft can be replaced in the cache for later readers. A generation failure uses the deterministic fallback. The app records those two outcomes separately.
 
+GitHub Actions runs the [same fixed suite](docs/release-eval.md) nightly and on each candidate production SHA. Ten scenarios exercise the streaming generator and six paired challenges test whether the release judge catches controlled edits. Deployment requires a passing gate for that SHA. The [public evidence page](https://getupwind.me/evidence/) separates model decisions, aggregate delivery measurements and the offline verifier experiment.
 
 | Class                 | Likely Triggers                                        |
 | --------------------- | ------------------------------------------------------ |
@@ -53,19 +50,9 @@ regulatory index. Attribution remains an evidence-based hypothesis.
 
 ## Metrics & evidence
 
-Every HTTP request is recorded in SQLite (`backend/cache.db`), and the nightly
-eval workflow publishes a public scorecard at
-[https://getupwind.me/evidence/](https://getupwind.me/evidence/) with request
-counts, p95 latency, cache hit rate, LLM cost per explanation, judge pass rate,
-and judge validation agreement.
+Visit `/evidence/` on the running server. Live summaries use best-effort SQLite telemetry for 1, 7, 30 or 90 days. Scheduled probes have their own cohort. Run detail contains only fixed, non-customer fixtures. The public API does not return live drafts, locations or cache contents. Judge decisions do not establish factual accuracy or atmospheric cause.
 
-Reproduce locally:
-
-```bash
-python -m backend.metrics report --days 30 --out metrics.json
-python -m backend.eval_validation --out validation.json
-python -m backend.eval render-dashboard --public --metrics metrics.json --validation validation.json --out evidence.html
-```
+Run `python -m pytest tests/test_evidence.py tests/test_release_eval.py tests/test_pilot_provenance.py` offline. For a local telemetry export use `python -m backend.metrics report --days 30 --out metrics.json`. Keep the full report private.
 
 Observation tokens from `/api/aqi` prevent clients from fabricating AQI
 observations when `ENFORCE_OBSERVATION_TOKENS=1` is set in production.

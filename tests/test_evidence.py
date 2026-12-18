@@ -1,0 +1,224 @@
+import asyncio
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from backend import db, evidence, metrics, release_eval
+from backend.evidence_probe import journey
+from backend.evidence_run import make
+from backend.main import app
+
+
+@pytest.fixture
+def isolated(monkeypatch, tmp_path):
+    path = str(tmp_path / "traffic.db")
+    db.init_db(path)
+    monkeypatch.setattr(db, "DB_PATH", path)
+    monkeypatch.setattr(evidence, "ARCHIVE", tmp_path)
+    monkeypatch.setattr(evidence, "CACHE", {})
+    return path
+
+
+def test_timings_and_privacy(isolated):
+    endpoint = evidence.STREAM
+    metrics.record_why(
+        endpoint, loc_key="private_test_zip", total_ms=7, db_path=isolated
+    )
+    for t in range(1, 201):
+        metrics.record_why(
+            endpoint,
+            cache_hit=t % 2 == 0,
+            first_text_ms=t,
+            completion_ms=2 * t,
+            db_path=isolated,
+        )
+    metrics.record_why("/api/why", completion_ms=9999, db_path=isolated)
+    with TestClient(app) as client:
+        for path in ("/evidence", "/evidence/"):
+            html = client.get(path)
+            assert html.status_code == 200 and "upwind-evidence-v1" in html.text
+        assert client.get("/api/evidence?days=90").json()["days"] == 90
+        assert client.get("/api/evidence?days=-1").status_code == 400
+        res = client.get("/api/evidence")
+        assert "private_test_zip" not in res.text
+        d = res.json()["traffic"]
+        assert (
+            d["completed"] == 200
+            and d["first"]["p95"] == 190
+            and d["complete"]["p95"] == 380
+        )
+        assert d["cached"]["p95"] is None and d["cached"]["n"] == 100
+        assert client.get("/api/evidence/run/unknown").status_code == 404
+        runs = res.json()["runs"]
+        assert {r["result"] for r in runs} == {"passed", "incomplete"}
+        assert "cases" not in runs[0]
+        case = client.get("/api/evidence/run/50114216322-1").json()
+        assert case["result"] == "incomplete" and len(case["cases"]) == 22
+        assert any(x["issue"] == "unjudged" and x["evidence"] for x in case["cases"])
+
+
+def test_tagged_traffic_no_cross_contamination(isolated):
+    for probe in [False, True]:
+        event = metrics.probe_request.set(probe)
+        try:
+            metrics.record_request(
+                "GET", evidence.STREAM, 429 if probe else 200, 2, db_path=isolated
+            )
+            metrics.record_signal_events(
+                evidence.STREAM,
+                [dict(step="nws_dust_scan", status="warning" if probe else "absent")],
+                db_path=isolated,
+            )
+            metrics.record_why(
+                evidence.STREAM,
+                completion_ms=42,
+                llm_generated=True,
+                judge_verdict="fail",
+                llm_input_tokens=301,
+                llm_output_tokens=130,
+                fallback_used=probe,
+                db_path=isolated,
+            )
+        finally:
+            metrics.probe_request.reset(event)
+    d = evidence.snapshot(7)
+    assert d["traffic"]["limited"] == 0 and d["probes"]["limited"] == 1
+    assert d["traffic"]["fallback"] == 0 and d["probes"]["fallback"] == 1
+    assert d["traffic"]["flagged"] == 1 and d["probes"]["judged"] == 0
+    assert (
+        d["traffic"]["feeds"][0]["empty"] == 1
+        and d["probes"]["feeds"][0]["unavailable"] == 1
+    )
+    assert d["traffic"]["writer_usd"] > 0 and d["probes"]["writer_usd"] is None
+
+
+def test_partial_run_is_not_a_pass(tmp_path):
+    record = make(
+        tmp_path, "123", 1, "a" * 40, "nightly", "success", "2026-12-18T00:00:00Z"
+    )
+    assert record["result"] == "incomplete" and record["grounded"] is None
+    (tmp_path / "quality.json").write_text(json.dumps({"sha": "b" * 40}))
+    with pytest.raises(ValueError):
+        make(tmp_path, "123", 1, "a" * 40, "nightly", "success", "")
+
+
+def test_publication_and_checks():
+    workflows = Path(".github/workflows")
+    for name in ("eval", "deploy"):
+        code = (workflows / f"{name}.yml").read_text()
+        assert "RUN_KIND:" in code and "if: always() && github.ref" in code
+        assert "bash scripts/publish_evidence.sh" in code
+        assert "python -m backend.release_eval" in code
+    assert len(release_eval.fixed_pairs()) == 12
+    assert len({r["kind"] for r in release_eval.fixed_pairs()}) == 6
+
+
+def test_http_200_without_final_frame_is_a_failed_probe():
+    def respond(req):
+        if req.url.path == "/health":
+            return httpx.Response(200, json={"revision": "local"})
+        if req.url.path == "/api/aqi":
+            return httpx.Response(
+                200,
+                json={
+                    "location": {"lat": 1, "lon": 2, "zip_code": "27601"},
+                    "observation": {
+                        "aqi": 2,
+                        "primary_pollutant": "O3",
+                        "category": "Good",
+                    },
+                    "observation_token": "sample",
+                },
+            )
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            text='event: llm_token\ndata: {"token":"sample"}\n\n',
+        )
+
+    async def check():
+        async with httpx.AsyncClient(
+            base_url="https://example.test", transport=httpx.MockTransport(respond)
+        ) as client:
+            return await journey(client, "27601")
+
+    row = asyncio.run(check())
+    assert not row["ok"] and row["stage"] == "stream" and "sample" not in str(row)
+
+
+def test_map_geometry_is_not_model_evidence():
+    from backend.llm import text_evidence
+
+    fir = dict(id="firms_upwind", count=8, nearest={"distance_km": 4}, hotspots=[1, 2])
+    packet = {"signals": [fir, {"id": "nws_dust_alert", "status": "absent"}]}
+    clean = text_evidence(packet)
+    assert "hotspots" not in clean["signals"][0] and fir["hotspots"] == [1, 2]
+    assert (
+        clean["signals"][0]["count"] == 8
+        and clean["signals"][0]["nearest"] == fir["nearest"]
+    )
+    assert clean["signals"][1] == packet["signals"][1]
+    assert text_evidence({"signals": {"count": 8}}) == {"signals": {"count": 8}}
+
+
+def test_verifier_shadow_replay():
+    from backend.alert_audit import veto
+    import hashlib
+    import backend.alert_audit as guard
+
+    s = json.loads((evidence.BASE / "study.json").read_text())
+    assert (
+        hashlib.sha256(Path(guard.__file__).read_bytes()).hexdigest()[:12]
+        == s["versions"]["guard.py"]
+    )
+    assert sorted(r["id"] for r in s["cases"]) == list(range(24))
+    for r in s["cases"]:
+        assert r["v2"] == ("fail" if veto(r["state"], r["text"]) else r["v1"])
+    flagged = [
+        r
+        for r in s["cases"]
+        if r["review"] in ("explicit_contradiction", "unsupported_absence")
+    ]
+    assert len(flagged) == 10 and sum(r["v2"] == "fail" for r in flagged) == 8
+    assert not veto("unavailable", "Unavailable does not mean no alerts apply.")
+    assert veto("unavailable", "The query was unavailable. No reports apply.")
+
+
+def test_archived_gate_rechecks_controls(tmp_path):
+    from backend.eval_corpus import CORPUS
+
+    def verdict(supported):
+        return dict(
+            judge_model="release",
+            verdict="pass" if supported else "fail",
+            grounded=supported,
+        )
+
+    rows = [
+        dict(
+            scenario=c["name"], narrative="draft", fallback=False, verdict=verdict(True)
+        )
+        for c in CORPUS
+    ]
+    controls = [
+        dict(id=c["id"], verdict=verdict(c["expected"] == "pass"))
+        for c in release_eval.fixed_pairs()
+    ]
+    sha = "a" * 40
+    (tmp_path / "corpus.json").write_text(json.dumps(rows))
+    (tmp_path / "quality.json").write_text(
+        json.dumps(dict(sha=sha, passed=True, grounded=10, pairs_correct=6))
+    )
+
+    def archive():
+        (tmp_path / "controls.json").write_text(json.dumps(controls))
+        return make(tmp_path, 111, 1, sha, "nightly", "success", "2026-12-17")
+
+    assert archive()["result"] == "passed"
+    controls[0]["verdict"] = verdict(not controls[0]["verdict"]["grounded"])
+    assert archive()["result"] == "failed"
+    controls.pop()
+    assert archive()["result"] == "incomplete"

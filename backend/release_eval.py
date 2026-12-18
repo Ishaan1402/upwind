@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -123,14 +124,20 @@ def _pause_after(verdict):
     return min(62, max(20, 0.066 * verdict.judge_output_tokens))
 
 
+def fixed_pairs():
+    # Anchor once to the last deployed suite. Do not reselect on the wall clock.
+    return select_pairs(datetime(2026, 12, 17).toordinal())
+
+
 async def run():
     day = datetime.now(timezone.utc).date()
-    selection = select_pairs(day.toordinal())
+    selection = fixed_pairs()
     rows, controls = [], []
     for case in CORPUS:
         loc, obs, signals = case["location"], case["observation"], case["signals"]
         hypotheses, questions = score_hypotheses(obs, signals)
         meta = StreamMeta()
+        started = time.perf_counter()
         text = "".join(
             [
                 chunk
@@ -146,10 +153,13 @@ async def run():
             "hypotheses": hypotheses,
             "open_questions": questions,
         }
+        writer_ms = round((time.perf_counter() - started) * 1000)
         verdict = await _rate_aware_judge(payload, text)
         rows.append(
             {
                 "scenario": case["name"],
+                "writer_ms": writer_ms,
+                "evidence": payload,
                 "narrative": text,
                 "fallback": meta.fell_back,
                 "top_hypothesis": hypotheses[0]["id"] if hypotheses else "unknown",

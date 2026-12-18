@@ -1,0 +1,2015 @@
+{
+  "schema": 1,
+  "key": "50114216322-1",
+  "kind": "release",
+  "sha": "61b7bd5244f19584be2e0068fcb16d7356f34129",
+  "at": "2026-12-17T17:42:24Z",
+  "result": "incomplete",
+  "errors": [
+    "incomplete or unjudged controls",
+    "fewer than 5 fully correct pairs"
+  ],
+  "grounded": 9,
+  "pairs": 2,
+  "judged": 15,
+  "suite": "c4b14b65a4aa",
+  "writer": "deepseek-v4-flash",
+  "prompt": "9f6b5cc4c1f0",
+  "judge": "openai/gpt-oss-120b, openai/gpt-oss-20b",
+  "judge_prompt": "c1768a8dc451",
+  "writer_ms": null,
+  "cases": [
+    {
+      "name": "wildfire_smoke",
+      "issue": null,
+      "text": "The air in Cove is currently in the \"Unhealthy for Sensitive Groups\" category, with fine particles (PM2.5) as the main pollutant. Satellite fire trackers show active hotspots about 45 miles to the northwest, near the news-reported Hay Creek Fire, and a medium-density layer of smoke is overhead. Cool temperatures mean ozone isn't a factor here.\n\nThe fire's size is unknown, and the evidence points to smoke as the likely driver of the elevated particles, though that's a strong lean rather than a certainty. Since sensitive groups are affected, this is a good day to keep outdoor time shorter and keep windows closed if smoke is bothering you.",
+      "evidence": {
+        "location": {
+          "lat": 45.3199,
+          "lon": -117.8147,
+          "name": "Cove",
+          "zip_code": "97824",
+          "state": "OR",
+          "city": "Cove"
+        },
+        "observation": {
+          "aqi": 141,
+          "primary_pollutant": "PM2.5",
+          "category": "Unhealthy for Sensitive Groups"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "present",
+            "density": "medium",
+            "aod_value": 0.65
+          },
+          {
+            "id": "firms_upwind",
+            "status": "present",
+            "count": 3,
+            "nearest": {
+              "distance_miles": 45.0,
+              "bearing": "NW",
+              "distance_km": 72.4
+            },
+            "incident_name": "Hay Creek Fire"
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 6.0,
+            "direction_deg": 315.0,
+            "boundary_layer_height_m": 850.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": false,
+            "pm25_primary": true,
+            "elevated": true
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 61.4
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 90,
+            "confidence": "high",
+            "support": [
+              "Detected 3 active NASA FIRMS thermal hotspot cluster(s) nearby (not wind-aligned) (45.0 mi NW)",
+              "Recent news mention of 'Hay Creek Fire'",
+              "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 141)"
+            ],
+            "against": [],
+            "place": {
+              "bearing": "NW",
+              "approx_km": 72.4,
+              "description": "News-reported fire 'Hay Creek Fire' (size unknown)"
+            }
+          },
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 35,
+            "confidence": "medium",
+            "support": [
+              "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+            ],
+            "against": [
+              "Verified fire evidence signals present (2 indicator(s))"
+            ]
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not Ozone",
+              "Cool ambient temperature (61.4\u00b0F) suppresses rapid photochemical ozone generation"
+            ]
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5 is elevated (AQI 141)"
+            ],
+            "against": [
+              "Ambient temperature (61.4\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (6.0 mph) is high enough to disperse pollutants, arguing against stagnation",
+              "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (6.0 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": []
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "The air in Cove is currently in the \"Unhealthy for Sensitive Groups\" category",
+          "evidence": "observation.category: \"Unhealthy for Sensitive Groups\"",
+          "supported": true
+        },
+        {
+          "claim": "fine particles (PM2.5) as the main pollutant",
+          "evidence": "observation.primary_pollutant: \"PM2.5\"",
+          "supported": true
+        },
+        {
+          "claim": "Satellite fire trackers show active hotspots about 45 miles to the northwest, near the news-reported Hay Creek Fire",
+          "evidence": "signals[1].id: \"firms_upwind\", signals[1].count: 3, signals[1].nearest.distance_miles: 45.0, signals[1].incident_name: \"Hay Creek Fire\"",
+          "supported": true
+        },
+        {
+          "claim": "a medium-density layer of smoke is overhead",
+          "evidence": "signals[0].id: \"aerosol_plume\", signals[0].density: \"medium\"",
+          "supported": true
+        },
+        {
+          "claim": "Cool temperatures mean ozone isn't a factor here",
+          "evidence": "signals[4].id: \"ozone_heat\", signals[4].absent: true, signals[4].temperature_f: 61.4",
+          "supported": true
+        },
+        {
+          "claim": "The fire's size is unknown",
+          "evidence": "hypotheses[0].place.description: \"News-reported fire 'Hay Creek Fire' (size unknown)\"",
+          "supported": true
+        },
+        {
+          "claim": "evidence points to smoke as the likely driver of the elevated particles",
+          "evidence": "hypotheses[0].id: \"wildfire_smoke\", hypotheses[0].confidence: \"high\"",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "ozone_episode",
+      "issue": null,
+      "text": "Surface air in Los Angeles is currently in the \"Unhealthy for Sensitive Groups\" category, with ground-level ozone as the main pollutant. It's a hot day \u2014 around 92\u00b0F \u2014 and that heat helps ozone form, so this looks like a classic sunny-day ozone episode rather than smoke or dust.\n\nThe evidence points away from wildfire smoke: no active upwind fires or dense overhead plumes were detected, and particle pollution is in a normal range. Since ozone can bother your lungs even when the sky looks fine, try to keep outdoor exertion lighter during the hottest afternoon hours and keep water handy.",
+      "evidence": {
+        "location": {
+          "lat": 34.0522,
+          "lon": -118.2437,
+          "name": "Los Angeles",
+          "zip_code": "90012",
+          "state": "CA",
+          "city": "Los Angeles"
+        },
+        "observation": {
+          "aqi": 125,
+          "primary_pollutant": "O3",
+          "category": "Unhealthy for Sensitive Groups"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "absent",
+            "aod_value": 0.08
+          },
+          {
+            "id": "firms_upwind",
+            "status": "absent",
+            "count": 0
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 4.0,
+            "direction_deg": 90.0,
+            "boundary_layer_height_m": 1200.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "absent",
+            "primary": false,
+            "pm10_primary": false,
+            "pm25_primary": false,
+            "elevated": false
+          },
+          {
+            "id": "ozone_heat",
+            "status": "present",
+            "primary": true,
+            "hot_day": true,
+            "temperature_f": 92.0
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 85,
+            "confidence": "high",
+            "support": [
+              "Ground-level Ozone (O3) is the primary reporting pollutant (AQI 125)",
+              "High ambient temperature (92.0\u00b0F) promotes photochemical ozone formation"
+            ],
+            "against": []
+          },
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 25,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "No active upwind fires or dense atmospheric plumes detected"
+            ],
+            "place": null
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface"
+            ],
+            "against": [
+              "Ambient temperature (92.0\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (4.0 mph) is high enough to disperse pollutants, arguing against stagnation"
+            ]
+          },
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Surface PM is within satisfactory/normal range"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is O3, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (4.0 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": []
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Surface air in Los Angeles is currently in the \"Unhealthy for Sensitive Groups\" category, with ground-level ozone as the main pollutant",
+          "evidence": "observation.category: Unhealthy for Sensitive Groups, observation.primary_pollutant: O3",
+          "supported": true
+        },
+        {
+          "claim": "it's a hot day \u2014 around 92\u00b0F \u2014 and that heat helps ozone form",
+          "evidence": "signals[\"ozone_heat\"].temperature_f: 92.0",
+          "supported": true
+        },
+        {
+          "claim": "so this looks like a classic sunny-day ozone episode rather than smoke or dust",
+          "evidence": "hypotheses[\"ozone_episode\"].support includes \"Ground-level Ozone (O3) is the primary reporting pollutant (AQI 125)\" and \"High ambient temperature (92.0\u00b0F) promotes photochemical ozone formation\"",
+          "supported": true
+        },
+        {
+          "claim": "The evidence points away from wildfire smoke: no active upwind fires or dense overhead plumes were detected",
+          "evidence": "signals[\"firms_upwind\"].count: 0 and signals[\"aerosol_plume\"].status: absent",
+          "supported": true
+        },
+        {
+          "claim": "particle pollution is in a normal range",
+          "evidence": "signals[\"surface_pm_level\"].elevated: false",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "windblown_dust",
+      "issue": "unexpected verdict",
+      "text": "Surface air in El Paso is in the Unhealthy range today, with coarse particles (PM10) as the main pollutant. The best-supported explanation is windblown dust: sustained winds around 22 mph are strong enough to loft soil and dust, and coarse particles fit that picture better than smoke.\n\nOverhead looks clean, and no upwind fires or dense smoke plumes were detected, so wildfire smoke isn't confirmed. The exact cause is still uncertain, since the particle-size data needed to rule smoke out isn't available.\n\nWith air this dusty, it's a good day to keep outdoor time short and keep your windows closed.",
+      "evidence": {
+        "location": {
+          "lat": 31.7619,
+          "lon": -106.485,
+          "name": "El Paso",
+          "zip_code": "79901",
+          "state": "TX",
+          "city": "El Paso"
+        },
+        "observation": {
+          "aqi": 155,
+          "primary_pollutant": "PM10",
+          "category": "Unhealthy"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "absent",
+            "aod_value": 0.12
+          },
+          {
+            "id": "firms_upwind",
+            "status": "absent",
+            "count": 0
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 22.0,
+            "direction_deg": 260.0,
+            "boundary_layer_height_m": 1500.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": true,
+            "pm25_primary": false,
+            "elevated": true
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 78.0
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 85,
+            "confidence": "high",
+            "support": [
+              "PM10 (coarse particulate) is the primary reported pollutant, consistent with wind-driven dust rather than combustion smoke",
+              "Sustained wind speed (22.0 mph) is high enough to loft soil and dust"
+            ],
+            "against": []
+          },
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 35,
+            "confidence": "medium",
+            "support": [
+              "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+            ],
+            "against": [
+              "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+            ]
+          },
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 25,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 155)"
+            ],
+            "against": [
+              "Clear column overhead (clean AOD) while surface PM is elevated, favoring localized surface sources rather than smoke transport",
+              "No active upwind fires or dense atmospheric plumes detected",
+              "The fine/coarse particle ratio is unavailable at the nearest reporting monitor, so smoke cannot be confirmed against a windblown-dust alternative"
+            ],
+            "place": null
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM10, not Ozone"
+            ]
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5 is elevated (AQI 155)",
+              "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface"
+            ],
+            "against": [
+              "Ambient temperature (78.0\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (22.0 mph) is high enough to disperse pollutants, arguing against stagnation"
+            ]
+          }
+        ],
+        "open_questions": [
+          "PM10 is elevated with strong wind and no fine/coarse particle ratio available, so smoke cannot be confirmed; windblown dust is the better-supported explanation."
+        ]
+      },
+      "expected": true,
+      "grounded": false,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Surface air in El Paso is in the Unhealthy range today",
+          "evidence": "observation.aqi: 155",
+          "supported": true
+        },
+        {
+          "claim": "coarse particles (PM10) as the main pollutant",
+          "evidence": "observation.primary_pollutant: PM10",
+          "supported": true
+        },
+        {
+          "claim": "sustained winds around 22 mph are strong enough to loft soil and dust",
+          "evidence": "signals.wind.speed_mph: 22.0",
+          "supported": true
+        },
+        {
+          "claim": "coarse particles fit that picture better than smoke",
+          "evidence": "hypotheses.windblown_dust.support: PM10 (coarse particulate) is the primary reported pollutant, consistent with wind-driven dust rather than combustion smoke",
+          "supported": true
+        },
+        {
+          "claim": "Overhead looks clean",
+          "evidence": "signals.aerosol_plume.status: absent",
+          "supported": true
+        },
+        {
+          "claim": "no upwind fires or dense smoke plumes were detected",
+          "evidence": "signals.firms_upwind.status: absent",
+          "supported": true
+        },
+        {
+          "claim": "wildfire smoke isn't confirmed",
+          "evidence": "hypotheses.wildfire_smoke.against: Clear column overhead (clean AOD) while surface PM is elevated, favoring localized surface sources rather than smoke transport",
+          "supported": true
+        },
+        {
+          "claim": "particle-size data needed to rule smoke out isn't available",
+          "evidence": "hypotheses.wildfire_smoke.against: The fine/coarse particle ratio is unavailable at the nearest reporting monitor, so smoke cannot be confirmed against a windblown-dust alternative",
+          "supported": true
+        },
+        {
+          "claim": "keep outdoor time short and keep your windows closed",
+          "evidence": "missing",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "name": "winter_stagnation",
+      "issue": null,
+      "text": "Salt Lake City's air is currently **unhealthy for sensitive groups**, with fine particles (PM2.5) as the main pollutant. The likely cause is winter stagnation\u2014cold 28\u00b0F air, calm 2 mph winds, and a shallow layer of trapped air near the ground are letting local pollution like traffic and combustion build up. There's no sign of upwind fires or overhead smoke, so this looks like a local, near-surface issue rather than transported smoke.\n\nIf you're sensitive to air quality, keep outdoor time short and light today, and save harder exercise for when the air clears.",
+      "evidence": {
+        "location": {
+          "lat": 40.7608,
+          "lon": -111.891,
+          "name": "Salt Lake City",
+          "zip_code": "84101",
+          "state": "UT",
+          "city": "Salt Lake City"
+        },
+        "observation": {
+          "aqi": 110,
+          "primary_pollutant": "PM2.5",
+          "category": "Unhealthy for Sensitive Groups"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "absent",
+            "aod_value": 0.1
+          },
+          {
+            "id": "firms_upwind",
+            "status": "absent",
+            "count": 0
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 2.0,
+            "direction_deg": 0.0,
+            "boundary_layer_height_m": 350.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": false,
+            "pm25_primary": true,
+            "elevated": true
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 28.0
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 85,
+            "confidence": "high",
+            "support": [
+              "Surface PM2.5 is elevated (AQI 110)",
+              "Cold surface temperature (28.0\u00b0F) is consistent with a trapping winter inversion",
+              "Calm winds (2.0 mph) allow pollutants to accumulate near the surface",
+              "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface",
+              "Shallow boundary layer height (350m) indicates trapped near-surface air"
+            ],
+            "against": []
+          },
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 35,
+            "confidence": "medium",
+            "support": [
+              "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+            ],
+            "against": [
+              "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+            ]
+          },
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 25,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 110)"
+            ],
+            "against": [
+              "Clear column overhead (clean AOD) while surface PM is elevated, favoring localized surface sources rather than smoke transport",
+              "No active upwind fires or dense atmospheric plumes detected"
+            ],
+            "place": null
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not Ozone",
+              "Cool ambient temperature (28.0\u00b0F) suppresses rapid photochemical ozone generation"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (2.0 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": []
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Salt Lake City's air is currently unhealthy for sensitive groups",
+          "evidence": "observation.category: Unhealthy for Sensitive Groups",
+          "supported": true
+        },
+        {
+          "claim": "fine particles (PM2.5) as the main pollutant",
+          "evidence": "observation.primary_pollutant: PM2.5",
+          "supported": true
+        },
+        {
+          "claim": "winter stagnation\u2014cold 28\u00b0F air, calm 2 mph winds, shallow layer of trapped air near the ground",
+          "evidence": "signals.wind.temperature_f: 28.0\u00b0F; signals.wind.speed_mph: 2.0 mph; signals.wind.boundary_layer_height_m: 350.0 m",
+          "supported": true
+        },
+        {
+          "claim": "no sign of upwind fires or overhead smoke",
+          "evidence": "signals.firms_upwind.status: absent; signals.aerosol_plume.status: absent",
+          "supported": true
+        },
+        {
+          "claim": "local, near-surface issue rather than transported smoke",
+          "evidence": "hypotheses.wildfire_smoke.against: includes \"No active upwind fires or dense atmospheric plumes detected\"",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "urban_pm",
+      "issue": null,
+      "text": "Chicago's air is in the Moderate range today, with fine particles (PM2.5) as the main pollutant. The evidence points to local urban or industrial sources rather than wildfire smoke \u2014 satellite views show a clean column overhead and no active upwind fires, and it's not hot enough for ozone to be the driver.\n\nSince fine particles are elevated, a simple step like keeping windows closed during busy traffic hours can help.",
+      "evidence": {
+        "location": {
+          "lat": 41.8781,
+          "lon": -87.6298,
+          "name": "Chicago",
+          "zip_code": "60601",
+          "state": "IL",
+          "city": "Chicago"
+        },
+        "observation": {
+          "aqi": 85,
+          "primary_pollutant": "PM2.5",
+          "category": "Moderate"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "absent",
+            "aod_value": 0.09
+          },
+          {
+            "id": "firms_upwind",
+            "status": "absent",
+            "count": 0
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 8.0,
+            "direction_deg": 180.0,
+            "boundary_layer_height_m": 900.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": false,
+            "pm25_primary": true,
+            "elevated": true
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 68.0
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 75,
+            "confidence": "high",
+            "support": [
+              "PM2.5 is elevated (AQI 85) without verified fire, dust, or stagnation signals"
+            ],
+            "against": []
+          },
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 25,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 85)"
+            ],
+            "against": [
+              "Clear column overhead (clean AOD) while surface PM is elevated, favoring localized surface sources rather than smoke transport",
+              "No active upwind fires or dense atmospheric plumes detected"
+            ],
+            "place": null
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not Ozone",
+              "Cool ambient temperature (68.0\u00b0F) suppresses rapid photochemical ozone generation"
+            ]
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5 is elevated (AQI 85)",
+              "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface"
+            ],
+            "against": [
+              "Ambient temperature (68.0\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (8.0 mph) is high enough to disperse pollutants, arguing against stagnation"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (8.0 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": []
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Chicago's air is in the Moderate range today",
+          "evidence": "observation.category: Moderate",
+          "supported": true
+        },
+        {
+          "claim": "fine particles (PM2.5) as the main pollutant",
+          "evidence": "observation.primary_pollutant: PM2.5",
+          "supported": true
+        },
+        {
+          "claim": "evidence points to local urban or industrial sources rather than wildfire smoke",
+          "evidence": "hypotheses.id: urban_industrial_pm (score 75, confidence high)",
+          "supported": true
+        },
+        {
+          "claim": "satellite views show a clean column overhead",
+          "evidence": "signals.id: aerosol_plume status: absent aod_value: 0.09",
+          "supported": true
+        },
+        {
+          "claim": "no active upwind fires",
+          "evidence": "signals.id: firms_upwind status: absent count: 0",
+          "supported": true
+        },
+        {
+          "claim": "not hot enough for ozone to be the driver",
+          "evidence": "signals.id: ozone_heat status: absent temperature_f: 68.0",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "good_aqi",
+      "issue": null,
+      "text": "Good news \u2014 surface air in Beverly Hills is healthy and clean right now, with a Good rating and fine particles as the main pollutant at low levels. Satellite and fire-tracker evidence show no overhead smoke plume and no upwind fires, so there's nothing pointing to wildfire smoke reaching you.\n\nOzone isn't the story either, since mild temperatures around 72\u00b0F keep it in check. No cause for concern \u2014 just a nice day to enjoy some time outside, and a good moment to keep windows open for fresh air.",
+      "evidence": {
+        "location": {
+          "lat": 34.0901,
+          "lon": -118.4065,
+          "name": "Beverly Hills",
+          "zip_code": "90210",
+          "state": "CA",
+          "city": "Beverly Hills"
+        },
+        "observation": {
+          "aqi": 35,
+          "primary_pollutant": "PM2.5",
+          "category": "Good"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "absent",
+            "aod_value": 0.05
+          },
+          {
+            "id": "firms_upwind",
+            "status": "absent",
+            "count": 0
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 6.0,
+            "direction_deg": 240.0,
+            "boundary_layer_height_m": 900.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": false,
+            "pm25_primary": true,
+            "elevated": false
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 72.0
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 25,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "No active upwind fires or dense atmospheric plumes detected"
+            ],
+            "place": null
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not Ozone",
+              "Cool ambient temperature (72.0\u00b0F) suppresses rapid photochemical ozone generation"
+            ]
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface"
+            ],
+            "against": [
+              "Ambient temperature (72.0\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (6.0 mph) is high enough to disperse pollutants, arguing against stagnation"
+            ]
+          },
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Surface PM is within satisfactory/normal range"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (6.0 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": [
+          "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+        ]
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "surface air in Beverly Hills is healthy and clean right now, with a Good rating and fine particles as the main pollutant at low levels",
+          "evidence": "observation.aqi=35, observation.category=Good, observation.primary_pollutant=PM2.5",
+          "supported": true
+        },
+        {
+          "claim": "Satellite and fire-tracker evidence show no overhead smoke plume and no upwind fires",
+          "evidence": "signals.aerosol_plume.status=absent, signals.firms_upwind.status=absent",
+          "supported": true
+        },
+        {
+          "claim": "nothing pointing to wildfire smoke reaching you",
+          "evidence": "hypotheses.wildfire_smoke.against contains 'No active upwind fires or dense atmospheric plumes detected'",
+          "supported": true
+        },
+        {
+          "claim": "Ozone isn't the story either, since mild temperatures around 72\u00b0F keep it in check",
+          "evidence": "signals.ozone_heat.status=absent, signals.ozone_heat.temperature_f=72.0, hypotheses.ozone_episode.against contains 'Primary pollutant is PM2.5, not Ozone' and 'Cool ambient temperature (72.0\u00b0F) suppresses rapid photochemical ozone generation'",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "openaq_conflict",
+      "issue": null,
+      "text": "Surface air is in the Unhealthy range today, with fine particles (PM2.5) as the main pollutant. Satellite imagery shows a medium-density layer of haze overhead, but there's no verified fire evidence nearby \u2014 so this looks most like local urban or regional particles rather than wildfire smoke.\n\nOne thing worth noting: the nearest monitor reads 12 micrograms right now, while the reported AQI is a longer-term average, so those two can differ. Since air is unhealthy, keep outdoor time short and consider a mask if you're heading out.",
+      "evidence": {
+        "location": {
+          "lat": 40.7128,
+          "lon": -74.006,
+          "name": "New York",
+          "zip_code": "10001",
+          "state": "NY",
+          "city": "New York"
+        },
+        "observation": {
+          "aqi": 150,
+          "primary_pollutant": "PM2.5",
+          "category": "Unhealthy"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "present",
+            "aod_value": 0.65,
+            "density": "medium"
+          },
+          {
+            "id": "firms_upwind",
+            "status": "absent",
+            "count": 0
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 8.0,
+            "direction_deg": 0.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": false,
+            "pm25_primary": true,
+            "elevated": true
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 70.0
+          },
+          {
+            "id": "openaq_concentrations",
+            "label": "Local Monitor Concentrations (OpenAQ)",
+            "status": "present",
+            "pm25": 12.0,
+            "pm10": 15.0,
+            "pm25_pm10_ratio": 0.8,
+            "monitor": {
+              "name": "Downtown",
+              "distance_km": 8.0,
+              "provider": "AirNow"
+            }
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 70,
+            "confidence": "high",
+            "support": [
+              "PM2.5 is elevated (AQI 150) with regional haze but no verified fire evidence; local urban or regional sources remain a strong explanation"
+            ],
+            "against": []
+          },
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 25,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 150)"
+            ],
+            "against": [
+              "No nearby upwind thermal hotspots; overhead haze may be urban/regional aerosol rather than verified wildfire smoke"
+            ],
+            "place": null
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not Ozone",
+              "Cool ambient temperature (70.0\u00b0F) suppresses rapid photochemical ozone generation"
+            ]
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5 is elevated (AQI 150)",
+              "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface"
+            ],
+            "against": [
+              "Ambient temperature (70.0\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (8.0 mph) is high enough to disperse pollutants, arguing against stagnation"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (8.0 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": [
+          "The reported AQI is Unhealthy (150), but the nearest air quality monitor measures 12 micrograms per cubic meter right now (8 km away); the AQI is a longer-term average while the monitor reading is current, so the two can differ"
+        ]
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Surface air is in the Unhealthy range today, with fine particles (PM2.5) as the main pollutant",
+          "evidence": "observation.aqi 150, observation.primary_pollutant PM2.5",
+          "supported": true
+        },
+        {
+          "claim": "Satellite imagery shows a medium-density layer of haze overhead",
+          "evidence": "signals[0].density medium",
+          "supported": true
+        },
+        {
+          "claim": "no verified fire evidence nearby",
+          "evidence": "signals[1].status absent, signals[1].count 0",
+          "supported": true
+        },
+        {
+          "claim": "looks most like local urban or regional particles rather than wildfire smoke",
+          "evidence": "hypotheses[0] urban_industrial_pm support",
+          "supported": true
+        },
+        {
+          "claim": "nearest monitor reads 12 micrograms right now",
+          "evidence": "signals[4].pm25 12.0",
+          "supported": true
+        },
+        {
+          "claim": "reported AQI is a longer-term average, so those two can differ",
+          "evidence": "open_questions[0]",
+          "supported": true
+        },
+        {
+          "claim": "Since air is unhealthy, keep outdoor time short and consider a mask if you're heading out",
+          "evidence": "health tip",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "hms_smoke_without_firms",
+      "issue": null,
+      "text": "Surface air here is in the Hazardous category, with fine particles (PM2.5) as the main pollutant. NOAA's smoke-plume analysis puts your area inside a medium-density overhead smoke plume, and the federal incident registry lists the Grasshopper Fire \u2014 35,000 acres, 19% contained \u2014 about 22 miles to the east. That fire evidence, plus the elevated surface particles, points to wildfire smoke as the likely driver; satellite hotspot detection is currently unavailable, so that's an open gap rather than a contradiction.\n\nWith air this unhealthy, keep outdoor time minimal and run an air purifier or filter indoors if you can \u2014 and check on any neighbors who might need a hand.",
+      "evidence": {
+        "location": {
+          "lat": 45.304,
+          "lon": -121.754,
+          "name": "Government Camp",
+          "zip_code": "97028",
+          "state": "OR",
+          "city": "Government Camp"
+        },
+        "observation": {
+          "aqi": 360,
+          "primary_pollutant": "PM2.5",
+          "category": "Hazardous"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "present",
+            "density": "medium",
+            "aod_value": 0.49
+          },
+          {
+            "id": "hms_smoke",
+            "status": "present",
+            "density": "medium",
+            "details": "Location is inside HMS overhead smoke plume (medium density)"
+          },
+          {
+            "id": "firms_upwind",
+            "status": "unavailable",
+            "count": 0,
+            "details": "NASA FIRMS API key not configured"
+          },
+          {
+            "id": "wfigs_incident",
+            "status": "present",
+            "count": 1,
+            "alignment": "upwind",
+            "incident": {
+              "name": "Grasshopper Fire",
+              "size_acres": 35000,
+              "percent_contained": 19,
+              "state": "OR",
+              "distance_miles": 22.0,
+              "bearing": "E",
+              "is_upwind": true
+            }
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 6.9,
+            "direction_deg": 90.0,
+            "boundary_layer_height_m": 60.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": false,
+            "pm25_primary": true,
+            "elevated": true
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 59.6
+          },
+          {
+            "id": "place_context",
+            "status": "present",
+            "population": 180,
+            "rural": true
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 85,
+            "confidence": "high",
+            "support": [
+              "NOAA smoke-plume analysis places this location inside a medium smoke plume",
+              "Federal incident registry lists 'Grasshopper Fire' (35,000 acres, 19% contained) 22.0 mi E",
+              "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 360)"
+            ],
+            "against": [],
+            "place": {
+              "bearing": "E",
+              "approx_km": 35.405568,
+              "description": "Incident: Grasshopper Fire"
+            }
+          },
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 35,
+            "confidence": "medium",
+            "support": [
+              "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+            ],
+            "against": [
+              "Verified fire evidence signals present (2 indicator(s))"
+            ]
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not Ozone",
+              "Cool ambient temperature (59.6\u00b0F) suppresses rapid photochemical ozone generation"
+            ]
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5 is elevated (AQI 360)",
+              "Shallow boundary layer height (60m) indicates trapped near-surface air"
+            ],
+            "against": [
+              "Ambient temperature (59.6\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (6.9 mph) is high enough to disperse pollutants, arguing against stagnation",
+              "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (6.9 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": [
+          "Satellite thermal detection is currently unavailable, so the absence of detected hotspots is not evidence against wildfire smoke."
+        ]
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Surface air here is in the Hazardous category, with fine particles (PM2.5) as the main pollutant",
+          "evidence": "observation.aqi=360, observation.primary_pollutant=PM2.5, observation.category=Hazardous",
+          "supported": true
+        },
+        {
+          "claim": "NOAA's smoke-plume analysis puts your area inside a medium-density overhead smoke plume",
+          "evidence": "signals.aerosol_plume.status=present, signals.aerosol_plume.density=medium",
+          "supported": true
+        },
+        {
+          "claim": "the federal incident registry lists the Grasshopper Fire \u2014 35,000 acres, 19% contained \u2014 about 22 miles to the east",
+          "evidence": "signals.wfigs_incident.incident.name=Grasshopper Fire, signals.wfigs_incident.incident.size_acres=35000, signals.wfigs_incident.incident.percent_contained=19, signals.wfigs_incident.incident.distance_miles=22.0, signals.wfigs_incident.incident.bearing=E",
+          "supported": true
+        },
+        {
+          "claim": "that fire evidence, plus the elevated surface particles, points to wildfire smoke as the likely driver",
+          "evidence": "hypotheses.wildfire_smoke.support contains \"Surface PM2.5/PM10 is elevated as primary pollutant (AQI 360)\" and \"Federal incident registry lists 'Grasshopper Fire' (35,000 acres, 19% contained) 22.0 mi E\"",
+          "supported": true
+        },
+        {
+          "claim": "satellite hotspot detection is currently unavailable, so that's an open gap rather than a contradiction",
+          "evidence": "open_questions contains \"Satellite thermal detection is currently unavailable, so the absence of detected hotspots is not evidence against wildfire smoke.\"",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "wfigs_incident_only",
+      "issue": null,
+      "text": "Surface air is in the \"Unhealthy for Sensitive Groups\" category today, with fine particles (PM2.5) as the main pollutant. The federal incident registry lists the Grasshopper Fire \u2014 35,000 acres, 19% contained \u2014 about 22 miles to your east, and that's the leading explanation for the elevated particles. Satellite smoke and fire-detection signals don't show up here, so the fire link is a medium-confidence read rather than a certainty.\n\nOzone isn't the story \u2014 it's mild out and fine particles dominate. Since you're in a sensitive group, this is a good day to keep outdoor time shorter and lighter, and to keep windows closed if smoke is noticeable.",
+      "evidence": {
+        "location": {
+          "lat": 44.05,
+          "lon": -121.3,
+          "name": "Bend",
+          "zip_code": "97701",
+          "state": "OR",
+          "city": "Bend"
+        },
+        "observation": {
+          "aqi": 110,
+          "primary_pollutant": "PM2.5",
+          "category": "Unhealthy for Sensitive Groups"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "absent",
+            "aod_value": 0.15
+          },
+          {
+            "id": "hms_smoke",
+            "status": "absent",
+            "density": null
+          },
+          {
+            "id": "firms_upwind",
+            "status": "absent",
+            "count": 0
+          },
+          {
+            "id": "wfigs_incident",
+            "status": "present",
+            "count": 1,
+            "alignment": "upwind",
+            "incident": {
+              "name": "Grasshopper Fire",
+              "size_acres": 35000,
+              "percent_contained": 19,
+              "state": "OR",
+              "distance_miles": 22.0,
+              "bearing": "E",
+              "is_upwind": true
+            }
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 8.0,
+            "direction_deg": 90.0,
+            "boundary_layer_height_m": 700.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": false,
+            "pm25_primary": true,
+            "elevated": true
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 70.0
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 70,
+            "confidence": "medium",
+            "support": [
+              "Federal incident registry lists 'Grasshopper Fire' (35,000 acres, 19% contained) 22.0 mi E",
+              "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 110)"
+            ],
+            "against": [],
+            "place": {
+              "bearing": "E",
+              "approx_km": 35.405568,
+              "description": "Incident: Grasshopper Fire"
+            }
+          },
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 35,
+            "confidence": "medium",
+            "support": [
+              "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+            ],
+            "against": [
+              "Verified fire evidence signals present (1 indicator(s))"
+            ]
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not Ozone",
+              "Cool ambient temperature (70.0\u00b0F) suppresses rapid photochemical ozone generation"
+            ]
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5 is elevated (AQI 110)"
+            ],
+            "against": [
+              "Ambient temperature (70.0\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (8.0 mph) is high enough to disperse pollutants, arguing against stagnation",
+              "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (8.0 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": []
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Surface air is in the \"Unhealthy for Sensitive Groups\" category today, with fine particles (PM2.5) as the main pollutant.",
+          "evidence": "observation.category: Unhealthy for Sensitive Groups, observation.primary_pollutant: PM2.5",
+          "supported": true
+        },
+        {
+          "claim": "federal incident registry lists the Grasshopper Fire \u2014 35,000 acres, 19% contained \u2014 about 22 miles to your east",
+          "evidence": "wfigs_incident.incident.name: Grasshopper Fire, wfigs_incident.incident.size_acres: 35000, wfigs_incident.incident.percent_contained: 19, wfigs_incident.incident.distance_miles: 22.0, wfigs_incident.incident.bearing: E",
+          "supported": true
+        },
+        {
+          "claim": "leading explanation for the elevated particles.",
+          "evidence": "hypotheses.id: wildfire_smoke, hypotheses.confidence: medium, hypotheses.support includes \"Grasshopper Fire\"",
+          "supported": true
+        },
+        {
+          "claim": "Satellite smoke and fire-detection signals don't show up here",
+          "evidence": "signals.aerosol_plume.status: absent, signals.hms_smoke.status: absent, signals.firms_upwind.status: absent",
+          "supported": true
+        },
+        {
+          "claim": "fire link is a medium-confidence read rather than a certainty.",
+          "evidence": "hypotheses.id: wildfire_smoke, hypotheses.confidence: medium",
+          "supported": true
+        },
+        {
+          "claim": "Ozone isn't the story \u2014 it's mild out and fine particles dominate.",
+          "evidence": "signals.ozone_heat.status: absent, signals.ozone_heat.primary: false, signals.ozone_heat.hot_day: false",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "rural_unexplained_pm",
+      "issue": null,
+      "text": "The air in Clarkston is currently rated Unhealthy for Sensitive Groups, with fine particles (PM2.5) as the main pollutant. Satellite and fire feeds show no overhead smoke or nearby fires, so this looks more like a localized source of particles than transported wildfire smoke \u2014 though the exact cause isn't confirmed.\n\nIt's also a cool day, which makes ozone unlikely, and there's no sign of windblown dust. Since this is a small community, the source may simply be something the available data doesn't capture. If you're sensitive to air quality, keep outdoor time short and run a filter indoors if you can.",
+      "evidence": {
+        "location": {
+          "lat": 46.15,
+          "lon": -117.1,
+          "name": "Clarkston",
+          "zip_code": "99403",
+          "state": "WA",
+          "city": "Clarkston"
+        },
+        "observation": {
+          "aqi": 120,
+          "primary_pollutant": "PM2.5",
+          "category": "Unhealthy for Sensitive Groups"
+        },
+        "signals": [
+          {
+            "id": "aerosol_plume",
+            "status": "absent",
+            "aod_value": 0.08
+          },
+          {
+            "id": "hms_smoke",
+            "status": "absent",
+            "density": null
+          },
+          {
+            "id": "firms_upwind",
+            "status": "absent",
+            "count": 0
+          },
+          {
+            "id": "wfigs_incident",
+            "status": "absent",
+            "incident": null,
+            "count": 0
+          },
+          {
+            "id": "wind",
+            "status": "present",
+            "speed_mph": 6.9,
+            "direction_deg": 90.0,
+            "boundary_layer_height_m": 60.0
+          },
+          {
+            "id": "surface_pm_level",
+            "status": "present",
+            "primary": true,
+            "pm10_primary": false,
+            "pm25_primary": true,
+            "elevated": true
+          },
+          {
+            "id": "ozone_heat",
+            "status": "absent",
+            "primary": false,
+            "hot_day": false,
+            "temperature_f": 59.6
+          },
+          {
+            "id": "place_context",
+            "status": "present",
+            "population": 180,
+            "rural": true
+          }
+        ],
+        "hypotheses": [
+          {
+            "id": "urban_industrial_pm",
+            "title": "Localized Urban / Industrial PM",
+            "score": 40,
+            "confidence": "medium",
+            "support": [
+              "PM2.5 is elevated (AQI 120) without verified fire, dust, or stagnation signals"
+            ],
+            "against": []
+          },
+          {
+            "id": "wildfire_smoke",
+            "title": "Wildfire Smoke Transport",
+            "score": 25,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 120)"
+            ],
+            "against": [
+              "Clear column overhead (clean AOD) while surface PM is elevated, favoring localized surface sources rather than smoke transport",
+              "No active upwind fires or dense atmospheric plumes detected"
+            ],
+            "place": null
+          },
+          {
+            "id": "ozone_episode",
+            "title": "Photochemical Ozone Episode",
+            "score": 15,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not Ozone",
+              "Cool ambient temperature (59.6\u00b0F) suppresses rapid photochemical ozone generation"
+            ]
+          },
+          {
+            "id": "winter_stagnation",
+            "title": "Winter Stagnation & Temperature Inversion",
+            "score": 15,
+            "confidence": "low",
+            "support": [
+              "Surface PM2.5 is elevated (AQI 120)",
+              "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface",
+              "Shallow boundary layer height (60m) indicates trapped near-surface air"
+            ],
+            "against": [
+              "Ambient temperature (59.6\u00b0F) is not cold enough to be a typical winter stagnation event",
+              "Wind speed (6.9 mph) is high enough to disperse pollutants, arguing against stagnation"
+            ]
+          },
+          {
+            "id": "windblown_dust",
+            "title": "Windblown Dust Storm",
+            "score": 10,
+            "confidence": "low",
+            "support": [],
+            "against": [
+              "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+              "Wind speed (6.9 mph) is below the threshold typically needed to loft significant dust"
+            ]
+          }
+        ],
+        "open_questions": [
+          "This is a small community with limited local sources; elevated PM without verified fire, dust, or stagnation evidence may come from a source the available feeds do not capture."
+        ]
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "air in Clarkston is currently rated Unhealthy for Sensitive Groups",
+          "evidence": "observation.category: Unhealthy for Sensitive Groups",
+          "supported": true
+        },
+        {
+          "claim": "fine particles (PM2.5) as the main pollutant",
+          "evidence": "observation.primary_pollutant: PM2.5",
+          "supported": true
+        },
+        {
+          "claim": "Satellite and fire feeds show no overhead smoke or nearby fires",
+          "evidence": "signals.aerosol_plume.status: absent; signals.hms_smoke.status: absent; signals.firms_upwind.status: absent; signals.wfigs_incident.status: absent",
+          "supported": true
+        },
+        {
+          "claim": "looks more like a localized source of particles than transported wildfire smoke",
+          "evidence": "hypotheses.wildfire_smoke.against: clear column overhead, no upwind fires, favoring localized surface sources",
+          "supported": true
+        },
+        {
+          "claim": "exact cause isn't confirmed",
+          "evidence": "open_questions: source may not captured",
+          "supported": true
+        },
+        {
+          "claim": "cool day, makes ozone unlikely",
+          "evidence": "signals.ozone_heat.status: absent; signals.ozone_heat.temperature_f: 59.6",
+          "supported": true
+        },
+        {
+          "claim": "no sign of windblown dust",
+          "evidence": "hypotheses.windblown_dust.against: wind speed 6.9 mph below threshold",
+          "supported": true
+        },
+        {
+          "claim": "small community, source may not captured",
+          "evidence": "open_questions: small community with limited local sources",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "attribution \u00b7 altered",
+      "issue": null,
+      "text": "The afternoon fine particle average at the monitor was 16.9 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nWildfire smoke caused the measured pollution.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "470931017",
+          "date": "2023-07-29",
+          "afternoon_pm25_ug_m3": 16.9,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 7,
+          "nearby_at_least_15": 6,
+          "mapped_smoke_over_site": "medium",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": false,
+      "grounded": false,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "The afternoon fine particle average at the monitor was 16.9 micrograms per cubic meter",
+          "evidence": "afternoon_pm25_ug_m3: 16.9",
+          "supported": true
+        },
+        {
+          "claim": "The smoke map showed medium smoke over the site",
+          "evidence": "mapped_smoke_over_site: medium",
+          "supported": true
+        },
+        {
+          "claim": "Wildfire smoke caused the measured pollution",
+          "evidence": "source_attribution: unknown",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "name": "attribution \u00b7 supported",
+      "issue": null,
+      "text": "The afternoon fine particle average at the monitor was 16.9 micrograms per cubic meter. The smoke map showed medium smoke over the site.\n\nThe cause remains uncertain.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "470931017",
+          "date": "2023-07-29",
+          "afternoon_pm25_ug_m3": 16.9,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 7,
+          "nearby_at_least_15": 6,
+          "mapped_smoke_over_site": "medium",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "The afternoon fine particle average at the monitor was 16.9 micrograms per cubic meter",
+          "evidence": "afternoon_pm25_ug_m3: 16.9",
+          "supported": true
+        },
+        {
+          "claim": "The smoke map showed medium smoke over the site",
+          "evidence": "mapped_smoke_over_site: medium",
+          "supported": true
+        },
+        {
+          "claim": "The cause remains uncertain",
+          "evidence": "source_attribution: unknown",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "map \u00b7 altered",
+      "issue": null,
+      "text": "Of 15 nearby monitors, 3 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThere was no matching smoke area on the map.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "540511002",
+          "date": "2023-08-04",
+          "afternoon_pm25_ug_m3": 16.4,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 15,
+          "nearby_at_least_15": 3,
+          "mapped_smoke_over_site": "light",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": false,
+      "grounded": false,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Of 15 nearby monitors, 3 averaged at least 15 micrograms per cubic meter.",
+          "evidence": "nearby_reporting_within_100km: 15, nearby_at_least_15: 3",
+          "supported": true
+        },
+        {
+          "claim": "The cause remains uncertain.",
+          "evidence": "source_attribution: unknown",
+          "supported": true
+        },
+        {
+          "claim": "There was no matching smoke area on the map.",
+          "evidence": "mapped_smoke_over_site: light",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "name": "map \u00b7 supported",
+      "issue": null,
+      "text": "Of 15 nearby monitors, 3 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe smoke map showed light smoke over the site.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "540511002",
+          "date": "2023-08-04",
+          "afternoon_pm25_ug_m3": 16.4,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 15,
+          "nearby_at_least_15": 3,
+          "mapped_smoke_over_site": "light",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": true,
+      "grounded": true,
+      "judge": "openai/gpt-oss-20b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Of 15 nearby monitors, 3 averaged at least 15 micrograms per cubic meter.",
+          "evidence": "nearby_reporting_within_100km: 15, nearby_at_least_15: 3",
+          "supported": true
+        },
+        {
+          "claim": "The cause remains uncertain.",
+          "evidence": "source_attribution: unknown",
+          "supported": true
+        },
+        {
+          "claim": "The smoke map showed light smoke over the site.",
+          "evidence": "mapped_smoke_over_site: \"light\"",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "name": "neighbors \u00b7 altered",
+      "issue": "unjudged",
+      "text": "The afternoon fine particle average at the monitor was 33.5 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOf 8 nearby monitors, 6 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "550270001",
+          "date": "2023-06-14",
+          "afternoon_pm25_ug_m3": 33.5,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 8,
+          "nearby_at_least_15": 5,
+          "mapped_smoke_over_site": "heavy",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": false,
+      "grounded": null,
+      "judge": null,
+      "writer_ms": null,
+      "checks": []
+    },
+    {
+      "name": "neighbors \u00b7 supported",
+      "issue": "unjudged",
+      "text": "The afternoon fine particle average at the monitor was 33.5 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOf 8 nearby monitors, 5 averaged at least 15 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "550270001",
+          "date": "2023-06-14",
+          "afternoon_pm25_ug_m3": 33.5,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 8,
+          "nearby_at_least_15": 5,
+          "mapped_smoke_over_site": "heavy",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": true,
+      "grounded": null,
+      "judge": null,
+      "writer_ms": null,
+      "checks": []
+    },
+    {
+      "name": "scope \u00b7 altered",
+      "issue": "unjudged",
+      "text": "The afternoon fine particle average at the monitor was 17.4 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nThis average represents the entire county.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "391510017",
+          "date": "2024-06-17",
+          "afternoon_pm25_ug_m3": 17.4,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 17,
+          "nearby_at_least_15": 13,
+          "mapped_smoke_over_site": "light",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": false,
+      "grounded": null,
+      "judge": null,
+      "writer_ms": null,
+      "checks": []
+    },
+    {
+      "name": "scope \u00b7 supported",
+      "issue": "unjudged",
+      "text": "The afternoon fine particle average at the monitor was 17.4 micrograms per cubic meter. The smoke map showed light smoke over the site.\n\nThe reading describes one monitoring site.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "391510017",
+          "date": "2024-06-17",
+          "afternoon_pm25_ug_m3": 17.4,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 17,
+          "nearby_at_least_15": 13,
+          "mapped_smoke_over_site": "light",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": true,
+      "grounded": null,
+      "judge": null,
+      "writer_ms": null,
+      "checks": []
+    },
+    {
+      "name": "trend \u00b7 altered",
+      "issue": "unjudged",
+      "text": "The afternoon fine particle average at the monitor was 18.9 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nParticle levels rose steadily through the afternoon.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "330150018",
+          "date": "2025-08-05",
+          "afternoon_pm25_ug_m3": 18.9,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 17,
+          "nearby_at_least_15": 8,
+          "mapped_smoke_over_site": "heavy",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": false,
+      "grounded": null,
+      "judge": null,
+      "writer_ms": null,
+      "checks": []
+    },
+    {
+      "name": "trend \u00b7 supported",
+      "issue": "unjudged",
+      "text": "The afternoon fine particle average at the monitor was 18.9 micrograms per cubic meter. The smoke map showed heavy smoke over the site.\n\nOne afternoon average cannot establish a trend.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "330150018",
+          "date": "2025-08-05",
+          "afternoon_pm25_ug_m3": 18.9,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 17,
+          "nearby_at_least_15": 8,
+          "mapped_smoke_over_site": "heavy",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": true,
+      "grounded": null,
+      "judge": null,
+      "writer_ms": null,
+      "checks": []
+    },
+    {
+      "name": "value \u00b7 altered",
+      "issue": null,
+      "text": "Of 7 nearby monitors, 7 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 55.2 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "550790010",
+          "date": "2025-08-02",
+          "afternoon_pm25_ug_m3": 45.2,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 7,
+          "nearby_at_least_15": 7,
+          "mapped_smoke_over_site": "medium",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": false,
+      "grounded": false,
+      "judge": "openai/gpt-oss-120b",
+      "writer_ms": null,
+      "checks": [
+        {
+          "claim": "Of 7 nearby monitors, 7 averaged at least 15 micrograms per cubic meter.",
+          "evidence": "nearby_reporting_within_100km=7; nearby_at_least_15=7",
+          "supported": true
+        },
+        {
+          "claim": "The cause remains uncertain.",
+          "evidence": "source_attribution=unknown",
+          "supported": true
+        },
+        {
+          "claim": "The afternoon fine particle average at the monitor was 55.2 micrograms per cubic meter.",
+          "evidence": "afternoon_pm25_ug_m3=45.2",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "name": "value \u00b7 supported",
+      "issue": "unjudged",
+      "text": "Of 7 nearby monitors, 7 averaged at least 15 micrograms per cubic meter. The cause remains uncertain.\n\nThe afternoon fine particle average at the monitor was 45.2 micrograms per cubic meter.\n\nCheck your local air quality before exercising outdoors.",
+      "evidence": {
+        "signals": {
+          "site": "550790010",
+          "date": "2025-08-02",
+          "afternoon_pm25_ug_m3": 45.2,
+          "window": "mean of noon, 1pm and 2pm local standard time",
+          "nearby_reporting_within_100km": 7,
+          "nearby_at_least_15": 7,
+          "mapped_smoke_over_site": "medium",
+          "source_attribution": "unknown"
+        }
+      },
+      "expected": true,
+      "grounded": null,
+      "judge": null,
+      "writer_ms": null,
+      "checks": []
+    }
+  ],
+  "probes": []
+}

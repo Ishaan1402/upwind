@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
 from backend.config import GROQ_API_KEY
+from backend.llm import text_evidence
 
 # Groq retired llama-3.3-70b-versatile and llama-3.1-8b-instant on 2026-08-16
 # (free/dev tier). Official replacements: gpt-oss-120b / gpt-oss-20b.
@@ -183,7 +184,7 @@ async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> J
             response = await client.chat.completions.create(
                 messages=[
                     {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
-                    {"role": "user", "content": f"Evidence package:\n{json.dumps(evidence_payload, indent=2)}\n\nNarrative to review:\n{narrative}"}
+                    {"role": "user", "content": f"Evidence package:\n{json.dumps(text_evidence(evidence_payload))}\n\nNarrative to review:\n{narrative}"}
                 ],
                 **_completion_kwargs(model),
             )

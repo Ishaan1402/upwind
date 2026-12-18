@@ -58,10 +58,7 @@ if [ ! -f "$EVAL_DIR/index.html" ]; then
   printf '<!doctype html><title>Upwind eval</title><p>Dashboard not rendered yet; the first nightly run will populate this page.</p>\n' > "$EVAL_DIR/index.html"
   chmod 644 "$EVAL_DIR/index.html"
 fi
-if [ ! -f "$EVAL_DIR/evidence/index.html" ]; then
-  printf '<!doctype html><title>Upwind evidence</title><p>Evidence scorecard not rendered yet; the first nightly run will populate this page.</p>\n' > "$EVAL_DIR/evidence/index.html"
-  chmod 644 "$EVAL_DIR/evidence/index.html"
-fi
+install -m 644 "$(dirname "$0")/../backend/evidence_assets/index.html" "$EVAL_DIR/evidence/index.html"
 
 echo "==> 2/4 nginx location /eval"
 SERVER_FILES="$(grep -RlE 'server_name[^;]*getupwind\.me' /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null || true)"

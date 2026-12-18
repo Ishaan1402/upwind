@@ -83,6 +83,32 @@ jobs:
             controls.json
             quality.json
 
+  publish-evidence:
+    name: Archive evidence even when checks fail
+    needs: [quality]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-evaluation
+          path: eval-results
+          merge-multiple: true
+      - name: Publish immutable snapshot
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          GATE_STATUS: ${{ needs.quality.result }}
+          RUN_KIND: release
+        run: bash scripts/publish_evidence.sh
+
   deploy:
     needs: [tests, quality]
     runs-on: ubuntu-latest
@@ -119,6 +145,8 @@ jobs:
 
             echo "--> Restarting Upwind application..."
             echo "$revision" > .upwind-release
+            mkdir -p ~/eval-www/evidence
+            install -m 644 backend/evidence_assets/index.html ~/eval-www/evidence/index.html
             sudo systemctl restart upwind
 
             echo "--> Verifying deployment..."
@@ -130,3 +158,6 @@ jobs:
         run: |
           curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 12 https://getupwind.me/health | python -c 'import json,sys,os; r=json.load(sys.stdin); assert r["status"] == "ok" and r["revision"] == os.environ["GITHUB_SHA"]'
           curl --fail --silent --show-error --retry 3 --max-time 12 https://getupwind.me/ | grep -q '/assets/'
+
+          curl --fail --silent --show-error --retry 3 --max-time 12 https://getupwind.me/evidence/ | grep 'upwind-evidence-v1' >/dev/null
+          curl --fail --silent --show-error --retry 3 --max-time 12 https://getupwind.me/api/evidence | python -c 'import json,sys,os; data=json.load(sys.stdin); assert data["schema"]==1 and data["revision"]==os.environ["GITHUB_SHA"]'
