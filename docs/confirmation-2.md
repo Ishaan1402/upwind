@@ -36,8 +36,12 @@ pipeline, without becoming less useful?
 - 130 elevated site-hours (AQI 101+) from AirNow hourly files at 23 UTC on days 7, 14, 21 and 28 of each month,
   January 2025 to November 2026. These days are clear of trial 1 (2, 9, 16, 23) and the December trial (5, 12, 19,
   26 of 2026).
-- Quotas: smoke over PM2.5 52, other PM2.5 26, PM10 26, ozone 26. At most 2 per date and state, at most 25% from one
-  state. Sites from the dev captures, the December trial and trial 1 are excluded, with anything within 0.25 deg.
+- Target quotas were smoke over PM2.5 52, other PM2.5 26, PM10 26, ozone 26, filled in order and topped up from any
+  cell. At most 2 per date and state, at most 25% from one state. Sites from the dev captures, the December trial
+  and trial 1 are excluded, with anything within 0.25 deg.
+- The pool was smaller than planned: 206 elevated site-hours (smoke 48, other PM2.5 81, ozone 65, PM10 12). After
+  the caps the built cases are smoke 26, other PM2.5 56, ozone 40, PM10 8, in 100 clusters. Seen before freezing,
+  before any generation. The primary endpoint pools all 130, so the smoke and PM10 cells are descriptive only.
 - No ambiguous stratum. The money left buys 130 pairs, and they go to the primary endpoint.
 - Evidence is rebuilt from archives as in trial 1: AirNow, NOAA HMS, FIRMS from all three satellites (detections
   after the hour dropped), Open-Meteo weather and AOD. Built by `python -m backend.bench.confirm build --trial 2`,
