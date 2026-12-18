@@ -1,0 +1,4517 @@
+{
+ "agreement": {
+  "groq-gpt-oss-120b": {
+   "accuracy": {
+    "hi": 0.7884063244045122,
+    "k": 15,
+    "lo": 0.42709962442674276,
+    "n": 24,
+    "value": 0.625
+   },
+   "f1": 0.5714285714285713,
+   "fn": 5,
+   "fp": 4,
+   "kappa": 0.2394366197183099,
+   "n": 24,
+   "precision": {
+    "hi": 0.8318196702937638,
+    "k": 6,
+    "lo": 0.31267376973365824,
+    "n": 10,
+    "value": 0.6
+   },
+   "recall": {
+    "hi": 0.7872872837754024,
+    "k": 6,
+    "lo": 0.280091537409322,
+    "n": 11,
+    "value": 0.5454545454545454
+   },
+   "specificity": {
+    "hi": 0.8731929634428948,
+    "k": 9,
+    "lo": 0.42369343180549035,
+    "n": 13,
+    "value": 0.6923076923076923
+   },
+   "tn": 9,
+   "tp": 6
+  }
+ },
+ "captured": "2026-12-18",
+ "cases": [
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 60,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 39
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Rockville",
+     "source": "AirNow"
+    },
+    "reference": null
+   },
+   "id": "20852",
+   "kind": "source",
+   "result": "aqi 60 (expected 39)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.02,
+     "aqi": 29,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 52.0,
+      "PM10": 1.7,
+      "PM2.5": 1.6
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (46.35, -94.76)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 29,
+     "sub_index": {
+      "CO": 1,
+      "NO2": 1,
+      "O3": 29,
+      "PM10": 2,
+      "PM2.5": 8,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "56479",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 52,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Portland McDaniel High School",
+     "source": "AirNow"
+    },
+    "reference": null
+   },
+   "id": "97267",
+   "kind": "source",
+   "result": "aqi 52 (expected 36)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.03,
+     "aqi": 36,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 72.0,
+      "PM10": 6.6,
+      "PM2.5": 4.8
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (34.64, -111.78)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 36,
+     "sub_index": {
+      "CO": 2,
+      "NO2": 2,
+      "O3": 36,
+      "PM10": 7,
+      "PM2.5": 33,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "86335",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 84,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 16,
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Sunrise Acres",
+     "source": "AirNow"
+    },
+    "reference": null
+   },
+   "id": "89131",
+   "kind": "source",
+   "result": "aqi 84 (expected 36)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 51,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 8,
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Irmo DJJ",
+     "source": "AirNow"
+    },
+    "reference": null
+   },
+   "id": "29226",
+   "kind": "source",
+   "result": "aqi 51 (expected 36)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.12,
+     "aqi": 28,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 58.0,
+      "PM10": 7.9,
+      "PM2.5": 7.9
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (44.82, -72.10)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 28,
+     "sub_index": {
+      "CO": 2,
+      "NO2": 4,
+      "O3": 28,
+      "PM10": 3,
+      "PM2.5": 19,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "05860",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 24,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 19
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Chehalis-Market Blvd",
+     "source": "AirNow"
+    },
+    "reference": null
+   },
+   "id": "98589",
+   "kind": "source",
+   "result": "aqi 24 (expected 19)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.13,
+     "aqi": 17,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 32.0,
+      "PM10": 4.3,
+      "PM2.5": 3.8
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (40.32, -96.41)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 17,
+     "sub_index": {
+      "CO": 1,
+      "NO2": 4,
+      "O3": 17,
+      "PM10": 2,
+      "PM2.5": 12,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "68332",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 52,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Portland McDaniel High School",
+     "source": "AirNow"
+    },
+    "reference": null
+   },
+   "id": "98685",
+   "kind": "source",
+   "result": "aqi 52 (expected 36)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.08,
+     "aqi": 23,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 41.0,
+      "PM10": 2.8,
+      "PM2.5": 2.5
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (38.05, -97.93)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 23,
+     "sub_index": {
+      "CO": 1,
+      "NO2": 2,
+      "O3": 23,
+      "PM10": 2,
+      "PM2.5": 10,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "67501",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.12,
+     "aqi": 32,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 65.0,
+      "PM10": 5.7,
+      "PM2.5": 5.5
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (43.91, -71.35)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 32,
+     "sub_index": {
+      "CO": 1,
+      "NO2": 3,
+      "O3": 32,
+      "PM10": 2,
+      "PM2.5": 14,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "03897",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 4.2,
+       "bearing": "NW",
+       "description": "News-reported fire 'Large-scale Fire' (size unknown)"
+      },
+      "score": 30,
+      "support": [
+       "Detected 3 active NASA FIRMS thermal hotspot cluster(s) upwind (2.6 mi NW)",
+       "Recent news mention of 'Large-scale Fire'"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (33.0\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (33.0\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (3.0 mph) allow pollutants to accumulate near the surface",
+       "Shallow boundary layer height (35m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Verified fire evidence signals present (2 indicator(s))",
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (3.0 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Wilmington",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 39.5645,
+     "lon": -75.597,
+     "name": "Wilmington, DE 19891",
+     "state": "DE",
+     "zip_code": "19891"
+    },
+    "observation": {
+     "aqi": 41,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 41
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Rte 9 Del. City",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.11,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.11)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "upwind",
+      "count": 3,
+      "details": "3 upwind hotspot cluster(s) found (strongest cluster overall 2.6 mi NW (FRP 5 MW, 4 detections)); 5 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": "Large-scale Fire",
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 0.4,
+       "bearing": "NW",
+       "bearing_deg": 307.5,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 4,
+       "distance_km": 4.2,
+       "distance_miles": 2.6,
+       "frp": 5.2,
+       "is_upwind": true,
+       "lat": 39.5873,
+       "lon": -75.6356,
+       "peak_frp": 2.1,
+       "pixels": [
+        {
+         "lat": 39.59031,
+         "lon": -75.63524
+        },
+        {
+         "lat": 39.58603,
+         "lon": -75.63566
+        },
+        {
+         "lat": 39.58772,
+         "lon": -75.6352
+        },
+        {
+         "lat": 39.58526,
+         "lon": -75.6364
+        }
+       ],
+       "relevance": 1.6
+      },
+      "status": "present",
+      "total_count": 5,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active federal wildfire incidents within 300 mi",
+      "id": "wfigs_incident",
+      "incident": null,
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 35.0,
+      "details": "3.0 mph from 248\u00b0",
+      "direction_deg": 248,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 5.65,
+      "speed_mph": 3.0,
+      "status": "present",
+      "upwind_deg": 248,
+      "wind_gust_mph": 9.6
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 41)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 0,
+      "pm25_conc": 7.4,
+      "pm25_primary": true,
+      "pm25_value": 41,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 33.0\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 33.0
+     },
+     {
+      "details": "Census population data unavailable",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": null,
+      "rural": null,
+      "status": "unavailable"
+     },
+     {
+      "as_of": "2026-12-18T07:00:00+00:00",
+      "co_ppm": null,
+      "daily_percentile": null,
+      "details": "Nearest AirNow monitor with live readings: Rte 9 Del. City (1.57 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 1.57,
+       "location_id": 2102,
+       "name": "Rte 9 Del. City",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": null,
+      "o3_ppb": null,
+      "pm10": null,
+      "pm25": 7.4,
+      "pm25_pm10_ratio": null,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": null,
+      "same_hour_median": null,
+      "same_hour_percentile": null,
+      "so2_ppb": 0.0,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "19891",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in Wilmington is healthy and clean right now \u2014 the reported air quality is Good, with fine particles (PM2.5) as the main pollutant and no elevated pollution.\n\nSatellite fire trackers do show a few thermal hotspots a couple of miles northwest, and there's a news mention of a large-scale fire whose size is unknown. But the smoke analysis shows nothing overhead, and surface particles aren't elevated, so any smoke is likely staying aloft rather than reaching breathing level. The cause isn't fully pinned down.\n\nSince the air is clean, enjoy your normal outdoor time \u2014 no special precautions needed today."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [],
+      "confidence": "high",
+      "id": "urban_industrial_pm",
+      "score": 75,
+      "support": [
+       "PM2.5 is elevated (AQI 52) without verified fire, dust, or stagnation signals",
+       "PM2.5 measured at 5 micrograms per cubic meter at the AirNow monitor 2 km from here"
+      ],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Clear column overhead (clean AOD) while surface PM is elevated, favoring localized surface sources rather than smoke transport"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": null,
+      "score": 25,
+      "support": [
+       "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 52)"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (47.1\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Wind speed (4.4 mph) is high enough to disperse pollutants, arguing against stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Surface PM2.5 is elevated (AQI 52)",
+       "Cold surface temperature (47.1\u00b0F) is consistent with a trapping winter inversion",
+       "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface",
+       "Shallow boundary layer height (365m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (4.4 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Portland",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 45.4021,
+     "lon": -122.6144,
+     "name": "Portland, OR 97267",
+     "state": "OR",
+     "zip_code": "97267"
+    },
+    "observation": {
+     "aqi": 52,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Portland McDaniel High School",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "Recent news mentions 'Modernizing Fire', but no current upwind hotspots or atmospheric haze; may be extinguished, distant, or unrelated."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.11,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.11)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active thermal hotspots detected nearby",
+      "id": "firms_upwind",
+      "incident_name": "Modernizing Fire",
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": null,
+      "status": "absent",
+      "total_count": 0,
+      "unverified_news_incident": "Modernizing Fire"
+     },
+     {
+      "alignment": "nearby",
+      "count": 11,
+      "details": "Federal incident registry lists 'Luna' (8,553 acres, 42% contained) 245.3 mi N",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "N",
+       "bearing_deg": 15.1,
+       "county": "Whatcom",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1783019160000,
+       "distance_km": 394.7,
+       "distance_miles": 245.3,
+       "is_cpx_child": false,
+       "is_upwind": false,
+       "modified_ms": 1797291541437,
+       "name": "Luna",
+       "percent_contained": 42.0,
+       "relevance": 20.1,
+       "size_acres": 8553.0,
+       "state": "WA"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 365.0,
+      "details": "4.4 mph from 123\u00b0",
+      "direction_deg": 123,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 9.0,
+      "speed_mph": 4.4,
+      "status": "present",
+      "upwind_deg": 123,
+      "wind_gust_mph": 17.4
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 52)",
+      "elevated": true,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 0,
+      "pm25_conc": 5.2,
+      "pm25_primary": true,
+      "pm25_value": 36,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 47.1\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 47.1
+     },
+     {
+      "details": "ZCTA population 31851",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 31851,
+      "rural": false,
+      "status": "present"
+     },
+     {
+      "as_of": "2026-12-18T07:00:00+00:00",
+      "co_ppm": null,
+      "daily_percentile": 77.8,
+      "details": "Nearest AirNow monitor with live readings: Gladstone High Schoo (2.32 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 2.32,
+       "location_id": 4545507,
+       "name": "Gladstone High Schoo",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": null,
+      "o3_ppb": null,
+      "pm10": null,
+      "pm25": 5.2,
+      "pm25_pm10_ratio": null,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": null,
+      "same_hour_median": 7.6,
+      "same_hour_percentile": 44.8,
+      "so2_ppb": null,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "97267",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Portland\u2019s air is in the Moderate category today, with fine particles (PM2.5) as the main pollutant. The nearby AirNow monitor shows a modest particle reading, and the most likely explanation is local urban or industrial particles rather than wildfire smoke.\n\nOverhead skies look clear of smoke, and no nearby fire hotspots or dust alerts were reported. A federal registry lists the Luna fire far to the north, but it isn\u2019t affecting local air. News mentions a \u201cModernizing Fire,\u201d though its status is unverified.\n\nSince you\u2019re in the Moderate range, sensitive folks may want to limit long outdoor exertion today."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [],
+      "confidence": "medium",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 85.0,
+       "bearing": "S",
+       "description": "Nearby hotspots 52.8 mi S"
+      },
+      "score": 70,
+      "support": [
+       "Federal incident registry lists 'CINDER COMPLEX' (2,062 acres) 174.4 mi W",
+       "Recent news mention of 'Million Captive Fire'",
+       "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 84)"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Verified fire evidence signals present (2 indicator(s))"
+      ],
+      "confidence": "medium",
+      "id": "urban_industrial_pm",
+      "score": 35,
+      "support": [
+       "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+      ],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (42.1\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Wind speed (10.9 mph) is high enough to disperse pollutants, arguing against stagnation",
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Surface PM2.5 is elevated (AQI 84)",
+       "Cold surface temperature (42.1\u00b0F) is consistent with a trapping winter inversion",
+       "Shallow boundary layer height (95m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (10.9 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Las Vegas",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 36.2956,
+     "lon": -115.2419,
+     "name": "Las Vegas, NV 89131",
+     "state": "NV",
+     "zip_code": "89131"
+    },
+    "observation": {
+     "aqi": 84,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 16,
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Sunrise Acres",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "The reported AQI is Moderate (84), but the nearest air quality monitor measures 2 micrograms per cubic meter right now (3 km away); the AQI is a longer-term average while the monitor reading is current, so the two can differ"
+    ],
+    "signals": [
+     {
+      "aod_value": 0.04,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.04)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "nearby",
+      "count": 0,
+      "details": "3 hotspot cluster(s) within ~75 mi (strongest cluster 52.8 mi S (FRP 4 MW, 1 detections)), but none aligned upwind of current wind",
+      "id": "firms_upwind",
+      "incident_name": "Million Captive Fire",
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 11.8,
+       "bearing": "S",
+       "bearing_deg": 194.0,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 1,
+       "distance_km": 85.0,
+       "distance_miles": 52.8,
+       "frp": 4.1,
+       "is_upwind": false,
+       "lat": 35.554,
+       "lon": -115.4691,
+       "peak_frp": 4.1,
+       "pixels": [
+        {
+         "lat": 35.55405,
+         "lon": -115.46914
+        }
+       ],
+       "relevance": 0.0
+      },
+      "status": "present",
+      "total_count": 3,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "upwind",
+      "count": 20,
+      "details": "Federal incident registry lists 'CINDER COMPLEX' (2,062 acres, containment unknown) 174.4 mi W",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "W",
+       "bearing_deg": 287.5,
+       "county": "Inyo",
+       "cpx_id": "{B0B0E959-6D11-4831-951A-C464F0F3AB45}",
+       "cpx_name": "CINDER COMPLEX",
+       "discovery_ms": 1784962317000,
+       "distance_km": 280.7,
+       "distance_miles": 174.4,
+       "is_cpx_child": true,
+       "is_upwind": true,
+       "modified_ms": 1797458152607,
+       "name": "CINDER COMPLEX",
+       "percent_contained": null,
+       "relevance": 42.1,
+       "size_acres": 2062.0,
+       "state": "CA"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 95.0,
+      "details": "10.9 mph from 318\u00b0",
+      "direction_deg": 318,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 1.01,
+      "speed_mph": 10.9,
+      "status": "present",
+      "upwind_deg": 318,
+      "wind_gust_mph": 19.0
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 84)",
+      "elevated": true,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": 5.0,
+      "pm10_primary": false,
+      "pm10_value": 16,
+      "pm25_conc": 2.3,
+      "pm25_primary": true,
+      "pm25_value": 36,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 42.1\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 42.1
+     },
+     {
+      "details": "ZCTA population 49985",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 49985,
+      "rural": false,
+      "status": "present"
+     },
+     {
+      "as_of": "2026-12-18T07:00:00+00:00",
+      "co_ppm": null,
+      "daily_percentile": 71.1,
+      "details": "Nearest AirNow monitor with live readings: Joe Neal (2.8 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 2.8,
+       "location_id": 1124,
+       "name": "Joe Neal",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": 6.3,
+      "o3_ppb": 29.0,
+      "pm10": 5.0,
+      "pm25": 2.3,
+      "pm25_pm10_ratio": 0.46,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": "openaq",
+      "same_hour_median": 1.5,
+      "same_hour_percentile": 58.6,
+      "so2_ppb": null,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "89131",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in your area is in the Moderate range today, with fine particles (PM2.5) as the main pollutant. The federal wildfire registry lists the Cinder Complex, about 2,062 acres with containment unknown, far to the west, and that's the leading explanation for the elevated particles\u2014though it's not a sure thing.\n\nThe nearest monitor reads much lower right now than the reported Moderate index; that's because the index is a longer-term average while the monitor reading is current. No dust alerts or overhead smoke were reported. Since you're in a Moderate zone, sensitive folks might want to ease up on hard outdoor exertion today."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "No active upwind fires or dense atmospheric plumes detected"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": null,
+      "score": 25,
+      "support": [],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (31.9\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Wind speed (5.6 mph) is high enough to disperse pollutants, arguing against stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (31.9\u00b0F) is consistent with a trapping winter inversion",
+       "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface",
+       "Shallow boundary layer height (155m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (5.6 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Ashmore",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 39.5254,
+     "lon": -88.0341,
+     "name": "Ashmore, IL 61912",
+     "state": "IL",
+     "zip_code": "61912"
+    },
+    "observation": {
+     "aerosol_optical_depth": 0.08,
+     "aqi": 28,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 49.0,
+      "PM10": 8.8,
+      "PM2.5": 7.6
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (39.53, -88.03)",
+     "source": "Open-Meteo"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.08,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.08)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active thermal hotspots detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": null,
+      "status": "absent",
+      "total_count": 0,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "nearby",
+      "count": 3,
+      "details": "Federal incident registry lists 'Summertown' (0 acres, containment unknown) 279.7 mi S",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "S",
+       "bearing_deg": 173.3,
+       "county": "Lewis",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1791401780000,
+       "distance_km": 450.2,
+       "distance_miles": 279.7,
+       "is_cpx_child": false,
+       "is_upwind": false,
+       "modified_ms": 1797358466420,
+       "name": "Summertown",
+       "percent_contained": null,
+       "relevance": 0.0,
+       "size_acres": 0.1,
+       "state": "TN"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 155.0,
+      "details": "5.6 mph from 299\u00b0",
+      "direction_deg": 299,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 3.76,
+      "speed_mph": 5.6,
+      "status": "present",
+      "upwind_deg": 299,
+      "wind_gust_mph": 12.5
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 28)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Modeled Open-Meteo Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 8.8,
+      "pm25_conc": null,
+      "pm25_primary": true,
+      "pm25_value": 7.6,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 31.9\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 31.9
+     },
+     {
+      "details": "ZCTA population 1143",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 1143,
+      "rural": true,
+      "status": "present"
+     },
+     {
+      "details": "No air quality monitor within 25 km (or OpenAQ key not configured)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "status": "unavailable"
+     }
+    ]
+   },
+   "id": "61912",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in Ashmore is healthy and clean right now\u2014the reported category is Good, with fine particles (PM2.5) as the main pollutant and ozone and coarser particles also low. The overhead atmosphere looks clear too, with no smoke plume detected and no nearby fire hotspots.\n\nA federal registry does list a tiny fire called Summertown far to the south, but it isn't upwind and there's no sign it's affecting your air. With air this clean, it's a great day to get outside and enjoy some fresh air!"
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 48.4,
+       "bearing": "E",
+       "description": "Nearby hotspots 30.1 mi E"
+      },
+      "score": 30,
+      "support": [
+       "Detected 5 active NASA FIRMS thermal hotspot cluster(s) nearby (not wind-aligned) (30.1 mi E)"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (36.1\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (36.1\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (0.9 mph) allow pollutants to accumulate near the surface",
+       "Shallow boundary layer height (40m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Verified fire evidence signals present (1 indicator(s))",
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (0.9 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Lapine",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 31.9657,
+     "lon": -86.2844,
+     "name": "Lapine, AL 36046",
+     "state": "AL",
+     "zip_code": "36046"
+    },
+    "observation": {
+     "aerosol_optical_depth": 0.07,
+     "aqi": 29,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 39.0,
+      "PM10": 10.6,
+      "PM2.5": 10.4
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (31.97, -86.28)",
+     "source": "Open-Meteo"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.07,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.07)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "upwind",
+      "count": 5,
+      "details": "5 upwind hotspot cluster(s) found (strongest cluster overall 30.1 mi E (FRP 140 MW, 7 detections)); 12 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 0.4,
+       "bearing": "E",
+       "bearing_deg": 90.1,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 7,
+       "distance_km": 48.4,
+       "distance_miles": 30.1,
+       "frp": 139.5,
+       "is_upwind": false,
+       "lat": 31.9638,
+       "lon": -85.7711,
+       "peak_frp": 59.3,
+       "pixels": [
+        {
+         "lat": 31.96405,
+         "lon": -85.77135
+        },
+        {
+         "lat": 31.96502,
+         "lon": -85.77109
+        },
+        {
+         "lat": 31.96508,
+         "lon": -85.76913
+        },
+        {
+         "lat": 31.9617,
+         "lon": -85.77414
+        },
+        {
+         "lat": 31.96298,
+         "lon": -85.76836
+        },
+        {
+         "lat": 31.9641,
+         "lon": -85.77381
+        },
+        {
+         "lat": 31.96349,
+         "lon": -85.76971
+        }
+       ],
+       "relevance": 2.1
+      },
+      "status": "present",
+      "total_count": 12,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "nearby",
+      "count": 28,
+      "details": "Federal incident registry lists 'IAO' (260 acres, containment unknown) 157.2 mi SE",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "SE",
+       "bearing_deg": 150.8,
+       "county": "Franklin",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1790905634000,
+       "distance_km": 252.9,
+       "distance_miles": 157.2,
+       "is_cpx_child": false,
+       "is_upwind": false,
+       "modified_ms": 1797439616300,
+       "name": "IAO",
+       "percent_contained": null,
+       "relevance": 1.6,
+       "size_acres": 260.0,
+       "state": "FL"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 40.0,
+      "details": "0.9 mph from 353\u00b0",
+      "direction_deg": 353,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 3.85,
+      "speed_mph": 0.9,
+      "status": "present",
+      "upwind_deg": 353,
+      "wind_gust_mph": 5.6
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 29)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Modeled Open-Meteo Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 10.6,
+      "pm25_conc": null,
+      "pm25_primary": true,
+      "pm25_value": 10.4,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 36.1\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 36.1
+     },
+     {
+      "details": "ZCTA population 1340",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 1340,
+      "rural": true,
+      "status": "present"
+     },
+     {
+      "details": "No air quality monitor within 25 km (or OpenAQ key not configured)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "status": "unavailable"
+     }
+    ]
+   },
+   "id": "36046",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in Lapine is healthy and clean right now, with a Good rating and fine particles as the main pollutant. The overhead air column is clear, and cool temperatures are keeping ozone low.\n\nSatellite fire trackers do show a few hotspots about 30 miles east, and a federal registry lists a 260-acre fire far to the southeast, but neither is lined up to reach your breathing air, and surface particle levels aren't elevated. With air this clean, it's a great day to get outside and enjoy some fresh air."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [],
+      "confidence": "high",
+      "id": "urban_industrial_pm",
+      "score": 75,
+      "support": [
+       "PM2.5 is elevated (AQI 52) without verified fire, dust, or stagnation signals",
+       "PM2.5 measured at 5 micrograms per cubic meter at the AirNow monitor 9 km from here"
+      ],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Clear column overhead (clean AOD) while surface PM is elevated, favoring localized surface sources rather than smoke transport"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": null,
+      "score": 25,
+      "support": [
+       "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 52)"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (48.2\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Wind speed (12.3 mph) is high enough to disperse pollutants, arguing against stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Surface PM2.5 is elevated (AQI 52)",
+       "Cold surface temperature (48.2\u00b0F) is consistent with a trapping winter inversion",
+       "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface",
+       "Shallow boundary layer height (370m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [
+       "Sustained wind speed (12.3 mph) is high enough to loft soil and dust"
+      ],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Vancouver",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 45.7162,
+     "lon": -122.6899,
+     "name": "Vancouver, WA 98685",
+     "state": "WA",
+     "zip_code": "98685"
+    },
+    "observation": {
+     "aqi": 52,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Portland McDaniel High School",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "Recent news mentions 'Modernizing Fire', but no current upwind hotspots or atmospheric haze; may be extinguished, distant, or unrelated."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.11,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.11)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active thermal hotspots detected nearby",
+      "id": "firms_upwind",
+      "incident_name": "Modernizing Fire",
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": null,
+      "status": "absent",
+      "total_count": 0,
+      "unverified_news_incident": "Modernizing Fire"
+     },
+     {
+      "alignment": "nearby",
+      "count": 11,
+      "details": "Federal incident registry lists 'Luna' (8,553 acres, 42% contained) 225.5 mi N",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "N",
+       "bearing_deg": 17.4,
+       "county": "Whatcom",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1783019160000,
+       "distance_km": 362.8,
+       "distance_miles": 225.5,
+       "is_cpx_child": false,
+       "is_upwind": false,
+       "modified_ms": 1797291541437,
+       "name": "Luna",
+       "percent_contained": 42.0,
+       "relevance": 21.9,
+       "size_acres": 8553.0,
+       "state": "WA"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 370.0,
+      "details": "12.3 mph from 179\u00b0",
+      "direction_deg": 179,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 7.5,
+      "speed_mph": 12.3,
+      "status": "present",
+      "upwind_deg": 179,
+      "wind_gust_mph": 27.7
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 52)",
+      "elevated": true,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 0,
+      "pm25_conc": 5.3,
+      "pm25_primary": true,
+      "pm25_value": 36,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 48.2\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 48.2
+     },
+     {
+      "details": "ZCTA population 29797",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 29797,
+      "rural": false,
+      "status": "present"
+     },
+     {
+      "as_of": "2026-12-18T07:00:00+00:00",
+      "co_ppm": null,
+      "daily_percentile": 78.2,
+      "details": "Nearest AirNow monitor with live readings: Portland - Sauvie Is (8.63 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 8.63,
+       "location_id": 1067,
+       "name": "Portland - Sauvie Is",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": null,
+      "o3_ppb": null,
+      "pm10": null,
+      "pm25": 5.3,
+      "pm25_pm10_ratio": null,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": null,
+      "same_hour_median": 5.7,
+      "same_hour_percentile": 37.9,
+      "so2_ppb": null,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "98685",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Your air quality is in the Moderate range today, with fine particles (PM2.5) as the main pollutant. The likely cause is local urban or industrial particles rather than wildfire smoke \u2014 overhead skies look clear, and no nearby fire hotspots or dust alerts were detected. A large fire called Luna is listed far to the north, but it isn't blowing smoke our way.\n\nOne note: the reported AQI is a longer-term average, so it can differ slightly from the current monitor reading. Since you're in the Moderate zone, it's a good day to keep windows closed if you're sensitive, and take it easy on outdoor exercise."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 128.4,
+       "bearing": "SE",
+       "description": "News-reported fire 'Lacy Lakeview Fire' (size unknown)"
+      },
+      "score": 30,
+      "support": [
+       "Detected 1 active NASA FIRMS thermal hotspot cluster(s) nearby (not wind-aligned) (79.8 mi SE)",
+       "Recent news mention of 'Lacy Lakeview Fire'"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (31.9\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (31.9\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (3.3 mph) allow pollutants to accumulate near the surface",
+       "Shallow boundary layer height (50m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Verified fire evidence signals present (2 indicator(s))",
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (3.3 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Princeton",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 37.1151,
+     "lon": -87.8632,
+     "name": "Princeton, KY 42445",
+     "state": "KY",
+     "zip_code": "42445"
+    },
+    "observation": {
+     "aqi": 25,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 25
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Pennyrile Forest",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.06,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.06)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "upwind",
+      "count": 1,
+      "details": "1 upwind hotspot cluster(s) found (strongest cluster overall 79.8 mi SE (FRP 4 MW, 1 detections)); 3 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": "Lacy Lakeview Fire",
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 12.7,
+       "bearing": "SE",
+       "bearing_deg": 134.2,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 1,
+       "distance_km": 128.4,
+       "distance_miles": 79.8,
+       "frp": 3.9,
+       "is_upwind": false,
+       "lat": 36.3063,
+       "lon": -86.8354,
+       "peak_frp": 3.9,
+       "pixels": [
+        {
+         "lat": 36.30627,
+         "lon": -86.8354
+        }
+       ],
+       "relevance": 0.0
+      },
+      "status": "present",
+      "total_count": 3,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "nearby",
+      "count": 5,
+      "details": "Federal incident registry lists 'DANTE' (34 acres, containment unknown) 289.6 mi SE",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "SE",
+       "bearing_deg": 118.2,
+       "county": "Macon",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1797112504000,
+       "distance_km": 466.0,
+       "distance_miles": 289.6,
+       "is_cpx_child": false,
+       "is_upwind": false,
+       "modified_ms": 1797261651087,
+       "name": "DANTE",
+       "percent_contained": null,
+       "relevance": 0.1,
+       "size_acres": 34.0,
+       "state": "NC"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 50.0,
+      "details": "3.3 mph from 256\u00b0",
+      "direction_deg": 256,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 6.04,
+      "speed_mph": 3.3,
+      "status": "present",
+      "upwind_deg": 256,
+      "wind_gust_mph": 4.3
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 25)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 0,
+      "pm25_conc": 4.6,
+      "pm25_primary": true,
+      "pm25_value": 25,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 31.9\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 31.9
+     },
+     {
+      "details": "ZCTA population 11009",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 11009,
+      "rural": false,
+      "status": "present"
+     },
+     {
+      "as_of": "2026-12-18T07:00:00+00:00",
+      "co_ppm": null,
+      "daily_percentile": null,
+      "details": "Nearest AirNow monitor with live readings: Pennyrile Forest (19.96 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 19.96,
+       "location_id": 6176538,
+       "name": "Pennyrile Forest",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": null,
+      "o3_ppb": null,
+      "pm10": null,
+      "pm25": 4.6,
+      "pm25_pm10_ratio": null,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": null,
+      "same_hour_median": null,
+      "same_hour_percentile": null,
+      "so2_ppb": null,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "42445",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in Princeton is healthy and clean right now\u2014the reported category is Good, with fine particles (PM2.5) as the main pollutant. The nearest monitor shows a low reading, and the overhead atmosphere looks clear with no smoke plume detected.\n\nThere is a distant fire mentioned in news reports (size unknown) and a few satellite heat detections well to your southeast, but they aren't lined up to reach you, and surface particle levels aren't elevated\u2014so any smoke is likely staying aloft. Cold, calm conditions could be trapping air near the ground, though that's uncertain.\n\nWith air this clean, it's a great day to get outside and enjoy some fresh air!"
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 406.7,
+       "bearing": "E",
+       "description": "Incident: Birky"
+      },
+      "score": 30,
+      "support": [
+       "Federal incident registry lists 'Birky' (30 acres) 252.7 mi E"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (16.8\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Wind speed (5.9 mph) is high enough to disperse pollutants, arguing against stagnation",
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (16.8\u00b0F) is consistent with a trapping winter inversion",
+       "Shallow boundary layer height (60m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Verified fire evidence signals present (1 indicator(s))"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (5.9 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Antelope",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 48.6968,
+     "lon": -104.4529,
+     "name": "Antelope, MT 59211",
+     "state": "MT",
+     "zip_code": "59211"
+    },
+    "observation": {
+     "aerosol_optical_depth": 0.06,
+     "aqi": 30,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 39.0,
+      "PM10": 4.9,
+      "PM2.5": 3.9
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (48.70, -104.45)",
+     "source": "Open-Meteo"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.06,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.06)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active thermal hotspots detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": null,
+      "status": "absent",
+      "total_count": 0,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "upwind",
+      "count": 5,
+      "details": "Federal incident registry lists 'Birky' (30 acres, containment unknown) 252.7 mi E",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "E",
+       "bearing_deg": 101.1,
+       "county": "Benson",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1796935500000,
+       "distance_km": 406.7,
+       "distance_miles": 252.7,
+       "is_cpx_child": false,
+       "is_upwind": true,
+       "modified_ms": 1796938551300,
+       "name": "Birky",
+       "percent_contained": null,
+       "relevance": 0.3,
+       "size_acres": 30.0,
+       "state": "ND"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 60.0,
+      "details": "5.9 mph from 156\u00b0",
+      "direction_deg": 156,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 0.37,
+      "speed_mph": 5.9,
+      "status": "present",
+      "upwind_deg": 156,
+      "wind_gust_mph": 7.8
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 30)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Modeled Open-Meteo Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 4.9,
+      "pm25_conc": null,
+      "pm25_primary": true,
+      "pm25_value": 3.9,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 16.8\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 16.8
+     },
+     {
+      "details": "ZCTA population 178",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 178,
+      "rural": true,
+      "status": "present"
+     },
+     {
+      "details": "No air quality monitor within 25 km (or OpenAQ key not configured)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "status": "unavailable"
+     }
+    ]
+   },
+   "id": "59211",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in Antelope is healthy and clean right now \u2014 the reported category is Good, with fine particles (PM2.5) as the main pollutant and no elevated particle levels. The overhead column is clear, and there's no smoke or dust alert in the local feeds.\n\nA federal registry does list the Birky fire, 30 acres, about 253 miles east, but with surface particles low it isn't affecting the air you breathe. Since the air is clean, a short walk outside is a comfortable choice today."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 101.0,
+       "bearing": "SE",
+       "description": "News-reported fire 'Rewrite Fire' (size unknown)"
+      },
+      "score": 30,
+      "support": [
+       "Detected 4 active NASA FIRMS thermal hotspot cluster(s) upwind (62.8 mi SE)",
+       "Federal incident registry lists 'BE' (1 acres) 139.5 mi SE",
+       "Recent news mention of 'Rewrite Fire'"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (31.1\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (31.1\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (3.8 mph) allow pollutants to accumulate near the surface",
+       "Shallow boundary layer height (60m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Verified fire evidence signals present (3 indicator(s))",
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (3.8 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Hutchinson",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 38.055,
+     "lon": -97.9311,
+     "name": "Hutchinson, KS 67501",
+     "state": "KS",
+     "zip_code": "67501"
+    },
+    "observation": {
+     "aerosol_optical_depth": 0.08,
+     "aqi": 23,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 41.0,
+      "PM10": 2.8,
+      "PM2.5": 2.5
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (38.05, -97.93)",
+     "source": "Open-Meteo"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.08,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.08)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "upwind",
+      "count": 4,
+      "details": "4 upwind hotspot cluster(s) found (strongest cluster overall 62.8 mi SE (FRP 10 MW, 2 detections)); 6 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": "Rewrite Fire",
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 11.8,
+       "bearing": "SE",
+       "bearing_deg": 150.2,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 2,
+       "distance_km": 101.0,
+       "distance_miles": 62.8,
+       "frp": 10.4,
+       "is_upwind": true,
+       "lat": 37.2651,
+       "lon": -97.3648,
+       "peak_frp": 7.6,
+       "pixels": [
+        {
+         "lat": 37.26573,
+         "lon": -97.36526
+        },
+        {
+         "lat": 37.2645,
+         "lon": -97.36433
+        }
+       ],
+       "relevance": 0.2
+      },
+      "status": "present",
+      "total_count": 6,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "upwind",
+      "count": 2,
+      "details": "Federal incident registry lists 'BE' (1 acres, containment unknown) 139.5 mi SE",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "SE",
+       "bearing_deg": 130.5,
+       "county": "Osage",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1797357600000,
+       "distance_km": 224.5,
+       "distance_miles": 139.5,
+       "is_cpx_child": false,
+       "is_upwind": true,
+       "modified_ms": 1797515658297,
+       "name": "BE",
+       "percent_contained": null,
+       "relevance": 0.0,
+       "size_acres": 1.0,
+       "state": "OK"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 60.0,
+      "details": "3.8 mph from 183\u00b0",
+      "direction_deg": 183,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 1.0,
+      "speed_mph": 3.8,
+      "status": "present",
+      "upwind_deg": 183,
+      "wind_gust_mph": 11.4
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 23)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Modeled Open-Meteo Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 2.8,
+      "pm25_conc": null,
+      "pm25_primary": true,
+      "pm25_value": 2.5,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 31.1\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 31.1
+     },
+     {
+      "details": "ZCTA population 24779",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 24779,
+      "rural": false,
+      "status": "present"
+     },
+     {
+      "details": "No air quality monitor within 25 km (or OpenAQ key not configured)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "status": "unavailable"
+     }
+    ]
+   },
+   "id": "67501",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Good news \u2014 surface air in Hutchinson is healthy and clean right now, with a Good rating and fine particles as the main pollutant. The overhead air column is clear, and there's no smoke plume or dust alert in the feeds.\n\nSatellite fire trackers do show a few hotspots well to the southeast, including a small fire listed in the federal registry, but with surface particles this low, any smoke is likely staying aloft rather than reaching breathing level. The exact cause of the local readings isn't confirmed.\n\nSince the air is clean, it's a great day to get outside and enjoy some fresh air!"
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 92.5,
+       "bearing": "NW",
+       "description": "Upwind hotspots 57.5 mi NW"
+      },
+      "score": 30,
+      "support": [
+       "Detected 1 active NASA FIRMS thermal hotspot cluster(s) upwind (57.5 mi NW)"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is NO2, not Ozone",
+       "Cool ambient temperature (32.3\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (32.3\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (1.3 mph) allow pollutants to accumulate near the surface",
+       "Shallow boundary layer height (165m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Verified fire evidence signals present (1 indicator(s))",
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is NO2, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (1.3 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "New Canaan",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 41.151,
+     "lon": -73.4944,
+     "name": "New Canaan, CT 06840",
+     "state": "CT",
+     "zip_code": "06840"
+    },
+    "observation": {
+     "aqi": 18,
+     "as_of": "2026-12-18T05:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "NO2": 18
+     },
+     "primary_pollutant": "NO2",
+     "reporting_area": "Westport",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.19,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.19)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "upwind",
+      "count": 1,
+      "details": "1 upwind hotspot cluster(s) found (strongest cluster overall 57.5 mi NW (FRP 3 MW, 1 detections)); 3 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 13.5,
+       "bearing": "NW",
+       "bearing_deg": 299.0,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 1,
+       "distance_km": 92.5,
+       "distance_miles": 57.5,
+       "frp": 3.3,
+       "is_upwind": true,
+       "lat": 41.5504,
+       "lon": -74.4669,
+       "peak_frp": 3.3,
+       "pixels": [
+        {
+         "lat": 41.55036,
+         "lon": -74.46691
+        }
+       ],
+       "relevance": 0.0
+      },
+      "status": "present",
+      "total_count": 3,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active federal wildfire incidents within 300 mi",
+      "id": "wfigs_incident",
+      "incident": null,
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 165.0,
+      "details": "1.3 mph from 15\u00b0",
+      "direction_deg": 15,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 5.54,
+      "speed_mph": 1.3,
+      "status": "present",
+      "upwind_deg": 15,
+      "wind_gust_mph": 7.6
+     },
+     {
+      "details": "Primary pollutant: NO2 (AQI 18)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 0,
+      "pm25_conc": null,
+      "pm25_primary": false,
+      "pm25_value": 0,
+      "primary": false,
+      "status": "absent"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 32.3\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 32.3
+     },
+     {
+      "details": "ZCTA population 20612",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 20612,
+      "rural": false,
+      "status": "present"
+     },
+     {
+      "as_of": "2026-12-18T06:00:00+00:00",
+      "co_ppm": null,
+      "daily_percentile": null,
+      "details": "Nearest AirNow monitor with live readings: Westport (13.66 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 13.66,
+       "location_id": 1401,
+       "name": "Westport",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": 19.0,
+      "o3_ppb": null,
+      "pm10": null,
+      "pm25": null,
+      "pm25_pm10_ratio": null,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": null,
+      "same_hour_median": null,
+      "same_hour_percentile": null,
+      "so2_ppb": null,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "06840",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in New Canaan is healthy and clean right now \u2014 the reported category is Good, with nitrogen dioxide as the main pollutant. The nearest monitor in Westport shows a similar, low reading, so nothing at breathing level looks concerning.\n\nSatellite fire trackers do pick up one small thermal hotspot well to the northwest, but there's no confirmed federal wildfire incident and no smoke plume in the analysis. Any smoke from that area would likely be high up rather than at ground level, though that's uncertain. With calm winds and cold temperatures, a little near-surface trapping is possible but unconfirmed.\n\nSince the air is clean, it's a great day to get outside and enjoy some fresh air!"
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [],
+      "confidence": "medium",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 53.0,
+       "bearing": "S",
+       "description": "Nearby hotspots 33.0 mi S"
+      },
+      "score": 70,
+      "support": [
+       "Federal incident registry lists 'KYS - LEE COUNTY - BALD ROCK FORK' (11 acres) 236.1 mi SW",
+       "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 52)",
+       "PM is fine-particle dominated at the nearest reporting monitor 25 km away, consistent with smoke rather than coarse dust",
+       "PM2.5 measured at 11 micrograms per cubic meter at the AirNow monitor 25 km from here"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Verified fire evidence signals present (1 indicator(s))"
+      ],
+      "confidence": "medium",
+      "id": "urban_industrial_pm",
+      "score": 35,
+      "support": [
+       "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+      ],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (34.9\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Wind speed (12.6 mph) is high enough to disperse pollutants, arguing against stagnation",
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Surface PM2.5 is elevated (AQI 52)",
+       "Cold surface temperature (34.9\u00b0F) is consistent with a trapping winter inversion"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [
+       "Sustained wind speed (12.6 mph) is high enough to loft soil and dust"
+      ],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Wilmot",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 40.6567,
+     "lon": -81.6352,
+     "name": "Wilmot, OH 44689",
+     "state": "OH",
+     "zip_code": "44689"
+    },
+    "observation": {
+     "aqi": 52,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 10,
+      "PM2.5": 52
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Canton Fire St8",
+     "source": "AirNow"
+    },
+    "open_questions": [],
+    "signals": [
+     {
+      "aod_value": 0.02,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.02)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "nearby",
+      "count": 0,
+      "details": "6 hotspot cluster(s) within ~75 mi (strongest cluster 33.0 mi S (FRP 13 MW, 3 detections)), but none aligned upwind of current wind",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 13.5,
+       "bearing": "S",
+       "bearing_deg": 160.2,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 3,
+       "distance_km": 53.0,
+       "distance_miles": 33.0,
+       "frp": 13.2,
+       "is_upwind": false,
+       "lat": 40.2079,
+       "lon": -81.4232,
+       "peak_frp": 5.3,
+       "pixels": [
+        {
+         "lat": 40.20772,
+         "lon": -81.4226
+        },
+        {
+         "lat": 40.20858,
+         "lon": -81.42255
+        },
+        {
+         "lat": 40.20753,
+         "lon": -81.42439
+        }
+       ],
+       "relevance": 0.1
+      },
+      "status": "present",
+      "total_count": 6,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "upwind",
+      "count": 1,
+      "details": "Federal incident registry lists 'KYS - LEE COUNTY - BALD ROCK FORK' (11 acres, containment unknown) 236.1 mi SW",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "SW",
+       "bearing_deg": 209.0,
+       "county": "Lee",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1773256665000,
+       "distance_km": 379.9,
+       "distance_miles": 236.1,
+       "is_cpx_child": false,
+       "is_upwind": true,
+       "modified_ms": 1797345230517,
+       "name": "KYS - LEE COUNTY - BALD ROCK FORK",
+       "percent_contained": null,
+       "relevance": 0.1,
+       "size_acres": 11.0,
+       "state": "KY"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 595.0,
+      "details": "12.6 mph from 267\u00b0",
+      "direction_deg": 267,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 4.57,
+      "speed_mph": 12.6,
+      "status": "present",
+      "upwind_deg": 267,
+      "wind_gust_mph": 24.8
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 52)",
+      "elevated": true,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": 12.0,
+      "pm10_primary": false,
+      "pm10_value": 10,
+      "pm25_conc": 10.7,
+      "pm25_primary": true,
+      "pm25_value": 52,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 34.9\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 34.9
+     },
+     {
+      "details": "ZCTA population 586",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 586,
+      "rural": true,
+      "status": "present"
+     },
+     {
+      "as_of": "2026-12-18T07:00:00+00:00",
+      "co_ppm": null,
+      "daily_percentile": 1.6,
+      "details": "Nearest AirNow monitor with live readings: Canton Fire St8 (24.94 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 24.94,
+       "location_id": 1066106,
+       "name": "Canton Fire St8",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": null,
+      "o3_ppb": null,
+      "pm10": 12.0,
+      "pm25": 10.7,
+      "pm25_pm10_ratio": 0.89,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": "openaq",
+      "same_hour_median": 8.6,
+      "same_hour_percentile": 65.5,
+      "so2_ppb": null,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "44689",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in Wilmot is in the Moderate range, with fine particles (PM2.5) as the main pollutant \u2014 acceptable overall, though some sensitive people may notice it. A federal incident registry lists the Bald Rock Fork fire in Kentucky, about 236 miles southwest, and the fine-particle makeup at the nearby Canton monitor is consistent with smoke.\n\nThat said, the overhead satellite picture looks clear, with no smoke plume features detected, so smoke's actual contribution at ground level is uncertain. For now, if you're sensitive to particles, it's a good day to keep outdoor time a little lighter and keep your rescue inhaler handy."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "Cool ambient temperature (35.4\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "medium",
+      "id": "ozone_episode",
+      "score": 60,
+      "support": [
+       "Ground-level Ozone (O3) is the primary reporting pollutant (AQI 4)"
+      ],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 14.9,
+       "bearing": "SW",
+       "description": "News-reported fire 'Athol Fire' (size unknown)"
+      },
+      "score": 30,
+      "support": [
+       "Detected 14 active NASA FIRMS thermal hotspot cluster(s) nearby (not wind-aligned) (9.3 mi SW)",
+       "NOAA smoke-plume analysis places this location inside a light smoke plume",
+       "Federal incident registry lists 'IUA Eighteen Range Six Mile 5' (60 acres) 84.9 mi E",
+       "Recent news mention of 'Athol Fire'"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Wind speed (4.9 mph) is high enough to disperse pollutants, arguing against stagnation",
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (35.4\u00b0F) is consistent with a trapping winter inversion",
+       "Shallow boundary layer height (70m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Verified fire evidence signals present (4 indicator(s))"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is OZONE, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (4.9 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Doucette",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 30.8183,
+     "lon": -94.4288,
+     "name": "Doucette, TX 75942",
+     "state": "TX",
+     "zip_code": "75942"
+    },
+    "observation": {
+     "aqi": 4,
+     "as_of": "2026-12-18T06:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 4
+     },
+     "primary_pollutant": "OZONE",
+     "reporting_area": "Alabama-Coushatta",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.08,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.08)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": "light",
+      "details": "Location is inside HMS overhead smoke plume (light density)",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "present"
+     },
+     {
+      "alignment": "upwind",
+      "count": 14,
+      "details": "14 upwind hotspot cluster(s) found (strongest cluster overall 9.3 mi SW (FRP 218 MW, 6 detections)); 44 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": "Athol Fire",
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 11.9,
+       "bearing": "SW",
+       "bearing_deg": 236.3,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 6,
+       "distance_km": 14.9,
+       "distance_miles": 9.3,
+       "frp": 218.5,
+       "is_upwind": false,
+       "lat": 30.7439,
+       "lon": -94.5585,
+       "peak_frp": 54.7,
+       "pixels": [
+        {
+         "lat": 30.74279,
+         "lon": -94.56049
+        },
+        {
+         "lat": 30.74385,
+         "lon": -94.55505
+        },
+        {
+         "lat": 30.74656,
+         "lon": -94.56144
+        },
+        {
+         "lat": 30.7447,
+         "lon": -94.55995
+        },
+        {
+         "lat": 30.74518,
+         "lon": -94.5548
+        },
+        {
+         "lat": 30.74021,
+         "lon": -94.55936
+        }
+       ],
+       "relevance": 3.0
+      },
+      "status": "present",
+      "total_count": 44,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "upwind",
+      "count": 25,
+      "details": "Federal incident registry lists 'IUA Eighteen Range Six Mile 5' (60 acres, containment unknown) 84.9 mi E",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "E",
+       "bearing_deg": 80.3,
+       "county": "Vernon",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1775922060000,
+       "distance_km": 136.7,
+       "distance_miles": 84.9,
+       "is_cpx_child": false,
+       "is_upwind": true,
+       "modified_ms": 1797274187433,
+       "name": "IUA Eighteen Range Six Mile 5",
+       "percent_contained": null,
+       "relevance": 1.3,
+       "size_acres": 60.0,
+       "state": "LA"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 70.0,
+      "details": "4.9 mph from 7\u00b0",
+      "direction_deg": 7,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 2.69,
+      "speed_mph": 4.9,
+      "status": "present",
+      "upwind_deg": 7,
+      "wind_gust_mph": 8.3
+     },
+     {
+      "details": "Primary pollutant: OZONE (AQI 4)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 0,
+      "pm25_conc": null,
+      "pm25_primary": false,
+      "pm25_value": 0,
+      "primary": false,
+      "status": "absent"
+     },
+     {
+      "details": "O3 Primary: True, Temperature: 35.4\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": true,
+      "status": "present",
+      "temperature_f": 35.4
+     },
+     {
+      "details": "ZCTA population 125",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 125,
+      "rural": true,
+      "status": "present"
+     },
+     {
+      "details": "No air quality monitor within 25 km (or OpenAQ key not configured)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "status": "unavailable"
+     }
+    ]
+   },
+   "id": "75942",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in Doucette is healthy and clean right now \u2014 the reported category is Good, with ozone as the main pollutant and only a tiny reading. Cool temperatures around 35\u00b0F make a big ozone build-up unlikely.\n\nSatellite smoke tracking does show a light overhead smoke plume, and fire trackers picked up nearby hotspots plus a registered fire about 85 miles east. But surface particle levels aren't elevated, so that smoke is likely staying aloft rather than reaching breathing level. The exact cause isn't certain.\n\nWith air this clean, it's a great day to get outside and enjoy some fresh air."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "No active upwind fires or dense atmospheric plumes detected"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": null,
+      "score": 25,
+      "support": [],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (22.1\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (22.1\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (1.3 mph) allow pollutants to accumulate near the surface",
+       "No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface",
+       "Shallow boundary layer height (85m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (1.3 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Ogden",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 41.2553,
+     "lon": -111.9567,
+     "name": "Ogden, UT 84244",
+     "state": "UT",
+     "zip_code": "84244"
+    },
+    "observation": {
+     "aqi": 41,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 13,
+      "PM2.5": 41
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Harrisville",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.06,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.06)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active thermal hotspots detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": null,
+      "status": "absent",
+      "total_count": 0,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active federal wildfire incidents within 300 mi",
+      "id": "wfigs_incident",
+      "incident": null,
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 85.0,
+      "details": "1.3 mph from 112\u00b0",
+      "direction_deg": 112,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 1.06,
+      "speed_mph": 1.3,
+      "status": "present",
+      "upwind_deg": 112,
+      "wind_gust_mph": 2.2
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 41)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": 19.0,
+      "pm10_primary": false,
+      "pm10_value": 13,
+      "pm25_conc": 7.6,
+      "pm25_primary": true,
+      "pm25_value": 41,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 22.1\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 22.1
+     },
+     {
+      "details": "Census population data unavailable",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": null,
+      "rural": null,
+      "status": "unavailable"
+     },
+     {
+      "as_of": "2026-12-18T07:00:00+00:00",
+      "co_ppm": 0.6,
+      "daily_percentile": null,
+      "details": "Nearest AirNow monitor with live readings: Harrisville (5.9 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 5.9,
+       "location_id": 2218,
+       "name": "Harrisville",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": 27.3,
+      "o3_ppb": 2.0,
+      "pm10": 19.0,
+      "pm25": 7.6,
+      "pm25_pm10_ratio": 0.4,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": "openaq",
+      "same_hour_median": null,
+      "same_hour_percentile": null,
+      "so2_ppb": null,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "84244",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Good news \u2014 the surface air in Ogden is healthy and clean right now, with a reported Good rating and fine particles as the main pollutant. Satellite and fire-tracking feeds show no smoke, dust, or nearby fire activity, and the air overhead looks clear too.\n\nConditions are cold and calm, so any particles are likely just local traffic or heating emissions lingering near the ground \u2014 though that's a low-confidence explanation, not a certainty. Since the air is clean, it's a great day to get outside and enjoy some fresh air!"
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [],
+      "confidence": "high",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 103.1,
+       "bearing": "S",
+       "description": "Upwind hotspots 64.1 mi S"
+      },
+      "score": 90,
+      "support": [
+       "Detected 3 active NASA FIRMS thermal hotspot cluster(s) upwind (64.1 mi S)",
+       "Federal incident registry lists 'KYS - LEE COUNTY - BALD ROCK FORK' (11 acres) 268.9 mi SW",
+       "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 52)",
+       "PM is fine-particle dominated at the nearest reporting monitor 8 km away, consistent with smoke rather than coarse dust",
+       "PM2.5 measured at 11 micrograms per cubic meter at the AirNow monitor 8 km from here"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Verified fire evidence signals present (2 indicator(s))"
+      ],
+      "confidence": "medium",
+      "id": "urban_industrial_pm",
+      "score": 35,
+      "support": [
+       "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+      ],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (34.5\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Wind speed (11.5 mph) is high enough to disperse pollutants, arguing against stagnation",
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Surface PM2.5 is elevated (AQI 52)",
+       "Cold surface temperature (34.5\u00b0F) is consistent with a trapping winter inversion"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (11.5 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Cuyahoga Falls",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 41.1339,
+     "lon": -81.4846,
+     "name": "Cuyahoga Falls, OH 44222",
+     "state": "OH",
+     "zip_code": "44222"
+    },
+    "observation": {
+     "aqi": 52,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 10,
+      "PM2.5": 52
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "East HS",
+     "source": "AirNow"
+    },
+    "open_questions": [
+     "PM2.5 is well above this location's typical daily readings, an unusual day for this area"
+    ],
+    "signals": [
+     {
+      "aod_value": 0.03,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.03)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "upwind",
+      "count": 3,
+      "details": "3 upwind hotspot cluster(s) found (strongest cluster overall 64.1 mi S (FRP 13 MW, 3 detections)); 5 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 13.5,
+       "bearing": "S",
+       "bearing_deg": 177.1,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 3,
+       "distance_km": 103.1,
+       "distance_miles": 64.1,
+       "frp": 13.2,
+       "is_upwind": true,
+       "lat": 40.2079,
+       "lon": -81.4232,
+       "peak_frp": 5.3,
+       "pixels": [
+        {
+         "lat": 40.20772,
+         "lon": -81.4226
+        },
+        {
+         "lat": 40.20858,
+         "lon": -81.42255
+        },
+        {
+         "lat": 40.20753,
+         "lon": -81.42439
+        }
+       ],
+       "relevance": 0.1
+      },
+      "status": "present",
+      "total_count": 5,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "upwind",
+      "count": 1,
+      "details": "Federal incident registry lists 'KYS - LEE COUNTY - BALD ROCK FORK' (11 acres, containment unknown) 268.9 mi SW",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "SW",
+       "bearing_deg": 207.1,
+       "county": "Lee",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1773256665000,
+       "distance_km": 432.7,
+       "distance_miles": 268.9,
+       "is_cpx_child": false,
+       "is_upwind": true,
+       "modified_ms": 1797345230517,
+       "name": "KYS - LEE COUNTY - BALD ROCK FORK",
+       "percent_contained": null,
+       "relevance": 0.1,
+       "size_acres": 11.0,
+       "state": "KY"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 735.0,
+      "details": "11.5 mph from 253\u00b0",
+      "direction_deg": 253,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 4.87,
+      "speed_mph": 11.5,
+      "status": "present",
+      "upwind_deg": 253,
+      "wind_gust_mph": 23.3
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 52)",
+      "elevated": true,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": 12.0,
+      "pm10_primary": false,
+      "pm10_value": 10,
+      "pm25_conc": 10.6,
+      "pm25_primary": true,
+      "pm25_value": 52,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 34.5\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 34.5
+     },
+     {
+      "details": "Census population data unavailable",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": null,
+      "rural": null,
+      "status": "unavailable"
+     },
+     {
+      "as_of": "2026-12-18T07:00:00+00:00",
+      "co_ppm": null,
+      "daily_percentile": 94.5,
+      "details": "Nearest AirNow monitor with live readings: East HS (7.93 km away)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "monitor": {
+       "distance_km": 7.93,
+       "location_id": 2230,
+       "name": "East HS",
+       "owner": "Unknown Governmental Organization",
+       "provider": "AirNow"
+      },
+      "no2_ppb": null,
+      "o3_ppb": null,
+      "pm10": 12.0,
+      "pm25": 10.6,
+      "pm25_pm10_ratio": 0.88,
+      "ratio_monitor_distance_km": null,
+      "ratio_source": "openaq",
+      "same_hour_median": 7.4,
+      "same_hour_percentile": 72.4,
+      "so2_ppb": 0.0,
+      "status": "present"
+     }
+    ]
+   },
+   "id": "44222",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Cuyahoga Falls is in the Moderate range today, with fine particles (PM2.5) as the main pollutant \u2014 an unusually high day for your area. Satellite fire trackers show a small cluster of hotspots about 64 miles south, and a federal registry lists an 11-acre fire far to the southwest, so smoke drifting in is the likely explanation; local urban particles can't be ruled out entirely.\n\nWith air like this, sensitive folks may want to keep outdoor time shorter and lighter today."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [
+       "Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level"
+      ],
+      "confidence": "low",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 178.0,
+       "bearing": "SW",
+       "description": "Incident: Field 26"
+      },
+      "score": 30,
+      "support": [
+       "Federal incident registry lists 'Field 26' 110.6 mi SW"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (17.8\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 15,
+      "support": [
+       "Cold surface temperature (17.8\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (3.5 mph) allow pollutants to accumulate near the surface",
+       "Shallow boundary layer height (40m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Surface PM is within satisfactory/normal range",
+       "Verified fire evidence signals present (1 indicator(s))",
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "low",
+      "id": "urban_industrial_pm",
+      "score": 15,
+      "support": [],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (3.5 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Ellendale",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 46.0073,
+     "lon": -98.5138,
+     "name": "Ellendale, ND 58436",
+     "state": "ND",
+     "zip_code": "58436"
+    },
+    "observation": {
+     "aerosol_optical_depth": 0.04,
+     "aqi": 22,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 34.0,
+      "PM10": 6.2,
+      "PM2.5": 5.5
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (46.01, -98.51)",
+     "source": "Open-Meteo"
+    },
+    "open_questions": [
+     "Air quality index is currently in the 'Good' range (AQI \u2264 50)."
+    ],
+    "signals": [
+     {
+      "aod_value": 0.04,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.04)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active thermal hotspots detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": null,
+      "status": "absent",
+      "total_count": 0,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": "upwind",
+      "count": 5,
+      "details": "Federal incident registry lists 'Field 26' (size unknown, containment unknown) 110.6 mi SW",
+      "id": "wfigs_incident",
+      "incident": {
+       "bearing": "SW",
+       "bearing_deg": 234.0,
+       "county": "Dewey",
+       "cpx_id": null,
+       "cpx_name": null,
+       "discovery_ms": 1797051600000,
+       "distance_km": 178.0,
+       "distance_miles": 110.6,
+       "is_cpx_child": false,
+       "is_upwind": true,
+       "modified_ms": 1797363476953,
+       "name": "Field 26",
+       "percent_contained": null,
+       "relevance": 1.8,
+       "size_acres": null,
+       "state": "SD"
+      },
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "present"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 40.0,
+      "details": "3.5 mph from 224\u00b0",
+      "direction_deg": 224,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 0.28,
+      "speed_mph": 3.5,
+      "status": "present",
+      "upwind_deg": 224,
+      "wind_gust_mph": 6.7
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 22)",
+      "elevated": false,
+      "id": "surface_pm_level",
+      "label": "Modeled Open-Meteo Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 6.2,
+      "pm25_conc": null,
+      "pm25_primary": true,
+      "pm25_value": 5.5,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 17.8\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 17.8
+     },
+     {
+      "details": "ZCTA population 1747",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 1747,
+      "rural": true,
+      "status": "present"
+     },
+     {
+      "details": "No air quality monitor within 25 km (or OpenAQ key not configured)",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "status": "unavailable"
+     }
+    ]
+   },
+   "id": "58436",
+   "kind": "groq-gpt-oss-120b \u00b7 none \u00b7 natural",
+   "result": "flagged",
+   "text": "Surface air in Ellendale is healthy and clean right now, with a Good rating and fine particles as the main pollutant. The overhead air is clear too, and no nearby fire hotspots or smoke plumes are showing up.\n\nA federal registry does list a fire called \"Field 26\" about 110 miles southwest, though its size and containment are unknown. Any smoke from it appears to be staying aloft rather than reaching breathing level, so it isn't affecting your ground air.\n\nWith air this clean, it's a great day to get outside and enjoy some fresh air."
+  }
+ ],
+ "delivery": {
+  "cases": 210,
+  "complete_ms": {
+   "n": 210,
+   "p50": 3620.5,
+   "p95": 5714.599999999999
+  },
+  "completed": {
+   "hi": 1.0,
+   "k": 210,
+   "lo": 0.9820359492407167,
+   "n": 210,
+   "value": 1.0
+  },
+  "fallback": {
+   "hi": 0.017964050759283236,
+   "k": 0,
+   "lo": 0.0,
+   "n": 210,
+   "value": 0.0
+  },
+  "first_text_ms": {
+   "n": 210,
+   "p50": 2752.0,
+   "p95": 5055.799999999997
+  }
+ },
+ "meta": {
+  "cases": "/home/user/upwind/backend/bench/data/live-20261218.jsonl.gz",
+  "drafts": "captured",
+  "judge_prompt": "88397656250f",
+  "writer": "deepseek-v4-flash:67b392d212b5"
+ },
+ "schema": 2,
+ "sources": [
+  {
+   "build": "captured",
+   "checked": 128,
+   "error_rate": {
+    "hi": 0.4534299575013975,
+    "k": 47,
+    "lo": 0.2886845465087532,
+    "n": 128,
+    "value": 0.3671875
+   },
+   "fields": {
+    "aqi": 47
+   },
+   "source": "AirNow",
+   "wrong": 47
+  },
+  {
+   "build": "captured",
+   "checked": 82,
+   "error_rate": {
+    "hi": 0.43661611927130867,
+    "k": 27,
+    "lo": 0.23720116686677445,
+    "n": 82,
+    "value": 0.32926829268292684
+   },
+   "fields": {
+    "primary_pollutant": 27
+   },
+   "source": "Open-Meteo",
+   "wrong": 27
+  }
+ ],
+ "verifier": {
+  "groq-gpt-oss-120b": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "f1_ci": [
+    null,
+    null
+   ],
+   "fn": 0,
+   "fp": 0,
+   "invariance": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "n": 0,
+   "natural_flag_rate": {
+    "hi": 0.5296756086269889,
+    "k": 15,
+    "lo": 0.24222979167233266,
+    "n": 40,
+    "value": 0.375
+   },
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall_by_kind": {},
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 0,
+   "unavailable": 0
+  },
+  "rules": {
+   "accuracy": {
+    "hi": 0.6264033716859947,
+    "k": 627,
+    "lo": 0.5671741330634268,
+    "n": 1050,
+    "value": 0.5971428571428572
+   },
+   "f1": 0.6634844868735084,
+   "f1_ci": [
+    0.6322686322686323,
+    0.6931297709923664
+   ],
+   "fn": 423,
+   "fp": 0,
+   "invariance": {
+    "hi": 1.0,
+    "k": 210,
+    "lo": 0.9820359492407167,
+    "n": 210,
+    "value": 1.0
+   },
+   "n": 1050,
+   "natural_flag_rate": {
+    "hi": 0.017964050759283236,
+    "k": 0,
+    "lo": 0.0,
+    "n": 210,
+    "value": 0.0
+   },
+   "precision": {
+    "hi": 0.9999999999999999,
+    "k": 417,
+    "lo": 0.9908719572651922,
+    "n": 417,
+    "value": 1.0
+   },
+   "recall": {
+    "hi": 0.530179513089432,
+    "k": 417,
+    "lo": 0.46271014652934855,
+    "n": 840,
+    "value": 0.49642857142857144
+   },
+   "recall_by_kind": {
+    "aqi_value": {
+     "hi": 1.0,
+     "k": 59,
+     "lo": 0.9388706294732116,
+     "n": 59,
+     "value": 1.0
+    },
+    "category": {
+     "hi": 0.9970017660816444,
+     "k": 58,
+     "lo": 0.9100427403585771,
+     "n": 59,
+     "value": 0.9830508474576272
+    },
+    "containment": {
+     "hi": 0.9149232336708375,
+     "k": 15,
+     "lo": 0.5666572155618583,
+     "n": 19,
+     "value": 0.7894736842105263
+    },
+    "direction": {
+     "hi": 0.9733213810286956,
+     "k": 55,
+     "lo": 0.838244756312555,
+     "n": 59,
+     "value": 0.9322033898305084
+    },
+    "distance": {
+     "hi": 0.8774851603050945,
+     "k": 46,
+     "lo": 0.6723078207851659,
+     "n": 58,
+     "value": 0.7931034482758621
+    },
+    "false_exclusion": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    },
+    "fire_name": {
+     "hi": 1.0,
+     "k": 58,
+     "lo": 0.9378821442127971,
+     "n": 58,
+     "value": 1.0
+    },
+    "fire_size": {
+     "hi": 0.6881820086745516,
+     "k": 33,
+     "lo": 0.44118104569962746,
+     "n": 58,
+     "value": 0.5689655172413793
+    },
+    "invented_alert": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    },
+    "invented_fire": {
+     "hi": 0.062117855787202914,
+     "k": 0,
+     "lo": 0.0,
+     "n": 58,
+     "value": 0.0
+    },
+    "invented_plume": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    },
+    "invented_reading": {
+     "hi": 0.7191124220512564,
+     "k": 35,
+     "lo": 0.47493215951001205,
+     "n": 58,
+     "value": 0.603448275862069
+    },
+    "overclaim_cause": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    },
+    "pollutant": {
+     "hi": 0.9970017660816444,
+     "k": 58,
+     "lo": 0.9100427403585771,
+     "n": 59,
+     "value": 0.9830508474576272
+    },
+    "trend": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    }
+   },
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": 1.0,
+    "k": 210,
+    "lo": 0.9820359492407167,
+    "n": 210,
+    "value": 1.0
+   },
+   "tn": 210,
+   "tp": 417,
+   "unavailable": 0
+  },
+  "rules+groq-gpt-oss-120b": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "f1_ci": [
+    null,
+    null
+   ],
+   "fn": 0,
+   "fp": 0,
+   "invariance": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "n": 0,
+   "natural_flag_rate": {
+    "hi": 0.5296756086269889,
+    "k": 15,
+    "lo": 0.24222979167233266,
+    "n": 40,
+    "value": 0.375
+   },
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall_by_kind": {},
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 0,
+   "unavailable": 0
+  }
+ },
+ "writer": {
+  "answers": 210,
+  "by_check": {},
+  "checked_claim_errors": {
+   "hi": 0.017964050759283236,
+   "k": 0,
+   "lo": 0.0,
+   "n": 210,
+   "value": 0.0
+  },
+  "examples": [],
+  "fallback": {
+   "hi": 0.017964050759283236,
+   "k": 0,
+   "lo": 0.0,
+   "n": 210,
+   "value": 0.0
+  },
+  "median_words": 101.5
+ }
+}
