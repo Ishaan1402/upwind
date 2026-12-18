@@ -4,6 +4,10 @@ Frozen by `python -m backend.bench.confirm freeze`, which writes backend/bench/d
 digest of this file, the cases, both arms' code and prompts, the reviewer prompt and models, and the spend cap.
 Generation and review refuse to run if any of those change.
 
+Status: retired before generation. In a separate run on these cases, arm B's claim gate replaced 151 of 260 answers
+for wind direction, and none of those were wrong directions (fixed in wind.py). The gate was then changed on the
+same answers, so these 260 cases are development data now. A new trial needs new dates and a new freeze.
+
 ## Question
 
 On bad-air hours, does the new pipeline give fewer answers with a material unsupported claim than the current

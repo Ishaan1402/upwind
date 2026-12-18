@@ -79,18 +79,29 @@ def reading_note(observation, short=False):
 
 
 def text_evidence(payload):
-    """Keep FIRMS counts and nearest-cluster evidence, omit the map overlay, and state the AQI's provenance."""
+    """Keep FIRMS counts and nearest-cluster evidence, omit the map overlay, name the wind direction, and state the AQI's provenance."""
     observation = payload.get("observation")
     if isinstance(observation, dict) and reading_note(observation):
         payload = {**payload, "observation": {**observation, "reading": reading_note(observation)}}
     signals = payload.get("signals")
     if not isinstance(signals, list):
         return payload
-    return {**payload, "signals": [
-        {k: v for k, v in item.items() if k != "hotspots"}
-        if isinstance(item, dict) and item.get("id") == "firms_upwind" else item
-        for item in signals
-    ]}
+    return {**payload, "signals": [_text_signal(item) for item in signals]}
+
+
+def _text_signal(item):
+    if not isinstance(item, dict):
+        return item
+    if item.get("id") == "firms_upwind":
+        return {k: v for k, v in item.items() if k != "hotspots"}
+    if item.get("id") == "wind":
+        from backend.bench.wind import compass, wind_angle
+
+        angle = wind_angle({"signals": [item]})
+        if angle is not None:
+            # Name the direction here so the writer doesn't convert degrees itself.
+            return {**item, "from_direction": compass(angle)}
+    return item
 
 
 def generate_fallback_narrative(

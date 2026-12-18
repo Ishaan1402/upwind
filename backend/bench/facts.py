@@ -146,20 +146,30 @@ def check_names(text: str, packet: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def check_directions(text: str, packet: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Fire and place bearings not in the evidence. Wind directions are checked against the weather in wind.py."""
+    from backend.bench.wind import split
+
+    _, text = split(text, packet)
     known = set(re.findall(r"\b(N|NE|E|SE|S|SW|W|NW|NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW)\b", packet_text(packet)))
     known |= {k[-2:] if len(k) == 3 else k for k in known}
     found = []
-    for m in re.finditer(r"\b(north|south)?-?(east|west)\b|\b(north|south)\b", text, re.I):
-        word = m.group(0).lower().replace("-", "")
+    pattern = r"\b(north|south|east|west)-(north|south)(east|west)\b|\b(north|south)?-?(east|west)\b|\b(north|south)\b"
+    for m in re.finditer(pattern, text, re.I):
         tail = text[m.end():m.end() + 12]
-        if tail.lower().startswith((" coast", " side", " wind")):
+        if tail.lower().startswith((" coast", " side")):
             continue
         # Part of a name, such as East Lyme, North Dakota or Lawton North.
         if m.group(0)[0].isupper():
             before = text[max(0, m.start() - 30):m.start()]
             if re.match(r"[\s-]+[A-Z]", tail) or re.search(r"[A-Z][\w'’.-]*\s+$", before):
                 continue
-        if DIRECTIONS.get(word) and DIRECTIONS[word] not in known:
+        if m.group(1):
+            # A sixteen-point name is fine when it or either eight-point half of it is in the evidence.
+            first, second = DIRECTIONS[m.group(1).lower()], DIRECTIONS[(m.group(2) + m.group(3)).lower()]
+            ok = bool({first + second, first, second} & known)
+        else:
+            ok = DIRECTIONS[m.group(0).lower().replace("-", "")] in known
+        if not ok:
             found.append({"check": "direction", "claim": m.group(0), "context": text[max(0, m.start() - 50):m.end() + 20]})
     return found
 
