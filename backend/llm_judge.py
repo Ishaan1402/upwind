@@ -128,7 +128,7 @@ def _completion_kwargs(model: str) -> Dict[str, Any]:
         "response_format": {"type": "json_object"},
         # Reasoning models spend tokens on hidden chain-of-thought; 500 used
         # to truncate the JSON verdict after the Llama → GPT-OSS swap.
-        "max_tokens": 2048,
+        "max_tokens": int(os.getenv("JUDGE_MAX_TOKENS", "2048")),
         "temperature": 0.0,
     }
     if "gpt-oss" in model:
@@ -204,7 +204,8 @@ async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> J
                 if match:
                     verdict = json.loads(match.group(0))
                 else:
-                    raise ValueError("Could not parse JSON response from judge")
+                    finish = getattr(response.choices[0], "finish_reason", None)
+                    raise ValueError(f"Could not parse JSON response from judge (finish={finish}, chars={len(raw_clean)})")
 
             verdict.setdefault("verdict", "unknown")
             grounded, checks = _grounding(verdict)
@@ -232,7 +233,8 @@ async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> J
 
     return JudgeResult(
         verdict="unknown",
-        reasoning=f"Judge unavailable: {type(last_error).__name__} {getattr(last_error, 'status_code', '')}",
+        reasoning=f"Judge unavailable: {type(last_error).__name__} {getattr(last_error, 'status_code', '')}"
+        + (f" {last_error}" if isinstance(last_error, ValueError) else ""),
         hallucinations=[],
         leaked_jargon=[],
     )

@@ -18,6 +18,8 @@ ARMS = {
     "groq-qwen3.8-27b": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", "qwen/qwen3.8-27b"),
     "deepseek-v4-flash": ("https://api.deepseek.com", "DEEPSEEK_API_KEY", "deepseek-v4-flash"),
 }
+# Longer claim lists than the Groq models: 2,048 tokens cut the JSON off.
+MAX_TOKENS = {"deepseek-v4-flash": 6000}
 
 
 def prompt_version() -> str:
@@ -39,9 +41,16 @@ def _arm(name: str):
     saved = (lj.JUDGE_BASE_URL, lj.GROQ_API_KEY, lj.DEFAULT_JUDGE_MODEL, lj.FALLBACK_JUDGE_MODEL)
     lj.JUDGE_BASE_URL, lj.GROQ_API_KEY = base, os.getenv(key_env, "")
     lj.DEFAULT_JUDGE_MODEL, lj.FALLBACK_JUDGE_MODEL = model, ""
+    saved_tokens = os.environ.get("JUDGE_MAX_TOKENS")
+    if name in MAX_TOKENS:
+        os.environ["JUDGE_MAX_TOKENS"] = str(MAX_TOKENS[name])
     try:
         yield lj
     finally:
+        if saved_tokens is None:
+            os.environ.pop("JUDGE_MAX_TOKENS", None)
+        else:
+            os.environ["JUDGE_MAX_TOKENS"] = saved_tokens
         lj.JUDGE_BASE_URL, lj.GROQ_API_KEY, lj.DEFAULT_JUDGE_MODEL, lj.FALLBACK_JUDGE_MODEL = saved
 
 
@@ -70,7 +79,7 @@ async def run_judge(arm: str, items: List[Dict[str, Any]], packets: Dict[str, Di
         append_jsonl(out, {
             "item": it["id"], "arm": arm, "prompt": version, "run": run,
             "model": v.judge_model, "grounded": v.grounded if ok else None, "verdict": v.verdict,
-            "hallucinations": v.hallucinations, "reasoning": v.reasoning[:300],
+            "hallucinations": v.hallucinations, "reasoning": v.reasoning[:300], "error": None if ok else v.reasoning[:300],
             "tokens": v.judge_input_tokens + v.judge_output_tokens,
             "ms": round(1000 * (time.monotonic() - started)),
             "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
