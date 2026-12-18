@@ -137,7 +137,7 @@ def cmd_publish(a):
         examples.append({"id": c.get("zip", ex["id"]), "kind": "source", "result": "; ".join(
             f"{f['field']} {f['reported']} (expected {f['expected']})" for f in ex["findings"]),
             "evidence": {"observation": c["packet"]["observation"], "reference": c.get("source_reference")}})
-    misses = [v for v in cs.read_jsonl(VERDICTS) if v.get("prompt") == r["meta"]["judge_prompt"] and v["item"] in items
+    misses = [v for v in score.first_attempts(cs.read_jsonl(VERDICTS)) if v.get("prompt") == r["meta"]["judge_prompt"] and v["item"] in items
               and items[v["item"]]["label"] in ("supported", "unsupported")
               and v["grounded"] is not None and (items[v["item"]]["label"] == "unsupported") == v["grounded"]]
     for v in misses[:30]:

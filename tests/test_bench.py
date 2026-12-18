@@ -249,3 +249,10 @@ def test_replay_source_invariants_on_matched_inputs():
         assert results[key]["n"] == size
         assert not results[key]["current"], results[key]
     assert results["airnow_hourly_disagreement"]["n"] == 35
+
+
+def test_first_verdict_survives_duplicates_without_rerolling_failures():
+    first = dict(item="i", arm="j", prompt="p", at="2026-12-18T02:00Z", grounded=None)
+    later = dict(first, at="2026-12-18T03:00Z", grounded=True)
+    repeat = dict(later, run=1)
+    assert score.first_attempts([later, first, repeat]) == [first, repeat]

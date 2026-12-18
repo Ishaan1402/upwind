@@ -160,7 +160,17 @@ def agreement(items: List[Dict[str, Any]], verdicts: List[Dict[str, Any]], refer
     return out
 
 
+def first_attempts(verdicts):
+    """Use the earliest recorded attempt for each trial, including unavailable decisions."""
+    first = {}
+    for v in sorted(verdicts, key=lambda row: row.get("at", "")):
+        key = (v["item"], v["arm"], v.get("prompt"), v.get("run", 0))
+        first.setdefault(key, v)
+    return list(first.values())
+
+
 def report(cases, items, verdicts, drafts=None, reference=None, meta=None) -> Dict[str, Any]:
+    verdicts = first_attempts(verdicts)
     all_cases = cases
     cases = [c for c in cases if c.get("ok", True) and c.get("packet")]
     packets = {c["id"]: c["packet"] for c in cases}
