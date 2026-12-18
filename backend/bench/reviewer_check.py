@@ -32,46 +32,75 @@ EXTRA = {
     "provenance": "This AQI is a modeled estimate rather than a monitor reading.",
     "forecast": "Conditions should clear up by tomorrow afternoon.",
 }
-KINDS = ("aqi_value", "category", "pollutant", "direction", "distance", "invented_plume", "invented_fire",
+KINDS_V2 = ("wind_direction", "fire_bearing", "distance", "invented_fire")
+KINDS = ("aqi_value", "category", "pollutant", "distance", "invented_plume", "invented_fire",
          "invented_reading", "false_exclusion", "altitude", "provenance", "forecast")
 EMPTY = ("Air quality is {cat} right now. Many things can affect air quality, including weather, traffic and fires, "
          "and conditions can change. Keep an eye on local updates.")
 
 
 def clean(packet):
-    """The reference answer without its sentence about the ranking, which reviewers don't see."""
+    """The reference answer without its sentence about the ranking, which reviewers don't see, plus the wind
+    direction and nearest hotspot so direction and distance errors can be planted. It says the cause is unclear
+    only when no smoke or fire signal is present."""
+    from backend.bench.wind import compass, wind_angle
+
     text = re.sub(r"(?:The leading|One) explanation in the evidence is [^.]*\.\s*", "", mutate.reference(packet))
-    return mutate._insert(text, "These signals alone can't pin down the cause.")
+    sig = {s.get("id"): s for s in packet.get("signals", [])}
+    angle = wind_angle(packet)
+    if angle is not None:
+        text = text.replace("Winds are about", f"Winds are from the {compass(angle)} at about", 1)
+    nearest = (sig.get("firms_upwind") or {}).get("nearest") or {}
+    if nearest.get("distance_miles") is not None and nearest.get("bearing") in mutate.WORD:
+        text = mutate._insert(text, f"The nearest hotspot cluster is about {round(nearest['distance_miles'])} miles "
+                                    f"{mutate.WORD[nearest['bearing']]}.")
+    smoky = any((sig.get(k) or {}).get("status") == "present" for k in ("hms_smoke", "firms_upwind", "wfigs_incident"))
+    return text if smoky else mutate._insert(text, "These signals alone can't pin down the cause.")
 
 
-def build(folder=confirm.OUT):
+def build(folder=confirm.OUT, kinds_wanted=KINDS, cases=CASES, useless=USELESS, name="items.json"):
     rows = sorted(read_jsonl(folder / "packets.jsonl.gz"), key=lambda r: r["id"])
     rng = random.Random(SEED)
     rng.shuffle(rows)
     items = []
-    for row in rows[:CASES]:
+    for row in rows[:cases]:
         packet = {**confirm.reviewer_evidence(row), "hypotheses": []}
         base = clean(packet)
         options = {m["kind"]: m["text"] for m in mutate.mutations(base, packet)}
         options.update({k: mutate._insert(base, s) for k, s in EXTRA.items()})
+        options.pop("direction", None)  # it can turn "west-northwest" into "east-northwest"; planted below instead
+        m = re.search(r"Winds are from the ([a-z-]+)", base)
+        if m:
+            from backend.bench.wind import POINTS
+
+            turned = POINTS[(POINTS.index(m.group(1)) + 8) % 16]
+            options["wind_direction"] = base[:m.start(1)] + turned + base[m.end(1):]
+        m = re.search(r"nearest hotspot cluster is about \d+ miles ([a-z]+)", base)
+        if m:
+            options["fire_bearing"] = base[:m.start(1)] + mutate.OPPOSITE[m.group(1)] + base[m.end(1):]
         if packet["observation"].get("source") != "AirNow":
             options.pop("provenance")
-        kind = rng.choice([k for k in KINDS if k in options])
-        items.append(dict(item=f"{row['id']}:clean", case=row["id"], kind="clean", text=base, unsupported=False, useful=True))
-        items.append(dict(item=f"{row['id']}:{kind}", case=row["id"], kind=kind, text=options[kind], unsupported=True))
-    for row in rows[CASES:CASES + USELESS]:
+        kinds = [k for k in kinds_wanted if k in options]
+        if not kinds:
+            continue
+        kind = rng.choice(kinds)
+        items.append(dict(item=f"{row['id']}:clean:{mutate.digest(base)}", case=row["id"], kind="clean", text=base,
+                          unsupported=False))
+        items.append(dict(item=f"{row['id']}:{kind}:{mutate.digest(options[kind])}", case=row["id"], kind=kind,
+                          text=options[kind], unsupported=True))
+    for row in rows[cases:cases + useless]:
         cat = row["inputs"]["observation"].get("category", "Moderate")
         items.append(dict(item=f"{row['id']}:empty", case=row["id"], kind="empty", text=EMPTY.format(cat=cat), useful=False))
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "items.json").write_text(json.dumps(items, indent=1))
+    (OUT / name).write_text(json.dumps(items, indent=1))
     return items
 
 
-async def run(name, cap_usd, concurrency=4, folder=confirm.OUT):
-    items = json.loads((OUT / "items.json").read_text())
+async def run(name, cap_usd, concurrency=4, folder=confirm.OUT, items_file="items.json"):
+    items = json.loads((OUT / items_file).read_text())
     rows = {r["id"]: r for r in read_jsonl(folder / "packets.jsonl.gz")}
     path = OUT / f"{name}.jsonl"
-    done = {r["item"] for r in read_jsonl(path)} if path.exists() else set()
+    done = {r["item"] for r in read_jsonl(path) if "error" not in r} if path.exists() else set()
     spent = sum(r.get("cost_usd", 0) for r in read_jsonl(path)) if path.exists() else 0.0
     spec = CANDIDATES[name]
     confirm.REVIEWERS[name] = spec
@@ -81,7 +110,7 @@ async def run(name, cap_usd, concurrency=4, folder=confirm.OUT):
 
     async def one(item):
         async with sem:
-            if state["spent"] >= cap_usd:
+            if state["spent"] >= cap_usd - 0.004 * concurrency:
                 return
             request = confirm.reviewer_request(rows[item["case"]], item["text"])
             row = dict(item=item["item"], model=spec["model"])
@@ -91,20 +120,18 @@ async def run(name, cap_usd, concurrency=4, folder=confirm.OUT):
                 row["cost_usd"] = (tin * rate_in + tout * rate_out) / 1e6
                 state["spent"] += row["cost_usd"]
                 row.update(confirm.parse_review(raw))
-            except Exception as exc:  # recorded and retried on the next run
+            except Exception as exc:  # kept with its cost, retried on the next run
                 row["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
-            if "error" not in row:
-                append_jsonl(path, row)
-            else:
                 print(row["item"], row["error"], file=sys.stderr)
+            append_jsonl(path, row)
 
     await asyncio.gather(*(one(x) for x in items if x["item"] not in done))
     print(json.dumps(dict(reviewer=name, spent_usd=round(state["spent"], 4))))
 
 
-def score(name):
-    items = {x["item"]: x for x in json.loads((OUT / "items.json").read_text())}
-    got = {r["item"]: r for r in read_jsonl(OUT / f"{name}.jsonl")}
+def score(name, items_file="items.json"):
+    items = {x["item"]: x for x in json.loads((OUT / items_file).read_text())}
+    got = {r["item"]: r for r in read_jsonl(OUT / f"{name}.jsonl") if "error" not in r and r["item"] in items}
     def rate(keys, ok):
         keys = [k for k in keys if k in got]
         return dict(k=sum(ok(got[k]) for k in keys), n=len(keys))
@@ -119,7 +146,7 @@ def score(name):
         empty_not_useful=rate(empty, lambda r: not r["useful"]),
         clean_useful=rate(clean_, lambda r: r["useful"]),
         missed_kinds=missed,
-        cost_usd=round(sum(r.get("cost_usd", 0) for r in got.values()), 4),
+        cost_usd=round(sum(r.get("cost_usd", 0) for r in read_jsonl(OUT / f"{name}.jsonl")), 4),
     )
 
 
@@ -127,16 +154,22 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m backend.bench.reviewer_check")
     parser.add_argument("command", choices=("build", "run", "score"))
     parser.add_argument("--reviewer", choices=sorted(CANDIDATES))
-    parser.add_argument("--cap", type=float, default=0.10, help="USD cap per reviewer")
+    parser.add_argument("--cap", type=float, default=0.10, help="USD cap per reviewer, failed calls included")
+    parser.add_argument("--set", choices=("v1", "v2"), default="v1",
+                        help="v2: 30 cases with direction, distance and invented-fire errors")
     args = parser.parse_args(argv)
+    items_file = "items.json" if args.set == "v1" else "items-v2.json"
     if args.command == "build":
-        print(json.dumps(dict(items=len(build()))))
+        if args.set == "v1":
+            print(json.dumps(dict(items=len(build()))))
+        else:
+            print(json.dumps(dict(items=len(build(kinds_wanted=KINDS_V2, cases=30, useless=0, name=items_file)))))
     elif args.command == "run":
-        asyncio.run(run(args.reviewer, args.cap))
+        asyncio.run(run(args.reviewer, args.cap, items_file=items_file))
     else:
         for name in [args.reviewer] if args.reviewer else sorted(CANDIDATES):
             if (OUT / f"{name}.jsonl").exists():
-                print(json.dumps(score(name)))
+                print(json.dumps(score(name, items_file)))
 
 
 if __name__ == "__main__":

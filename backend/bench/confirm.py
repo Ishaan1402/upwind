@@ -684,6 +684,8 @@ def parse_review(raw):
     import re
 
     answer = json.loads(re.sub(r"<think>.*?</think>", "", raw or "", flags=re.DOTALL).strip())
+    if "label" not in answer and len(answer) == 1 and isinstance(next(iter(answer.values())), dict):
+        answer = next(iter(answer.values()))  # gpt-oss sometimes wraps it as {"final": {...}}
     if answer.get("label") not in LABELS or type(answer.get("useful")) is not bool:
         raise ValueError("invalid review")
     issues = answer.get("issues") or []
