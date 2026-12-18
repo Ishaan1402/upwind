@@ -144,7 +144,7 @@ def snapshot(days):
         revision=_release,
         **result,
         runs=[{k: v for k, v in run.items() if k != "cases"} for run in history()[:60]],
-        study=json.loads((BASE / "study.json").read_text()),
+        study=json.loads((BASE / "benchmark.json").read_text()),
     )
 
 

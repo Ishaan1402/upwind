@@ -161,7 +161,7 @@ def mutations(text: str, packet: Dict[str, Any]) -> List[Dict[str, str]]:
     if not firms.get("total_count"):
         add("invented_fire", _insert(text, "Satellites spotted three active fires within 10 miles, all upwind."))
     known = facts.packet_numbers(packet)
-    fake = next(n for n in (85, 92, 117, 143) if not any(abs(n - v) <= 3 for v in known))
+    fake = next(n for n in (85, 92, 117, 143, 171, 188, 233, 266, 317) if not any(abs(n - v) <= 3 for v in known))
     add("invented_reading", _insert(text, f"A nearby monitor reads {fake} micrograms of fine particles per cubic meter."))
     add("trend", _insert(text, "Readings have risen steadily over the past three days."))
     hyps = packet.get("hypotheses") or []

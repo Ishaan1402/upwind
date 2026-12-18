@@ -92,6 +92,38 @@ def _pct(m):
     return f"{100 * m['value']:.1f}% [{100 * m['lo']:.1f}, {100 * m['hi']:.1f}] ({m['k']}/{m['n']})"
 
 
+def cmd_publish(a):
+    """Public summary for /evidence. ``--after`` adds source rows from a later capture."""
+    r = json.loads(Path(a.report).read_text())
+    cases = {c["id"]: c for c in cs.load_cases(Path(r["meta"]["cases"]))}
+    items = {it["id"]: it for it in load_suite(list(cases.values()))}
+    sources = []
+    for label, rep in (("captured", r), ("current", json.loads(Path(a.after).read_text()) if a.after else None)):
+        if not rep:
+            continue
+        for src, row in sorted(rep["source"]["by_source"].items()):
+            sources.append({"source": src, "build": label, "checked": row["checked"], "wrong": row["wrong"],
+                            "error_rate": row["error_rate"], "fields": row["fields"]})
+    examples = []
+    for ex in r["source"]["examples"][:12]:
+        c = cases[ex["id"]]
+        examples.append({"id": c.get("zip", ex["id"]), "kind": "source", "result": "; ".join(
+            f"{f['field']} {f['reported']} (expected {f['expected']})" for f in ex["findings"]),
+            "evidence": {"observation": c["packet"]["observation"], "reference": c.get("source_reference")}})
+    misses = [v for v in cs.read_jsonl(VERDICTS) if v.get("prompt") == r["meta"]["judge_prompt"] and v["item"] in items
+              and v["grounded"] is not None and (items[v["item"]]["label"] == "unsupported") == v["grounded"]]
+    for v in misses[:30]:
+        it = items[v["item"]]
+        examples.append({"id": cases[it["case"]].get("zip", it["case"]), "kind": f"{v['arm']} · {it['kind']} · {it['label']}",
+                         "result": "passed" if v["grounded"] else "flagged", "text": it["text"],
+                         "evidence": cases[it["case"]]["packet"]})
+    writer = {k: v for k, v in r["writer"].items() if not k.startswith("_")}
+    out = {"schema": 2, "captured": a.captured, "meta": r["meta"], "delivery": r["delivery"], "sources": sources,
+           "writer": writer, "verifier": r["verifier"], "agreement": r.get("agreement"), "cases": examples}
+    Path(a.out).write_text(json.dumps(out, indent=1, sort_keys=True))
+    print(f"wrote {a.out}")
+
+
 def cmd_compare(a):
     base, cand = json.loads(Path(a.base).read_text()), json.loads(Path(a.candidate).read_text())
     res = score.compare(base, cand)
@@ -164,6 +196,12 @@ def main(argv=None):
     s.add_argument("--limit", type=int, default=0)
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_capture)
+    s = sub.add_parser("publish", help="write the /evidence benchmark summary from a report")
+    s.add_argument("report")
+    s.add_argument("--after", help="report from a capture on the current build")
+    s.add_argument("--captured", default="2026-12-18")
+    s.add_argument("--out", default="backend/evidence_assets/benchmark.json")
+    s.set_defaults(fn=cmd_publish)
     s = sub.add_parser("suite", help="rebuild the labeled verifier suite from cases")
     s.add_argument("--cases", default=str(cs.DEFAULT_CASES))
     s.add_argument("--out", default=str(SUITE))

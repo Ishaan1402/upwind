@@ -120,6 +120,7 @@ def check_numbers(text: str, packet: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 def check_names(text: str, packet: Dict[str, Any]) -> List[Dict[str, Any]]:
     haystack = packet_text(packet).lower()
+    squashed = haystack.replace(" ", "")
     found = []
     for sent in sentences(text):
         for m in re.finditer(r"(?:(?<=\s)|(?<=^)|(?<=[(\"'“]))([A-Z][\w'’.-]*(?:\s+(?:[A-Z][\w'’.-]*|\d+))*)", sent):
@@ -133,7 +134,8 @@ def check_names(text: str, packet: Dict[str, Any]) -> List[Dict[str, Any]]:
             if not words:
                 continue
             candidate = " ".join(words)
-            if candidate.lower() in haystack or all(w.lower().strip("'’s") in haystack for w in words):
+            if (candidate.lower() in haystack or candidate.lower().replace(" ", "") in squashed
+                    or all(w.lower().strip("'’s") in haystack for w in words)):
                 continue
             state = STATES.get(candidate.lower().strip("'’s"))
             if state and re.search(r"\b" + state + r"\b", packet_text(packet)):
@@ -153,9 +155,11 @@ def check_directions(text: str, packet: Dict[str, Any]) -> List[Dict[str, Any]]:
         tail = text[m.end():m.end() + 12]
         if tail.lower().startswith((" coast", " side", " wind")):
             continue
-        # Part of a place name, such as East Lyme or North Dakota.
-        if m.group(0)[0].isupper() and re.match(r"[\s-]+[A-Z]", tail):
-            continue
+        # Part of a name, such as East Lyme, North Dakota or Lawton North.
+        if m.group(0)[0].isupper():
+            before = text[max(0, m.start() - 30):m.start()]
+            if re.match(r"[\s-]+[A-Z]", tail) or re.search(r"[A-Z][\w'’.-]*\s+$", before):
+                continue
         if DIRECTIONS.get(word) and DIRECTIONS[word] not in known:
             found.append({"check": "direction", "claim": m.group(0), "context": text[max(0, m.start() - 50):m.end() + 20]})
     return found

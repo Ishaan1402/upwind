@@ -487,14 +487,19 @@
       </section>
       <section id="study">
         <div class="row">
-          <h2>Alert verification</h2>
+          <h2>Benchmark</h2>
           <button id="examples">View cases ↗</button>
         </div>
         <div id="context"></div>
+        <h3>Source</h3>
+        <div id="sources"></div>
+        <h3>Answers</h3>
+        <div id="answers"></div>
+        <h3>Verifier</h3>
         <div id="matrix"></div>
         <details id="method">
-          <summary>Method</summary>
-          <div id="protocol"></div>
+          <summary>Recall by error type</summary>
+          <div id="kinds"></div>
         </details>
       </section>
     </main>
@@ -797,81 +802,83 @@
       }
       function research() {
         const s = data.study;
-        const bad = s.cases.filter((c) =>
-          ["explicit_contradiction", "unsupported_absence"].includes(c.review),
-        );
-        const good = s.cases.filter((c) => c.review === "supported");
-        const n = bad.length + good.length;
+        if (!s || !s.verifier) return;
+        const pct = (m) =>
+          !m || m.value == null
+            ? "—"
+            : (100 * m.value).toFixed(1) +
+              "% <span class=\"meta\">" +
+              (100 * m.lo).toFixed(0) +
+              "–" +
+              (100 * m.hi).toFixed(0) +
+              "</span>";
+        const frac = (m) => (m && m.n ? m.k + "/" + m.n : "—");
         $("context").textContent =
-          "Offline · NWS alerts · " +
-          n +
-          " agent labels · " +
-          (s.cases.length - n) +
-          " ambiguous";
-        const row = (title, items, expected) =>
-          "<tr><td>" +
-          title +
-          "</td>" +
-          ["v1", "v2"]
-            .map((k) =>
-              ["fail", "pass"]
-                .map((v) => {
-                  const count = items.filter((c) => c[k] === v).length;
-                  return (
-                    '<td class="' +
-                    (count && v !== expected ? "bad" : "") +
-                    '">' +
-                    count +
-                    "</td>"
-                  );
-                })
-                .join(""),
-            )
-            .join("") +
-          "</tr>";
-        $("matrix").innerHTML =
-          '<table aria-label="Confusion matrices for alert claims"><thead><tr><th></th><th colspan="2" scope="colgroup">v1 · Original</th><th colspan="2" scope="colgroup">v2 · Alert rule</th></tr><tr><th>Review</th><th>Flagged</th><th>Passed</th><th>Flagged</th><th>Passed</th></tr></thead><tbody>' +
-          row("Unsupported", bad, "fail") +
-          row("Supported", good, "pass") +
-          "</tbody></table>";
-        $("protocol").innerHTML =
-          "<p>8 unmodified captures, 8 simulated outages, 8 simulated expirations. All " +
-          bad.length +
-          ' unsupported claims came from simulations. One agent reviewed the alert claims before seeing the verdicts. No human validation.</p><p>v1 used rules and Qwen. v2 added an alert consistency check to the same decisions. Both used the pilot schema.</p><p class="meta">Inputs ' +
-          esc(s.versions["lock.json"]) +
-          " · rule " +
-          esc(s.versions["guard.py"]) +
-          "</p>";
+          s.delivery.cases +
+          " ZIPs · captured " +
+          s.captured +
+          " · writer " +
+          s.meta.writer +
+          " · judge prompt " +
+          s.meta.judge_prompt;
+        $("sources").innerHTML = table(
+          ["Source", "Build", "Checked", "Wrong", "Rate"],
+          s.sources.map((r) => [
+            esc(r.source),
+            esc(r.build),
+            r.checked,
+            r.wrong,
+            pct(r.error_rate),
+          ]),
+        );
+        const w = s.writer;
+        $("answers").innerHTML = table(
+          ["Answers", "Fallback", "Wrong checked claim", "Median words"],
+          [[w.answers, frac(w.fallback), pct(w.checked_claim_errors), w.median_words ?? "—"]],
+        );
+        const arms = Object.entries(s.verifier).filter(([, m]) => m.n);
+        $("matrix").innerHTML = table(
+          ["Verifier", "TP", "FN", "FP", "TN", "Precision", "Recall", "Specificity", "F1", "Neutral edits", "Repeat"],
+          arms.map(([arm, m]) => [
+            esc(arm),
+            m.tp,
+            m.fn,
+            m.fp,
+            m.tn,
+            pct(m.precision),
+            pct(m.recall),
+            pct(m.specificity),
+            m.f1 == null
+              ? "—"
+              : m.f1.toFixed(3) +
+                (m.f1_ci && m.f1_ci[0] != null
+                  ? ' <span class="meta">' + m.f1_ci[0].toFixed(2) + "–" + m.f1_ci[1].toFixed(2) + "</span>"
+                  : ""),
+            frac(m.invariance),
+            frac(m.repeat_agreement),
+          ]),
+        );
+        const kinds = [...new Set(arms.flatMap(([, m]) => Object.keys(m.recall_by_kind)))].sort();
+        $("kinds").innerHTML = table(
+          ["Error", ...arms.map(([a]) => esc(a))],
+          kinds.map((k) => [esc(k.replaceAll("_", " ")), ...arms.map(([, m]) => frac(m.recall_by_kind[k]))]),
+        );
         $("examples").onclick = () =>
           openPanel(
-            "Alert claims",
+            "Cases",
             s.cases
               .map(
                 (c) =>
                   "<details><summary>" +
-                  String(c.id + 1).padStart(2, "0") +
+                  esc(c.id) +
                   " · " +
-                  esc(c.variant) +
-                  " · " +
-                  esc(c.review.replaceAll("_", " ")) +
-                  "</summary><p>v1 · " +
-                  esc(c.v1) +
-                  " &nbsp; v2 · " +
-                  esc(c.v2) +
-                  "</p><blockquote>" +
-                  esc(c.text) +
-                  "</blockquote><pre>" +
-                  esc(
-                    JSON.stringify(
-                      {
-                        status: c.state,
-                        assessment: c.as_of,
-                        expiry: c.report_expiry,
-                      },
-                      null,
-                      2,
-                    ),
-                  ) +
+                  esc(c.kind) +
+                  "</summary><p>" +
+                  esc(c.result) +
+                  "</p>" +
+                  (c.text ? "<blockquote>" + esc(c.text) + "</blockquote>" : "") +
+                  "<h3>Input evidence</h3><pre>" +
+                  esc(JSON.stringify(c.evidence, null, 2)) +
                   "</pre></details>",
               )
               .join(""),
