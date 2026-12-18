@@ -56,9 +56,17 @@ def test_fallback_names_provenance_and_does_not_overstate_cause():
     weak = [{"id": "urban_industrial_pm", "title": "Localized Urban / Industrial PM", "confidence": "medium", "support": []}]
     none = [{"id": "wildfire_smoke", "title": "Wildfire Smoke", "confidence": "low", "support": ["x"]}]
     text = generate_fallback_narrative(LOC, obs, [], weak, [])
-    assert "modeled estimate" in text and "not confirmed" in text and "most likely" not in text
+    assert "modeled estimate" in text and "a guess rather than a finding" in text and "most likely" not in text
+    # Urban sources rank first by elimination, so even high confidence is not stated as a finding.
+    text = generate_fallback_narrative(LOC, obs, [], [{**weak[0], "confidence": "high"}], [])
+    assert "a guess rather than a finding" in text and "points to" not in text
     text = generate_fallback_narrative(LOC, obs, [], none, [])
     assert "can't pin down the cause" in text and "wildfire" not in text.lower()
+    smoke = [{"id": "wildfire_smoke", "title": "Wildfire Smoke Transport", "confidence": "medium",
+              "support": ["Detected 3 NASA FIRMS hotspots upwind (12 mi W)", "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 120)"]}]
+    text = generate_fallback_narrative(LOC, {**obs, "primary_pollutant": "PM10"}, [], smoke, [])
+    assert "Wildfire smoke is possible but not confirmed" in text and "satellite fire tracking" in text
+    assert "dust" not in text and "Surface PM" not in text
 
 
 def test_system_prompt_has_no_invented_fire_size_rule():

@@ -104,6 +104,14 @@ def _text_signal(item):
     return item
 
 
+FALLBACK_CAUSES = {
+    "wildfire_smoke": "wildfire smoke",
+    "ozone_episode": "ozone forming in heat and sunlight",
+    "windblown_dust": "windblown dust",
+    "winter_stagnation": "pollution trapped near the ground by calm, cold air",
+}
+
+
 def generate_fallback_narrative(
     location: Dict[str, Any],
     observation: Dict[str, Any],
@@ -126,24 +134,31 @@ def generate_fallback_narrative(
         return text
 
     top_h = hypotheses[0] if hypotheses else None
-    pollutant_desc = "coarse dust particulate (PM10)" if pollutant == "PM10" else ("fine particulate pollution (PM2.5)" if "PM" in pollutant else pollutant)
+    pollutant_desc = "coarse particles (PM10)" if pollutant == "PM10" else ("fine particles (PM2.5)" if "PM" in pollutant else pollutant)
     text = f"Air quality in {loc_name} is currently {category} (AQI {aqi_val}), with {pollutant_desc} as the primary reporting pollutant. {reading} "
 
     if top_h and top_h.get("confidence") == "low":
         top_h = None
         text += "The available data can't pin down the cause. "
+    elif top_h and top_h.get("id") == "urban_industrial_pm":
+        # Ranked first by elimination, not by a signal of its own.
+        text += "No fire, dust or stagnation signal explains it, so local or regional sources are a guess rather than a finding. "
     elif top_h:
-        lead = "The most likely cause is" if top_h["confidence"] == "high" else "A possible cause, not confirmed, is"
-        text += f"{lead} {top_h['title'].lower()}. "
-        if top_h["support"]:
-            clean_support = [
-                s.replace("Dense atmospheric column particle plume detected", "Thick overhead smoke plume detected")
-                 .replace("AOD", "particle density")
-                 .replace("NASA FIRMS", "satellite fire tracking")
-                 .replace("FIRMS", "satellite fire tracking")
-                for s in top_h["support"]
-            ]
-            text += "Key observations: " + "; ".join(clean_support) + ". "
+        cause = FALLBACK_CAUSES.get(top_h.get("id"), top_h["title"].lower())
+        if top_h["confidence"] == "high":
+            text += f"The evidence points to {cause}. "
+        else:
+            text += f"{cause[0].upper() + cause[1:]} is possible but not confirmed. "
+        support = [
+            s.replace("Dense atmospheric column particle plume detected", "Thick overhead smoke plume detected")
+             .replace("AOD", "particle density")
+             .replace("NASA FIRMS", "satellite fire tracking")
+             .replace("FIRMS", "satellite fire tracking")
+            for s in top_h["support"]
+            if not s.startswith("Surface PM")
+        ]
+        if support:
+            text += "Key observations: " + "; ".join(support) + ". "
     elif not hypotheses:
         text += "No strong attribution signals were identified. "
 
