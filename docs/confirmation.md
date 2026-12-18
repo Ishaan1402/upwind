@@ -45,7 +45,7 @@ arms the net difference shrinks, so a null result here is inconclusive, not evid
 - Rubric v2 (below), frozen with this file.
 - Two blind reviewers that wrote neither arm, from different model families. They see the packet and one answer,
   never the arm, the other answer, a judge verdict or the rule flags. Disagreements go to a third blind reviewer.
-- These labels measure agreement with the rubric, not truth. Human calibration: OPEN, see below.
+- These labels measure agreement with the rubric, not truth. A human check of 80 answers calibrates them (below).
 - The production judge and the rules are graded as verifiers on the same answers, never used as the label.
 
 ### Rubric v2
@@ -86,7 +86,18 @@ is, with no retuning on these cases.
 
 ## Human calibration
 
+Decided 2026-12-18: model reviewers plus a human check.
+
 LLM agreement only shows that two models read the rubric the same way. To report accuracy to a human standard, one
-person who did not build Upwind labels a stratified sample: every three-way disagreement plus a random draw of
-agreed S and agreed U answers, 80 answers in total. That gives each class's agreement rate within about 0.15 at 95%
-confidence. Without it, results are reported as "agreement with blind model reviewers".
+person who did not build Upwind and did not write either arm labels 80 answers with rubric v2. They see the packet
+and one answer, never the arm, the other answer, the model labels or any verdict.
+
+- Sample, drawn with the seed in the lock after the model labels are frozen and before arms are unblinded: up to 30
+  answers where the model reviewers disagreed (all of them if fewer), then agreed U and agreed S answers in equal
+  numbers to reach 80. Both strata, both arms.
+- Report: agreement of the consensus label with the human label for each class, with Wilson intervals (about 0.15
+  wide at 25 per class), and the consensus label's precision and recall against the human, reweighted to the full
+  set.
+- The human labels do not change the trial labels or the primary result. If consensus agreement with the human is
+  below 0.80 in either class, the trial is reported as agreement with model reviewers only, not accuracy.
+- Effort: about 90 minutes in one sitting, from a sheet with one answer per row.
