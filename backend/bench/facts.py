@@ -1,9 +1,8 @@
 """Deterministic checks of an answer against its evidence packet.
 
-Each check covers one kind of claim whose truth is fully decided by the
-packet: numbers, proper names, directions, the AQI category and the lead
-pollutant. A finding is exact. A clean result only means none of these
-claims is wrong; other claims are left to the judge.
+Rules flag selected mismatches in numbers, names, directions, category,
+pollutant and alert status. They can miss incorrect relationships and
+paraphrases. A clean result means only that no rule fired.
 """
 
 import re

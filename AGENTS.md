@@ -1,14 +1,11 @@
-# Notes for agents
+# Benchmark checks
 
-Before and after a change to data sources, scoring, the writer prompt or the judge, run the benchmark and compare. See `docs/benchmark.md`.
+Read [docs/benchmark.md](docs/benchmark.md) before changing a feed, ranking, writer or verifier.
 
-```
-python -m backend.bench score --out /tmp/base.json
-# make the change
-python -m backend.bench score --out /tmp/cand.json        # add --drafts after `write` for writer changes
-python -m backend.bench compare /tmp/base.json /tmp/cand.json
-```
+- Run `python -m backend.bench.replay` for source selection changes.
+- Run `python -m backend.bench score --out base.json` before editing rules and repeat with a new output file afterwards.
+- Use fresh drafts for writer changes, fresh verdicts for judge changes and fresh evidence for ranking changes. Keep frozen inputs unchanged during a comparison.
+- Compare reports with `python -m backend.bench compare base.json candidate.json`. Incomplete or mismatched inputs can also cause a nonzero exit.
+- Run `python -m pytest tests/ -q` before submitting.
 
-A non-zero exit from `compare` means a metric got worse beyond its uncertainty. Do not edit `backend/bench/data/` to make a comparison pass. Add new cases with `capture` and rebuild the suite with `suite` in a separate commit.
-
-Tests: `pytest -q`. Network calls need keys in `.env` (see `.env.example`).
+Network benchmarks consume provider quota. Keep credentials and all live user data out of fixtures.

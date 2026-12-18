@@ -455,7 +455,7 @@
         <div id="sources"></div>
         <h3>Answers</h3>
         <div id="answers"></div>
-        <h3>Verifier</h3>
+        <h3>Verifier · controlled cases</h3>
         <div id="verifier"></div>
         <details id="method">
           <summary>Recall by error type</summary>
@@ -657,9 +657,9 @@
                 "Grounded",
                 "Pairs",
                 "Writer p50",
-                "Wrong claims",
+                "Rule flags",
                 "Flagged",
-                "Judge F1",
+                "Control F1",
                 "Commit",
                 "",
               ],
@@ -798,30 +798,29 @@
           " · judge prompt " +
           s.meta.judge_prompt;
         $("sources").innerHTML = table(
-          ["Source", "Build", "Checked", "Reference", "AQI", "Primary", "Map", "Any"],
+          ["Source", "Capture", "Cases", "AQI gaps", "Lead mismatch", "Map conflicts", "Reference disagreements"],
           s.sources.map((r) => [
             esc(r.source),
             esc(r.build),
             r.checked,
-            r.referenced ?? "—",
-            r.fields.aqi || 0,
-            r.fields.primary_pollutant || 0,
-            r.source === "AirNow" ? r.fields.pollutant_map || 0 : "—",
-            pct(r.error_rate),
+            r.referenced ? (r.fields.aqi || 0) + "/" + r.referenced : "—",
+            r.referenced ? (r.fields.primary_pollutant || 0) + "/" + r.referenced : "—",
+            r.maps_checked ? (r.fields.pollutant_map || 0) + "/" + r.maps_checked : "—",
+            r.referenced ? r.disagreements + "/" + r.referenced : "—",
           ]),
         );
         const w = s.writer;
         $("answers").innerHTML = table(
-          ["Answers", "Fallback", "Wrong checked claim", "Median words"],
-          [[w.answers, frac(w.fallback), pct(w.checked_claim_errors), w.median_words ?? "—"]],
+          ["Answers", "Fallback", "Rule flags", "Median words", "Local p95"],
+          [[w.answers, frac(w.fallback), pct(w.checked_claim_errors), w.median_words ?? "—", s.delivery.complete_ms.n >= 200 ? ms(Math.round(s.delivery.complete_ms.p95)) : "—"]],
         );
         const judged = Object.entries(w.judged || {});
         if (judged.length)
           $("answers").innerHTML += table(
-            ["Judge", "Real answers flagged", "κ vs review", "Review n"],
+            ["Judge", "Drafts flagged", "Agent issues caught", "Agent-supported drafts flagged", "κ vs agent", "Review n"],
             judged.map(([arm, j]) => {
               const a = (s.agreement || {})[arm] || {};
-              return [esc(arm), pct(j.flagged), a.kappa == null ? "—" : a.kappa.toFixed(2), a.n || "—"];
+              return [esc(arm), pct(j.flagged), a.n ? frac(a.recall) : "—", a.n ? a.fp + "/" + (a.fp + a.tn) : "—", a.kappa == null ? "—" : a.kappa.toFixed(2), a.n || "—"];
             }),
           );
         const arms = Object.entries(s.verifier).filter(([, m]) => m.n);
@@ -832,8 +831,8 @@
             esc(arm),
             m.tp,
             m.fn,
-            m.fp,
-            m.tn,
+            neg(m) ? m.fp : "—",
+            neg(m) ? m.tn : "—",
             neg(m) ? pct(m.precision) : "—",
             pct(m.recall),
             pct(m.specificity),

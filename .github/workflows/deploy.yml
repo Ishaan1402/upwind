@@ -104,8 +104,8 @@ jobs:
           python -m backend.bench score --out base.json
           python -m backend.bench write --concurrency 6 --out drafts.jsonl
           python -m backend.bench judge --arm deepseek-v4-flash --drafts drafts.jsonl --concurrency 6 --pause 0 --budget 4000000 --out replay-verdicts.jsonl
-          python -m backend.bench score --drafts drafts.jsonl --verdicts backend/bench/data/verdicts-v1.jsonl replay-verdicts.jsonl --out candidate.json
-          python -m backend.bench compare base.json candidate.json
+          python -m backend.bench score --drafts drafts.jsonl --verdicts replay-verdicts.jsonl --out candidate.json
+          python -m backend.bench compare base.json candidate.json --require-judge deepseek-v4-flash
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -137,7 +137,8 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          GATE_STATUS: ${{ needs.quality.result }}
+          GATE_STATUS: ${{ needs.quality.result == 'success' && needs.benchmark.result || needs.quality.result }}
+          BENCH_STATUS: ${{ needs.benchmark.result }}
           RUN_KIND: release
         run: bash scripts/publish_evidence.sh
 

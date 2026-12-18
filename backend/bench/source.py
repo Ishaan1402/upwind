@@ -134,7 +134,7 @@ def check_case(case: Dict[str, Any]) -> List[Dict[str, Any]]:
     ref = case.get("source_reference") or (reference_from_raw(case) if obs.get("source") == "Open-Meteo" else None)
     if obs.get("source") == "Open-Meteo" and ref:
         expected = leader(ref["sub_index"])
-        if expected and _norm(obs.get("primary_pollutant")) != expected:
+        if expected and ref["sub_index"].get(_norm(obs.get("primary_pollutant"))) != ref["sub_index"][expected]:
             found.append({"field": "primary_pollutant", "source": "Open-Meteo", "reported": obs.get("primary_pollutant"),
                           "expected": expected, "basis": "provider sub-indices at the same hour"})
         if ref.get("aqi") is not None and obs.get("aqi") != ref["aqi"]:
@@ -148,7 +148,7 @@ def check_case(case: Dict[str, Any]) -> List[Dict[str, Any]]:
                 _category(obs["aqi"]) != _category(ref["aqi"]) or abs(obs["aqi"] - ref["aqi"]) > 10):
             found.append({"field": "aqi", "source": "AirNow", "reported": obs.get("aqi"), "expected": ref["aqi"],
                           "basis": ref.get("basis", "independent hourly file")})
-        if expected and _norm(obs.get("primary_pollutant")) != expected:
+        if expected and ref["sub_index"].get(_norm(obs.get("primary_pollutant"))) != ref["sub_index"][expected]:
             found.append({"field": "primary_pollutant", "source": "AirNow", "reported": obs.get("primary_pollutant"),
                           "expected": expected, "basis": ref.get("basis", "independent hourly file")})
     if obs.get("source") == "AirNow":
@@ -158,7 +158,7 @@ def check_case(case: Dict[str, Any]) -> List[Dict[str, Any]]:
                 found.append({"field": "pollutant_map", "source": "AirNow", "reported": obs.get("aqi"), "expected": max(pol.values()),
                               "basis": "largest sub-index in the reported pollutant map"})
             expected = leader(pol)
-            if expected and _norm(obs.get("primary_pollutant")) != expected and max(pol.values()) == obs.get("aqi"):
+            if expected and pol.get(_norm(obs.get("primary_pollutant"))) != pol[expected] and max(pol.values()) == obs.get("aqi"):
                 found.append({"field": "pollutant_map", "source": "AirNow", "reported": obs.get("primary_pollutant"),
                               "expected": expected, "basis": "largest sub-index in the reported pollutant map"})
     return found
@@ -173,7 +173,7 @@ def summarize(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
         src = c["packet"]["observation"].get("source") or "unknown"
         row = by_source.setdefault(src, {"cases": 0, "checked": 0, "wrong": 0, "fields": {}})
         row["cases"] += 1
-        checkable = src == "AirNow" or (src == "Open-Meteo" and (c.get("source_reference") or reference_from_raw(c)))
+        checkable = (src == "AirNow" and bool(c["packet"]["observation"].get("pollutants") or c.get("source_reference"))) or (src == "Open-Meteo" and (c.get("source_reference") or reference_from_raw(c)))
         if not checkable:
             continue
         row["checked"] += 1
@@ -182,6 +182,10 @@ def summarize(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
         if ref and ref.get("aqi") is not None and obs.get("aqi") is not None:
             row.setdefault("_gaps", []).append(abs(obs["aqi"] - ref["aqi"]))
         f = check_case(c)
+        if src == "AirNow" and any(v is not None for v in (obs.get("pollutants") or {}).values()):
+            row["maps_checked"] = row.get("maps_checked", 0) + 1
+        if any(x["field"] != "pollutant_map" for x in f):
+            row["disagreements"] = row.get("disagreements", 0) + 1
         if f:
             row["wrong"] += 1
             examples.append({"id": c["id"], "zip": c.get("zip"), "findings": f})

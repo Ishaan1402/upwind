@@ -27,3 +27,16 @@
 44689	S	The registry, direction and particle interpretation match the packet. Surface impact is qualified.
 03897	U	A monitor search with explicit key or coverage uncertainty becomes a claim that no local monitor exists.
 24034	S	Hotspot direction, distance, the incident, cold air and potential trapping match the packet.
+75942	S	The overhead plume, registered incident and qualified aloft inference are present in the packet. Its PM inference comes from the scorer.
+84244	A	The feeds contain separate negative dust reports but the wording may attribute them to the fire trackers.
+38124	S	Upwind detections, state and the qualified aloft hypothesis match the packet.
+35615	S	Location and size of the highlighted cluster, distant incident and uncertainty match the packet.
+22405	U	It says there is no plume analysis. The analysis returned no smoke features.
+84061	S	The cold, calm and low-confidence trapping interpretation matches the packet.
+44222	S	The unusual daily reading, southern cluster, registry fire and qualified leading mechanism match the packet.
+62289	S	Four detections in the western cluster, qualified news mention and aloft hypothesis match the packet.
+58436	U	The wording excludes any ground effect when the evidence only supports a qualified hypothesis.
+89044	A	Only the strongest cluster has a specific bearing and distance but the supplied hypothesis attaches these to the count.
+29731	U	It says there is no plume analysis. The feed is available with zero features.
+53122	U	The dust alert query and smoke map cannot establish an absence of active smoke alerts.
+92654	A	The stated bearing and distance apply to the highlighted cluster and the hypothesis attaches them to the full count.

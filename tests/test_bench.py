@@ -169,3 +169,83 @@ def test_state_names_starting_or_ending_in_s():
     packet = json.loads(json.dumps(PACKET))
     packet["signals"][2]["incident"]["state"] = "SD"
     assert facts.check("A registry lists a fire in South Dakota.", packet) == []
+
+
+def test_fixed_verifier_sample_pairs_one_edit_with_each_clean_reference():
+    from collections import Counter
+    from backend.bench.__main__ import load_suite
+    from backend.bench.cases import load_cases
+
+    items = load_suite(load_cases())
+    chosen = score.paired_controls(items, 150)
+    assert chosen == score.paired_controls(list(reversed(items)), 150)
+    assert Counter(it["label"] for it in chosen) == {"supported": 75, "unsupported": 75}
+    assert len(set(it["case"] for it in chosen)) == 75
+    assert all(it["base"] == "reference" for it in chosen)
+
+
+def test_positive_only_judge_has_no_f1_or_precision():
+    item = dict(id="test", case="c", base="reference", kind="alert", text="x", label="unsupported")
+    result = score.verifier([item], [dict(item="test", arm="test", grounded=False)], {"c": PACKET})["test"]
+    assert result["recall"]["value"] == 1
+    assert result["f1"] is None and result["precision"]["value"] is None
+    assert result["accuracy"]["value"] is None
+
+
+def test_reject_stale_rewrites_and_empty_drafts(tmp_path):
+    import pytest
+    from backend.bench.__main__ import valid_drafts
+    file = tmp_path / "rewrite.jsonl"
+    with pytest.raises(ValueError):
+        valid_drafts(file, {"a": PACKET})
+    file.write_text(json.dumps(dict(case="a", writer="v1", draft="text", fallback=False,
+                                    packet_hash=mutate.digest(PACKET))))
+    assert valid_drafts(file, {"a": PACKET})["a"]["draft"] == "text"
+    with pytest.raises(ValueError):
+        valid_drafts(file, {"a": {"signals": []}})
+
+
+def test_failed_lookups_and_missing_answers_are_visible():
+    rows = [dict(id="a", ok=True, draft="x", fallback=True, packet=PACKET),
+            dict(id="b", ok=False, timing={})]
+    current = score.report(rows, [], [])
+    assert current["delivery"]["completed"]["value"] == 0.5
+    assert current["delivery"]["fallback"]["value"] == 1
+    assert score.compare(current, current)["regressed"]
+
+
+def test_do_not_compare_different_inputs_or_missing_answers():
+    from copy import deepcopy
+    rows = [dict(id="a", ok=True, draft="x", fallback=False, packet=PACKET)]
+    base = score.report(rows, [], [])
+    assert not score.compare(base, base)["regressed"]
+    changed = deepcopy(base)
+    changed["packet_ids"]["a"] = "changed"
+    assert score.compare(base, changed)["regressed"]
+    assert score.compare(base, score.report(rows, [], [], drafts={}))["regressed"]
+
+
+def test_neutral_edits_preserve_even_the_last_claim():
+    draft = "Good air.\n\nThere is wildfire smoke on the ground."
+    assert all(edit["text"].startswith(draft) for edit in mutate.neutral_edits(draft))
+
+
+def test_source_ties_and_reference_coverage():
+    obs = dict(source="AirNow", aqi=51, primary_pollutant="OZONE", pollutants={"PM2.5": 51, "OZONE": 51})
+    case = {"id": "x", "packet": {"observation": obs}}
+    assert source.check_case(case) == []
+    s = source.summarize([case])["by_source"]["AirNow"]
+    assert s["maps_checked"] == 1 and s["referenced"] == 0
+    case["source_reference"] = {"aqi": 40, "sub_index": {"PM2.5": 40, "O3": 40}}
+    s = source.summarize([case])["by_source"]["AirNow"]
+    assert s["disagreements"] == 1 and s["fields"] == {"aqi": 1}
+
+
+def test_replay_source_invariants_on_matched_inputs():
+    from backend.bench.replay import replay
+
+    results = replay()
+    for key, size in (("airnow_map", 36), ("openmeteo_lead_initial", 82), ("openmeteo_lead_followup", 24)):
+        assert results[key]["n"] == size
+        assert not results[key]["current"], results[key]
+    assert results["airnow_hourly_disagreement"]["n"] == 35

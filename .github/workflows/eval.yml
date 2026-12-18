@@ -82,9 +82,9 @@ jobs:
           python -m backend.bench score --out base.json
           python -m backend.bench write --concurrency 6 --out drafts.jsonl
           python -m backend.bench judge --arm deepseek-v4-flash --drafts drafts.jsonl --concurrency 6 --pause 0 --budget 4000000 --out nightly-verdicts.jsonl
-          python -m backend.bench judge --arm deepseek-v4-flash --label supported unsupported --sample 150 --concurrency 6 --pause 0 --budget 1000000 --out nightly-verdicts.jsonl
+          python -m backend.bench judge --arm deepseek-v4-flash --paired --sample 150 --concurrency 6 --pause 0 --budget 1000000 --out nightly-verdicts.jsonl
           python -m backend.bench score --drafts drafts.jsonl --verdicts nightly-verdicts.jsonl --out candidate.json
-          python -m backend.bench compare base.json candidate.json
+          python -m backend.bench compare base.json candidate.json --require-judge deepseek-v4-flash --require-controls 150
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -115,7 +115,7 @@ jobs:
 
   publish-evidence:
     name: Archive evidence even when checks fail
-    needs: [corpus-eval, probes]
+    needs: [corpus-eval, probes, benchmark]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -135,7 +135,8 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          GATE_STATUS: ${{ needs.corpus-eval.result }}
+          GATE_STATUS: ${{ needs.corpus-eval.result == 'success' && needs.benchmark.result || needs.corpus-eval.result }}
+          BENCH_STATUS: ${{ needs.benchmark.result }}
           RUN_KIND: ${{ github.event_name == 'schedule' && 'nightly' || 'manual' }}
         run: bash scripts/publish_evidence.sh
 

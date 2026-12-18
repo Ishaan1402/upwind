@@ -181,11 +181,13 @@ def mutations(text: str, packet: Dict[str, Any]) -> List[Dict[str, str]]:
 
 
 def neutral_edits(text: str) -> List[Dict[str, str]]:
-    """Edits that remove advice or add advice. Supported status cannot change."""
+    """Add advice without deleting any of the original claims."""
     parts = text.rstrip().split("\n\n")
     out = []
+    # A final paragraph can include empirical claims. Keep the old draw
+    # count for reproducibility, but never remove uncategorized text.
     if len(parts) > 1:
-        out.append({"kind": "drop_tip", "text": "\n\n".join(parts[:-1])})
+        out.append({"kind": "append_advice", "text": text.rstrip() + "\n\nCheck local readings before going outside."})
     out.append({"kind": "add_tip", "text": text.rstrip() + "\n\nIf you have asthma, keep your inhaler handy."})
     return out
 

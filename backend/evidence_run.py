@@ -161,7 +161,8 @@ def make(root, run_id, attempt, sha, kind, status, at):
         else "incomplete"
         if not complete or any(c["issue"] == "unjudged" for c in cases)
         else "failed",
-        errors=summary.get("errors", [])
+        errors=(summary.get("errors", []) + (["Benchmark " + os.environ["BENCH_STATUS"]]
+                if os.getenv("BENCH_STATUS") not in (None, "success") else []))
         or ([] if passed else ["Workflow or artifact incomplete"]),
         grounded=summary.get("grounded"),
         pairs=correct_pairs if complete else None,

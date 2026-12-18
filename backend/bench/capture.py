@@ -79,14 +79,14 @@ async def _one(client, z: str, st: str, text_evidence) -> Dict[str, Any]:
                     if not line.startswith("data: "):
                         continue
                     frame = json.loads(line[6:])
-                    if event == "signals_ready":
+                    if event == "signals_ready" and frame.get("coverage") == d.get("coverage"):
                         r["packet"] = text_evidence(dict(location=loc, observation=obs, **{k: frame[k] for k in ("signals", "hypotheses", "open_questions")}))
                     if event == "llm_token" and frame.get("token", "").strip():
                         r["timing"].setdefault("first_ms", ms())
                     if event == "error":
                         return r
                     if event == "complete":
-                        if "packet" not in r or not frame.get("narrative", "").strip():
+                        if "packet" not in r or not frame.get("narrative", "").strip() or type(frame.get("fallback_used")) is not bool:
                             return r
                         r.update(ok=True, stage="complete", fallback=bool(frame.get("fallback_used")), draft=frame["narrative"])
                         r["timing"].update(total_ms=ms(), server_ms=frame.get("completion_ms"))
@@ -103,6 +103,12 @@ async def capture(out: Path, zips: List[List[str]], port: int = 18785, openaq_pe
     os.environ.setdefault("RATE_LIMIT_WHY_PER_HOUR", "100000")
     os.environ.setdefault("OBSERVATION_TOKEN_SECRET", secrets.token_hex(32))
     os.environ["GROQ_API_KEY"] = ""  # no background judging during capture
+    # Use a fresh local cache for each CLI invocation, never a developer's DB.
+    import tempfile
+    from backend import db
+    run_dir = tempfile.TemporaryDirectory(prefix="upwind-capture-")
+    previous_db = db.DB_PATH
+    db.DB_PATH = str(Path(run_dir.name) / "capture.db")
     from backend.llm import text_evidence
     from backend.main import app
 
@@ -138,7 +144,7 @@ async def capture(out: Path, zips: List[List[str]], port: int = 18785, openaq_pe
             await task
         await asyncio.sleep(0.05)
     try:
-        async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", headers={"X-Upwind-Probe": "benchmark"}, timeout=38) as c:
+        async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", headers={"X-Upwind-Probe": "scheduled-v1"}, timeout=38) as c:
             for i, (z, st) in enumerate(zips, 1):
                 if z in done:
                     continue
@@ -163,3 +169,6 @@ async def capture(out: Path, zips: List[List[str]], port: int = 18785, openaq_pe
     finally:
         server.should_exit = True
         await task
+        httpx.AsyncClient.send = send
+        db.DB_PATH = previous_db
+        run_dir.cleanup()

@@ -57,11 +57,26 @@ def cmd_suite(a):
     print(f"{len(items)} items -> {a.out}")
 
 
+def valid_drafts(path, packets):
+    rows = {}
+    for d in cs.read_jsonl(Path(path)):
+        cid = d["case"]
+        if cid in rows or cid not in packets or d.get("packet_hash") != mutate.digest(packets[cid]):
+            raise ValueError("duplicate, unknown or stale draft for " + cid)
+        if not d.get("draft", "").strip() or type(d.get("fallback")) is not bool:
+            raise ValueError("missing draft or fallback status")
+        rows[cid] = d
+    if not rows or len({r["writer"] for r in rows.values()}) != 1:
+        raise ValueError("missing drafts or mixed writers")
+    return rows
+
+
 def cmd_score(a):
-    cases = cs.load_cases(Path(a.cases))
+    attempts = cs.load_cases(Path(a.cases), usable_only=False)
+    cases = [c for c in attempts if c.get("ok") and c.get("packet")]
     drafts = None
     if a.drafts:
-        drafts = {r["case"]: r for r in cs.read_jsonl(Path(a.drafts))}
+        drafts = valid_drafts(a.drafts, {c["id"]: c["packet"] for c in cases})
     items = load_suite(cases)
     verdicts = [v for f in (a.verdicts or [str(VERDICTS)]) for v in cs.read_jsonl(Path(f))]
     from backend.bench.judges import prompt_version
@@ -69,18 +84,26 @@ def cmd_score(a):
 
     meta = {"cases": str(a.cases), "drafts": a.drafts or "captured", "judge_prompt": prompt_version(), "writer": writer_version()}
     verdicts = [v for v in verdicts if v.get("prompt") == meta["judge_prompt"]] if not a.any_prompt else verdicts
-    r = score.report(cases, items, verdicts, drafts, load_review(), meta)
+    if drafts:
+        meta["writer"] = next(iter(drafts.values()))["writer"]
+    # The review is tied to the exact original text and packet, never just a ZIP.
+    original = {mutate.draft_id(c["id"], c["draft"], c["packet"]) for c in cs.load_cases()}
+    reviewed = load_review() or {}
+    matched = {it["case"]: reviewed[it["case"]] for it in items
+               if it["id"] in original and it["case"] in reviewed}
+    r = score.report(attempts, items, verdicts, drafts, matched, meta)
     Path(a.out).write_text(json.dumps(r, indent=1, sort_keys=True))
     print(summary(r))
 
 
 def summary(r):
     w, s = r["writer"], r["source"]["by_source"]
-    lines = [f"answers {w['answers']}  fallback {_pct(w['fallback'])}  wrong checked claim {_pct(w['checked_claim_errors'])}"]
+    lines = [f"answers {w['answers']}  fallback {_pct(w['fallback'])}  rule flags {_pct(w['checked_claim_errors'])}"]
     for arm, j in sorted(w.get("judged", {}).items()):
         lines.append(f"answers flagged by {arm}: {_pct(j['flagged'])}")
     for src, row in sorted(s.items()):
-        lines.append(f"source {src}: {row['wrong']}/{row['checked']} wrong {dict(row['fields'])}")
+        lines.append(f"source {src}: {row.get('disagreements',0)}/{row['referenced']} reference disagreements "
+                     f"{row['fields'].get('pollutant_map',0)}/{row.get('maps_checked',0)} map inconsistencies")
     for arm, m in sorted(r["verifier"].items()):
         if m["n"]:
             lines.append(f"verifier {arm}: n={m['n']} tp={m['tp']} fn={m['fn']} fp={m['fp']} tn={m['tn']} "
@@ -100,13 +123,14 @@ def cmd_publish(a):
     cases = {c["id"]: c for c in cs.load_cases(Path(r["meta"]["cases"]))}
     items = {it["id"]: it for it in load_suite(list(cases.values()))}
     sources = []
-    for label, rep in (("captured", r), ("current", json.loads(Path(a.after).read_text()) if a.after else None)):
+    for label, rep in (("captured", r), ("follow-up", json.loads(Path(a.after).read_text()) if a.after else None)):
         if not rep:
             continue
         for src, row in sorted(rep["source"]["by_source"].items()):
             sources.append({"source": src, "build": label, "checked": row["checked"], "wrong": row["wrong"],
                             "error_rate": row["error_rate"], "fields": row["fields"],
-                            "referenced": row.get("referenced"), "median_aqi_gap": row.get("median_aqi_gap")})
+                            "referenced": row.get("referenced"), "disagreements": row.get("disagreements", 0),
+                            "maps_checked": row.get("maps_checked", 0), "median_aqi_gap": row.get("median_aqi_gap")})
     examples = []
     for ex in r["source"]["examples"][:12]:
         c = cases[ex["id"]]
@@ -114,16 +138,20 @@ def cmd_publish(a):
             f"{f['field']} {f['reported']} (expected {f['expected']})" for f in ex["findings"]),
             "evidence": {"observation": c["packet"]["observation"], "reference": c.get("source_reference")}})
     misses = [v for v in cs.read_jsonl(VERDICTS) if v.get("prompt") == r["meta"]["judge_prompt"] and v["item"] in items
+              and items[v["item"]]["label"] in ("supported", "unsupported")
               and v["grounded"] is not None and (items[v["item"]]["label"] == "unsupported") == v["grounded"]]
     for v in misses[:30]:
         it = items[v["item"]]
         examples.append({"id": cases[it["case"]].get("zip", it["case"]), "kind": f"{v['arm']} · {it['kind']} · {it['label']}",
                          "result": "passed" if v["grounded"] else "flagged", "text": it["text"],
-                         "evidence": cases[it["case"]]["packet"]})
+                         "evidence": it.get("packet") or cases[it["case"]]["packet"]})
     writer = {k: v for k, v in r["writer"].items() if not k.startswith("_")}
     writer["judged"] = {a: {"flagged": j["flagged"]} for a, j in writer.get("judged", {}).items()}
     out = {"schema": 2, "captured": a.captured, "meta": r["meta"], "delivery": r["delivery"], "sources": sources,
            "writer": writer, "verifier": r["verifier"], "agreement": r.get("agreement"), "cases": examples}
+    out["meta"] = {**r["meta"], "cases": Path(r["meta"]["cases"]).name}
+    for arm in out["verifier"].values():
+        arm.pop("control_ids", None)
     Path(a.out).write_text(json.dumps(out, indent=1, sort_keys=True))
     print(f"wrote {a.out}")
 
@@ -131,12 +159,29 @@ def cmd_publish(a):
 def cmd_compare(a):
     base, cand = json.loads(Path(a.base).read_text()), json.loads(Path(a.candidate).read_text())
     res = score.compare(base, cand)
+    if a.require_judge:
+        judge = a.require_judge
+        for name, report in (("baseline",base),("candidate",cand)):
+            w = report["writer"]
+            flags = w["judged"].get(judge, {}).get("_flags", {})
+            # Require the original set of nearly 200 paired decisions and
+            # full coverage on fresh drafts. Missing responses cannot pass.
+            ids = set(w["_flags"])
+            if not flags or (name == "candidate" and set(flags) != ids) or len(flags) < .9 * report["delivery"]["cases"]:
+                res["errors"].append(f"{name} missing {judge} decisions")
+        if a.require_controls:
+            v = cand["verifier"].get(judge, {})
+            if (v.get("n") != a.require_controls or v.get("unavailable") or
+                    v.get("tn", 0) + v.get("fp", 0) != a.require_controls // 2):
+                res["errors"].append("missing or unbalanced control decisions")
+    for error in res["errors"]:
+        print("INCOMPLETE", error)
     for row in res["rows"]:
         fmt = lambda v: "n/a" if v is None else f"{v:.3f}"
         flag = "REGRESSION" if row["regression"] else ""
         p = "" if row["p"] is None else f" p={row['p']:.3f}"
         print(f"{row['metric']:<48} {fmt(row['base']):>7} -> {fmt(row['candidate']):>7}{p} {flag}")
-    sys.exit(1 if res["regressed"] else 0)
+    sys.exit(1 if res["regressed"] or res["errors"] else 0)
 
 
 def cmd_judge(a):
@@ -149,13 +194,16 @@ def cmd_judge(a):
 
         items = [{"id": answer_id(d["case"], d, cases[d["case"]]), "case": d["case"], "base": "draft", "kind": "rewrite",
                   "label": "natural", "text": d["draft"]}
-                 for d in cs.read_jsonl(Path(a.drafts)) if d.get("draft") and not d.get("fallback") and d["case"] in cases]
+                 for d in valid_drafts(a.drafts, cases).values() if not d["fallback"]]
         print(json.dumps(asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, False, a.concurrency))))
         return
     items = load_suite(list(cs.load_cases(Path(a.cases))))
     if a.label:
         items = [it for it in items if it["label"] in a.label]
-    items = score.stratified(items, a.sample) if a.sample else items
+    if a.paired:
+        items = score.paired_controls(items, a.sample)
+    elif a.sample:
+        items = score.stratified(items, a.sample)
     # A neutral edit is only scored next to the original answer, so judge both.
     natural = {it["case"]: it for it in load_suite(list(cs.load_cases(Path(a.cases)))) if it["label"] == "natural"}
     chosen = {it["id"] for it in items}
@@ -195,10 +243,13 @@ def main(argv=None):
     s = sub.add_parser("compare", help="compare two reports; exit 1 on a regression")
     s.add_argument("base")
     s.add_argument("candidate")
+    s.add_argument("--require-judge")
+    s.add_argument("--require-controls", type=int, default=0)
     s.set_defaults(fn=cmd_compare)
     s = sub.add_parser("judge", help="run a judge arm on the labeled suite (network, resumable)")
     s.add_argument("--arm", required=True)
     s.add_argument("--cases", default=str(cs.DEFAULT_CASES))
+    s.add_argument("--paired", action="store_true", help="matched supported references and controlled edits")
     s.add_argument("--sample", type=int, default=0, help="stratified sample size")
     s.add_argument("--label", nargs="*", help="only these labels, e.g. supported unsupported natural")
     s.add_argument("--budget", type=int, default=150_000, help="token budget for this run")

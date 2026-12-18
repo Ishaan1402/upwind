@@ -18,7 +18,14 @@ async def run_writer(cases: List[Dict[str, Any]], out, limit: int = 0, concurren
     from backend.llm import StreamMeta, generate_narrative_briefing_stream
 
     version = writer_version()
-    done = {r["case"] for r in read_jsonl(out) if r["writer"] == version}
+    from backend.bench.mutate import digest
+    snapshots = {c["id"]: digest(c["packet"]) for c in cases}
+    done = set()
+    for row in read_jsonl(out):
+        if (row.get("writer") != version or row["case"] not in snapshots
+                or row.get("packet_hash") != snapshots[row["case"]]):
+            raise ValueError("stale draft file; use a new output path")
+        done.add(row["case"])
     todo = [c for c in cases if c["id"] not in done][: limit or None]
     queue = list(todo)
     count = [0]
@@ -36,7 +43,7 @@ async def run_writer(cases: List[Dict[str, Any]], out, limit: int = 0, concurren
                 first = time.monotonic()
             chunks.append(chunk)
         append_jsonl(out, {
-            "case": c["id"], "writer": version, "draft": "".join(chunks), "fallback": meta.fell_back,
+            "case": c["id"], "writer": version, "packet_hash": snapshots[c["id"]], "draft": "".join(chunks), "fallback": meta.fell_back,
             "first_ms": round(1000 * (first - started)) if first else None,
             "total_ms": round(1000 * (time.monotonic() - started)),
         })

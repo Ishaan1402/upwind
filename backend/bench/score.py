@@ -1,6 +1,7 @@
 """Turn cases, answers and verdicts into one report, and compare two reports."""
 
 import hashlib
+import json
 from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -25,13 +26,33 @@ def stratified(items: List[Dict[str, Any]], n: int) -> List[Dict[str, Any]]:
     return out
 
 
+def paired_controls(items, n):
+    """Choose one supported reference and one controlled edit per distinct case."""
+    if n < 2 or n % 2:
+        raise ValueError("expected an even control count")
+    refs = {it["case"]: it for it in items if it["label"] == "supported"}
+    edits = [it for it in items if it["base"] == "reference" and it["label"] == POSITIVE]
+    selected = []
+    used = set()
+    for it in stratified(edits, len(edits)):
+        key = it["case"]
+        if key in used or key not in refs:
+            continue
+        selected.extend([refs[key], it])
+        used.add(key)
+        if len(selected) == n:
+            return sorted(selected, key=lambda x: x["id"])
+    raise ValueError("not enough distinct cases for matched controls")
+
+
 def delivery(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
-    total = [c["timing"]["total_ms"] for c in cases if c.get("timing", {}).get("total_ms")]
-    first = [c["timing"]["first_ms"] for c in cases if c.get("timing", {}).get("first_ms")]
+    completed = [c for c in cases if c.get("ok")]
+    total = [c["timing"]["total_ms"] for c in completed if c.get("timing", {}).get("total_ms")]
+    first = [c["timing"]["first_ms"] for c in completed if c.get("timing", {}).get("first_ms")]
     return {
         "cases": len(cases),
         "completed": rate(sum(bool(c.get("ok")) for c in cases), len(cases)),
-        "fallback": rate(sum(bool(c.get("fallback")) for c in cases), len(cases)),
+        "fallback": rate(sum(bool(c.get("fallback")) for c in completed), len(completed)),
         "first_text_ms": {"p50": percentile(first, 0.5), "p95": percentile(first, 0.95), "n": len(first)},
         "complete_ms": {"p50": percentile(total, 0.5), "p95": percentile(total, 0.95), "n": len(total)},
     }
@@ -110,7 +131,11 @@ def verifier(items: List[Dict[str, Any]], verdicts: List[Dict[str, Any]], packet
                 if i in by_id and by_id[i]["label"] == "same_as_draft" and g is not None and orig.get(by_id[i]["case"]) is not None]
         stab = [g == got.get(i) for i, g in repeats.get(arm, {}).items() if g is not None and got.get(i) is not None]
         m = confusion(labeled)
-        m["f1_ci"] = bootstrap_f1(labeled)
+        # A positive-only sample cannot quantify false alarms.
+        if not (m["tp"] + m["fn"] and m["fp"] + m["tn"]):
+            m.update(f1=None, accuracy=rate(0, 0), precision=rate(0, 0))
+        m["f1_ci"] = bootstrap_f1(labeled) if m["f1"] is not None else None
+        m["control_ids"] = sorted(i for i in attempted if got[i] is not None)
         m["unavailable"] = len(attempted) - len(labeled)
         m["recall_by_kind"] = {k: rate(sum(v), len(v)) for k, v in sorted(kinds.items())}
         m["invariance"] = rate(sum(same), len(same))
@@ -136,11 +161,17 @@ def agreement(items: List[Dict[str, Any]], verdicts: List[Dict[str, Any]], refer
 
 
 def report(cases, items, verdicts, drafts=None, reference=None, meta=None) -> Dict[str, Any]:
+    all_cases = cases
+    cases = [c for c in cases if c.get("ok", True) and c.get("packet")]
     packets = {c["id"]: c["packet"] for c in cases}
+    if not packets or len(packets) != len(cases):
+        raise ValueError("empty or duplicate benchmark case set")
     r = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "meta": meta or {},
-        "delivery": delivery(cases),
+        "delivery": delivery(all_cases),
+        "packet_ids": {cid: hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest()
+                       for cid, p in packets.items()},
         "source": source.summarize(cases),
         "writer": writer(cases, drafts, verdicts),
         "verifier": verifier(items, verdicts, packets),
@@ -157,7 +188,16 @@ def _value(m):
 def compare(base: Dict[str, Any], cand: Dict[str, Any], arm: str = "rules") -> Dict[str, Any]:
     """Paired comparison. Lower is better for error rates, higher for recall."""
     rows = []
-
+    errors = []
+    if base.get("packet_ids") != cand.get("packet_ids"):
+        errors.append("different evidence packets; use separate descriptive reports")
+    for name, report_data in (("baseline", base), ("candidate", cand)):
+        if "packet_ids" in report_data:
+            n = len(report_data["packet_ids"])
+            if not n or report_data["writer"]["answers"] != n or report_data["delivery"]["cases"] != n:
+                errors.append(f"{name} has missing answers or failed captures")
+    if base.get("meta", {}).get("judge_prompt") != cand.get("meta", {}).get("judge_prompt"):
+        errors.append("judge prompt changed; rescore the baseline")
     def add(name, b, c, better, p=None):
         bv, cv = _value(b), _value(c)
         delta = None if bv is None or cv is None else cv - bv
@@ -172,14 +212,21 @@ def compare(base: Dict[str, Any], cand: Dict[str, Any], arm: str = "rules") -> D
 
     bf, cf = base["writer"].get("_flags", {}), cand["writer"].get("_flags", {})
     shared = set(bf) & set(cf)
+    if not shared:
+        errors.append("no paired non-fallback answers")
     b_only = sum(bf[i] and not cf[i] for i in shared)
     c_only = sum(cf[i] and not bf[i] for i in shared)
-    add("answers with a wrong checked claim", base["writer"]["checked_claim_errors"], cand["writer"]["checked_claim_errors"],
+    def paired(flags, ids):
+        return rate(sum(flags[i] for i in ids), len(ids))
+    add("answers with a wrong checked claim", paired(bf, shared), paired(cf, shared),
         "lower", mcnemar(b_only, c_only) if shared else None)
     for a in sorted(set(base["writer"].get("judged", {})) & set(cand["writer"].get("judged", {}))):
         bj, cj = base["writer"]["judged"][a], cand["writer"]["judged"][a]
         both = set(bj["_flags"]) & set(cj["_flags"])
-        add(f"answers flagged by {a}", bj["flagged"], cj["flagged"], "lower",
+        if not both:
+            errors.append(f"no matched decisions from {a}")
+            continue
+        add(f"answers flagged by {a}", paired(bj["_flags"], both), paired(cj["_flags"], both), "lower",
             mcnemar(sum(bj["_flags"][i] and not cj["_flags"][i] for i in both),
                     sum(cj["_flags"][i] and not bj["_flags"][i] for i in both)) if both else None)
     add("fallback rate", base["writer"]["fallback"], cand["writer"]["fallback"], "lower", None)
@@ -187,6 +234,9 @@ def compare(base: Dict[str, Any], cand: Dict[str, Any], arm: str = "rules") -> D
         add(f"source errors ({src})", base["source"]["by_source"].get(src, {}).get("error_rate"),
             cand["source"]["by_source"].get(src, {}).get("error_rate"), "lower", None)
     for a in sorted(set(base["verifier"]) & set(cand["verifier"])):
+        # A sample of new challenges cannot be compared to all historical challenges.
+        if base["verifier"][a].get("control_ids") != cand["verifier"][a].get("control_ids"):
+            continue
         add(f"{a} recall", base["verifier"][a]["recall"], cand["verifier"][a]["recall"], "higher", None)
         add(f"{a} specificity", base["verifier"][a]["specificity"], cand["verifier"][a]["specificity"], "higher", None)
-    return {"rows": rows, "regressed": any(r["regression"] for r in rows)}
+    return {"rows": rows, "errors": errors, "regressed": bool(errors) or any(r["regression"] for r in rows)}
