@@ -130,3 +130,23 @@ def test_ring_check_ignores_ring_orientation(tmp_path, monkeypatch):
     assert replay.smoke(row, replay.plumes(t, tmp_path))["status"] == "present"
     outside = dict(Latitude="35.5", Longitude="-112.0")
     assert confirm.ring_parity(dict(t=t, row=outside))["status"] == "absent"
+
+
+def test_built_cases_meet_the_protocol():
+    from backend.bench.cases import read_jsonl
+
+    folder = confirm.OUT
+    rows = read_jsonl(folder / "packets.jsonl.gz")
+    elevated = [r for r in rows if r["stratum"] == "elevated"]
+    ambiguous = [r for r in rows if r["stratum"] == "ambiguous"]
+    assert len(elevated) == confirm.ELEVATED_N and len(ambiguous) == confirm.AMBIGUOUS_N
+    assert all(r["aqi"] >= 101 for r in elevated) and all(51 <= r["aqi"] <= 100 for r in ambiguous)
+    assert len({r["id"].split("-", 1)[1] for r in rows}) == len(rows)
+    for group in (elevated, ambiguous):
+        assert max(Counter(r["cluster"] for r in group).values()) <= confirm.PER_CLUSTER
+    assert max(Counter(r["inputs"]["location"]["state"] for r in elevated).values()) <= 50
+    assert all(set(r["arms"]) == {"A", "B"} for r in rows)
+    december = {r["id"].split("-", 1)[0] for r in read_jsonl(confirm.DATA / "trial-20261218" / "packets.jsonl.gz")}
+    assert not december & {r["id"].split("-", 1)[0] for r in rows}
+    lock = json.loads((folder / "sources.lock").read_text())
+    assert all("{MAP_KEY}" in x["url"] for x in lock if "firms.modaps" in x["url"])

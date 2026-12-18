@@ -44,6 +44,15 @@ and compares every input hash and case.
 - Feeds matter here. The December historical packets had FIRMS and the particle column unavailable, so every one
   was an outage case. On 300 elevated pool cases with those two feeds down, the two rankings disagree on the top
   cause or its confidence in 153; with all feeds up and quiet they agree in all 300.
+- As built at 619dcf3 ([selection.json](../backend/bench/data/confirmation/selection.json)): 200 elevated cases in 144
+  date-state clusters (74 PM2.5 under a plume, 40 PM2.5 without, 52 ozone, 34 PM10; CA 43, TX 13, AZ 12) and 60
+  ambiguous cases in 58 clusters. PM10 fell short of 40 because only 81 PM10 site hours qualified. Hotspot data
+  came from three satellites in 258 cases and two in 2. The ring check found no disagreement. The AirNow files
+  match an independent download, and both rankings reproduce from the stored evidence.
+- What the arms differ on, measured before any generation: with full feeds the top cause and its confidence are
+  the same in 259 of 260 cases, but the ranking text differs in 209. Arm A's ranking says smoke is aloft in 61
+  cases and arm B's in none. So this trial mostly tests the ranking text, provenance note, fallback and gate, not
+  a change of cause.
 - Live stratum: OPEN. Proposal: 60 cases collected nightly from the highest AQI sites, reported separately.
 
 ## Sample size
