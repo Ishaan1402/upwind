@@ -48,6 +48,7 @@ OUT = DATA / "confirmation"
 CACHE = Path("bench_data") / "confirm"
 ARM_A = "ad7f8f0"
 SEED = "upwind-confirmation-1"
+TRIAL = 1
 ELEVATED = {"smoke_pm25": 80, "pm25": 40, "pm10": 40, "ozone": 40}
 ELEVATED_N = 200
 AMBIGUOUS_N = 60
@@ -63,12 +64,30 @@ SATELLITES = (
 UNAVAILABLE = dict(status="unavailable", details="Not available in this historical replay")
 
 
+DAYS = (2, 9, 16, 23)
+# Trial 1's cases became development data when its gate was changed after generation. Trial 2 uses other days,
+# also clear of the December trial's 5/12/19/26, and fewer cases so it fits what is left of the $3 cap.
+TRIALS = {
+    1: dict(OUT=DATA / "confirmation", SEED="upwind-confirmation-1", DAYS=(2, 9, 16, 23),
+            ELEVATED={"smoke_pm25": 80, "pm25": 40, "pm10": 40, "ozone": 40}, ELEVATED_N=200, AMBIGUOUS_N=60,
+            PROTOCOL=REPO / "docs" / "confirmation.md"),
+    2: dict(OUT=DATA / "confirmation-2", SEED="upwind-confirmation-2", DAYS=(7, 14, 21, 28),
+            ELEVATED={"smoke_pm25": 52, "pm25": 26, "pm10": 26, "ozone": 26}, ELEVATED_N=130, AMBIGUOUS_N=0,
+            PROTOCOL=REPO / "docs" / "confirmation-2.md"),
+}
+
+
+def use_trial(n):
+    globals().update(TRIALS[n])
+    globals()["TRIAL"] = n
+
+
 def trial_dates():
     return [
         datetime.datetime(year, month, day, 23)
         for year, months in ((2025, range(1, 13)), (2026, range(1, 12)))
         for month in months
-        for day in (2, 9, 16, 23)
+        for day in DAYS
     ]
 
 
@@ -128,6 +147,11 @@ def prior_sites():
     december = read_jsonl(DATA / "trial-20261218" / "packets.jsonl.gz")
     locs = [r["packet"]["location"] for r in load_cases()] + [r["packet"]["location"] for r in december]
     ids = {r["id"].split("-", 1)[1] for r in december if r["group"] != "live"}
+    if TRIAL > 1:  # and every earlier confirmation trial
+        for n in range(1, TRIAL):
+            earlier = read_jsonl(TRIALS[n]["OUT"] / "packets.jsonl.gz")
+            locs += [r["inputs"]["location"] for r in earlier]
+            ids |= {r["id"].split("-", 1)[1] for r in earlier}
     return ids, [(float(x["lat"]), float(x["lon"])) for x in locs]
 
 
@@ -650,13 +674,17 @@ async def generate(concurrency=4, offpeak=True, modules=None, folder=None):
 # Review. Each reviewer sees the same evidence for both arms (no ranking) and one served answer, never the arm.
 
 REVIEWER_PROMPT = Path(__file__).with_name("reviewer.txt")
+# Both passed the planted-error check (backend/bench/reviewer_check.py) and are from neither writer's family.
+# Trial 1's qwen3-32b tie-breaker called every empty answer useful, so there is no third reviewer: each reviewer
+# is scored on its own and B has to win under both.
 REVIEWERS = {
-    "r1": dict(base_url="https://api.groq.com/openai/v1", key="GROQ_API_KEY", model="openai/gpt-oss-120b"),
-    "r2": dict(base_url="https://api.deepseek.com", key="DEEPSEEK_API_KEY", model="deepseek-v4-flash"),
-    "r3": dict(base_url="https://api.groq.com/openai/v1", key="GROQ_API_KEY", model="qwen/qwen3.8-27b"),
+    "r1": dict(base_url="https://generativelanguage.googleapis.com/v1beta/openai/", key="GEMINI_API_KEY",
+               model="gemini-3.5-flash", out_tokens=400),
+    "r2": dict(base_url="https://openrouter.ai/api/v1", key="OPENROUTER_API_KEY", model="openai/gpt-oss-120b",
+               out_tokens=1200),
 }
 # USD per million input and output tokens. DeepSeek at its peak rate, so estimates hold at any hour.
-PRICES = {"deepseek-v4-flash": (0.30, 1.20), "openai/gpt-oss-120b": (0.15, 0.60), "qwen/qwen3.8-27b": (0.80, 4.00)}
+PRICES = {"deepseek-v4-flash": (0.30, 1.20), "openai/gpt-oss-120b": (0.15, 0.60), "gemini-3.5-flash": (0.30, 1.00)}
 LABELS = ("S", "M", "U")
 
 
@@ -702,7 +730,9 @@ async def ask(reviewer, prompt, request):
     spec = REVIEWERS[reviewer]
     kwargs = dict(model=spec["model"], temperature=0.0, response_format={"type": "json_object"},
                   messages=[{"role": "system", "content": prompt}, {"role": "user", "content": request}])
-    if "gpt-oss" in spec["model"]:
+    if "gpt-oss" in spec["model"] and "openrouter" in spec["base_url"]:
+        kwargs.update(max_tokens=3000, extra_body={"reasoning": {"effort": "medium", "exclude": True}})
+    elif "gpt-oss" in spec["model"]:
         kwargs.update(max_tokens=3000, extra_body={"reasoning_effort": "medium", "include_reasoning": False})
     elif "gemini" in spec["model"]:
         kwargs.update(max_tokens=700, extra_body={"reasoning_effort": "none"})
@@ -716,26 +746,97 @@ async def ask(reviewer, prompt, request):
     return response.choices[0].message.content, usage.prompt_tokens, usage.completion_tokens
 
 
-def needs_third(first, second):
-    if not (first and second and first.get("label") and second.get("label")):
-        return True
-    return (first["label"] == "U") != (second["label"] == "U") or first["useful"] != second["useful"]
-
-
-def consensus(reviews):
-    """blind -> (unsupported, useful) by agreement of r1 and r2, else majority with r3. None if unresolved."""
+def latest_reviews(folder):
+    """(blind, reviewer) -> the last review that parsed."""
     out = {}
-    for blind in {r["blind"] for r in reviews}:
-        got = {r["reviewer"]: r for r in reviews if r["blind"] == blind and r.get("label")}
-        votes = [got[k] for k in ("r1", "r2", "r3") if k in got]
-        if not needs_third(got.get("r1"), got.get("r2")):
-            votes = [got["r1"], got["r2"]]
-        elif len(votes) < 3:
-            out[blind] = None
-            continue
-        bad = sum(v["label"] == "U" for v in votes)
-        useful = sum(v["useful"] for v in votes)
-        out[blind] = (bad * 2 > len(votes), useful * 2 > len(votes))
+    for r in read_jsonl(folder / "reviews.jsonl") if (folder / "reviews.jsonl").exists() else []:
+        if not r.get("error") and r.get("label"):
+            out[r["blind"], r["reviewer"]] = r
+    return out
+
+
+def paired(cases, blinds, verdict, clusters, reps=2000):
+    """Paired rates for arms A and B, exact McNemar and a cluster bootstrap interval of B minus A."""
+    from backend.bench.stats import mcnemar, percentile, rate
+
+    got = [(c, verdict(blinds[c]["A"]), verdict(blinds[c]["B"])) for c in cases]
+    got = [(c, a, b) for c, a, b in got if a is not None and b is not None]
+    if not got:
+        return None
+    a_only = sum(a and not b for _, a, b in got)
+    b_only = sum(b and not a for _, a, b in got)
+    by_cluster = {}
+    for c, a, b in got:
+        by_cluster.setdefault(clusters[c], []).append(int(b) - int(a))
+    groups = list(by_cluster.values())
+    rng = random.Random(SEED)
+    diffs = []
+    for _ in range(reps):
+        sample = [d for _ in groups for d in rng.choice(groups)]
+        diffs.append(sum(sample) / len(sample))
+    n = len(got)
+    return dict(n=n, a=rate(sum(a for _, a, _ in got), n), b=rate(sum(b for _, _, b in got), n),
+                diff=(b_only - a_only) / n, ci=[percentile(diffs, 0.025), percentile(diffs, 0.975)],
+                lo_95_one_sided=percentile(diffs, 0.05), a_only=a_only, b_only=b_only, mcnemar_p=mcnemar(a_only, b_only))
+
+
+def score(folder=None):
+    """Endpoints from docs/confirmation.md, scored for each reviewer on its own. Writes results.json."""
+    from backend.bench.stats import kappa, rate
+
+    folder = folder or OUT
+    rows = {r["id"]: r for r in read_jsonl(folder / "packets.jsonl.gz")}
+    order = json.loads((folder / "order.json").read_text())
+    drafts = {d["blind"]: d for d in read_jsonl(folder / "drafts.jsonl")}
+    reviews = latest_reviews(folder)
+    blinds = {}
+    for x in order:
+        blinds.setdefault(x["id"], {})[x["arm"]] = x["blind"]
+    clusters = {k: r["cluster"] for k, r in rows.items()}
+    elevated = sorted(k for k, r in rows.items() if r["stratum"] == "elevated")
+    ambiguous = sorted(k for k, r in rows.items() if r["stratum"] == "ambiguous")
+
+    def unsupported(reviewer):
+        return lambda b: None if (b, reviewer) not in reviews else reviews[b, reviewer]["label"] == "U"
+
+    def useful(reviewer):
+        return lambda b: None if (b, reviewer) not in reviews else reviews[b, reviewer]["useful"]
+
+    def both_u(b):
+        got = [reviews.get((b, r)) for r in REVIEWERS]
+        return None if None in got else all(g["label"] == "U" for g in got)
+
+    out = dict(reviewers={k: v["model"] for k, v in REVIEWERS.items()}, n=dict(elevated=len(elevated), ambiguous=len(ambiguous)))
+    for name in REVIEWERS:
+        out[name] = dict(
+            elevated_u=paired(elevated, blinds, unsupported(name), clusters),
+            ambiguous_u=paired(ambiguous, blinds, unsupported(name), clusters),
+            elevated_useful=paired(elevated, blinds, useful(name), clusters),
+            by_cell={cell: paired([k for k in elevated if rows[k]["cell"] == cell], blinds, unsupported(name), clusters)
+                     for cell in sorted({rows[k]["cell"] for k in elevated})},
+        )
+    out["both_u"] = dict(elevated=paired(elevated, blinds, both_u, clusters), ambiguous=paired(ambiguous, blinds, both_u, clusters))
+    keys = [b for b in drafts if all((b, r) in reviews for r in REVIEWERS)]
+    out["agreement"] = dict(n=len(keys), kappa_u=kappa([(reviews[b, "r1"]["label"] == "U", reviews[b, "r2"]["label"] == "U") for b in keys]))
+    b_elevated = [blinds[k]["B"] for k in elevated]
+    out["b_fallback"] = dict(gate=rate(sum(bool(drafts[b]["gate"]) for b in b_elevated), len(b_elevated)),
+                             writer=rate(sum(drafts[b]["writer_fallback"] for b in b_elevated), len(b_elevated)),
+                             total=rate(sum(drafts[b]["fallback"] for b in b_elevated), len(b_elevated)),
+                             gate_codes=dict(Counter(c for b in drafts if drafts[b]["gate"] for c in drafts[b]["gate"])))
+    out["missing_reviews"] = {r: sum((b, r) not in reviews for b in drafts) for r in REVIEWERS}
+    checks = {}
+    for name in REVIEWERS:
+        e, u = out[name]["elevated_u"], out[name]["elevated_useful"]
+        checks[name] = dict(
+            fewer_u=bool(e and e["mcnemar_p"] < 0.05 and e["ci"][1] is not None and e["ci"][1] < 0),
+            useful_not_worse=bool(u and u["lo_95_one_sided"] is not None and u["lo_95_one_sided"] >= -0.05),
+            no_cell_worse=all(not (c and c["b_only"] > c["a_only"] and c["mcnemar_p"] < 0.05) for c in out[name]["by_cell"].values()),
+        )
+    out["checks"] = dict(reviewers=checks, fallback_under_15=out["b_fallback"]["total"]["value"] < 0.15,
+                         complete=not any(out["missing_reviews"].values()))
+    out["promote_b"] = out["checks"]["fallback_under_15"] and out["checks"]["complete"] and all(
+        all(v.values()) for v in checks.values())
+    (folder / "results.json").write_text(json.dumps(out, indent=2) + "\n")
     return out
 
 
@@ -763,14 +864,11 @@ async def review(reviewer, concurrency=4, folder=None, call=None):
     prompt = lock["reviewer"]["prompt"]
     path = folder / "reviews.jsonl"
     reviews = read_jsonl(path) if path.exists() else []
-    done = {r["blind"] for r in reviews if r["reviewer"] == reviewer}
+    done = {r["blind"] for r in reviews if r["reviewer"] == reviewer and not r.get("error")}
     todo = sorted(set(order) - done)
-    if reviewer == "r3":
-        by = {(r["blind"], r["reviewer"]): r for r in reviews}
-        todo = [b for b in todo if needs_third(by.get((b, "r1")), by.get((b, "r2")))]
     random.SystemRandom().shuffle(todo)
     model = REVIEWERS[reviewer]["model"]
-    out_tokens = 3000 if reviewer != "r2" else 700
+    out_tokens = REVIEWERS[reviewer]["out_tokens"]
     need = sum(guess(model, prompt + reviewer_request(rows[order[b]["id"]], drafts[b]["served"]), out_tokens) for b in todo)
     print("reviewer", reviewer, "answers", len(todo), "estimate", round(need, 4), "spent", round(spent(folder), 4), flush=True)
     if spent(folder) + need > lock["cap_usd"]:
@@ -806,13 +904,18 @@ def git(*args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("job", choices=("build", "check", "freeze", "generate", "review"))
+    parser.add_argument("job", choices=("build", "check", "freeze", "generate", "review", "score"))
+    parser.add_argument("--trial", type=int, choices=tuple(TRIALS), default=2)
     parser.add_argument("--reviewer", choices=tuple(REVIEWERS))
     parser.add_argument("--prompt", help="arm B writer prompt file, for freeze")
     parser.add_argument("--cap-usd", type=float, help="hard spend cap for the whole trial, for freeze")
     parser.add_argument("--concurrency", type=int, default=4)
     args = parser.parse_args()
-    if args.job == "freeze":
+    use_trial(args.trial)
+    if args.job == "score":
+        result = score()
+        print(json.dumps({k: result[k] for k in ("checks", "promote_b", "b_fallback", "agreement")}, indent=1))
+    elif args.job == "freeze":
         if not args.prompt or args.cap_usd is None:
             raise ValueError("freeze needs --prompt and --cap-usd")
         freeze(args.prompt, args.cap_usd)

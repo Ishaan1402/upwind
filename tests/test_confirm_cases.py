@@ -202,40 +202,49 @@ def test_generation_uses_each_arms_code_and_gates_only_b(tmp_path):
     assert len(read_jsonl(tmp_path / "drafts.jsonl")) == 2 and len(a.calls) == 1
 
 
-def test_review_is_blind_and_third_reviewer_only_breaks_ties(tmp_path):
+def test_review_is_blind_and_each_reviewer_is_scored_alone(tmp_path):
     import asyncio
 
-    from backend.bench.cases import read_jsonl, write_jsonl
+    from backend.bench.cases import write_jsonl
 
     obs = dict(aqi=130, category="Unhealthy for Sensitive Groups", primary_pollutant="PM2.5", source="AirNow")
     rows = [
-        dict(id=f"20250709-{i}", stratum="elevated", cell="pm25", cluster="c", aqi=130, lead="PM2.5",
+        dict(id=f"20250709-{i}", stratum="elevated", cell="pm25", cluster=f"c{i}", aqi=130, lead="PM2.5",
              inputs=dict(location=dict(name="X", lat=1.0, lon=2.0), observation=obs, signals=[]),
              arms=dict(A=dict(hypotheses=[dict(id="secret-a")], open_questions=[]),
                        B=dict(hypotheses=[dict(id="secret-b")], open_questions=[])))
-        for i in range(2)
+        for i in range(4)
     ]
     write_jsonl(tmp_path / "packets.jsonl.gz", rows)
     order = [dict(id=r["id"], arm=arm, blind=f"{arm}{i}") for i, r in enumerate(rows) for arm in "AB"]
     (tmp_path / "order.json").write_text(json.dumps(order))
     (tmp_path / "lock.json").write_text(json.dumps(dict(cap_usd=1.0, reviewer=dict(prompt="grade it"))))
-    write_jsonl(tmp_path / "drafts.jsonl", [dict(blind=x["blind"], served=f"answer {x['blind']}", cost_usd=0.01) for x in order])
-    seen = []
+    write_jsonl(tmp_path / "drafts.jsonl", [
+        dict(blind=x["blind"], served=f"answer {x['blind']}", cost_usd=0.01, gate=[], writer_fallback=False,
+             fallback=False) for x in order])
+    seen, failed = [], []
 
     async def call(reviewer, prompt, request):
         seen.append((reviewer, request))
         answer = json.loads(request)["answer"]
-        label = "U" if (reviewer == "r2" and answer == "answer A0") or (reviewer == "r3") else "S"
+        if reviewer == "r2" and answer == "answer B3" and len(failed) < 2:  # fails both tries of the first run
+            failed.append(answer)
+            return "not json", 1000, 100
+        label = "U" if answer.startswith("answer A") and (reviewer == "r1" or answer != "answer A0") else "S"
         issues = [dict(type="altitude", quote="x", why="y")] if label == "U" else []
         return json.dumps(dict(label=label, issues=issues, useful=True)), 1000, 100
 
-    for reviewer in ("r1", "r2", "r3"):
+    for reviewer in ("r1", "r2"):
         asyncio.run(confirm.review(reviewer, 2, folder=tmp_path, call=call))
     assert not any("secret" in request or '"arm"' in request for _, request in seen)
-    assert [b for r, b in seen if r == "r3"] and sum(r == "r3" for r, _ in seen) == 1
-    result = confirm.consensus(read_jsonl(tmp_path / "reviews.jsonl"))
-    assert result["A0"] == (True, True) and result["B0"] == (False, True)
-    assert confirm.spent(tmp_path) > 0.04
+    result = confirm.score(tmp_path)
+    assert result["missing_reviews"] == {"r1": 0, "r2": 1} and not result["promote_b"]
+    asyncio.run(confirm.review("r2", 2, folder=tmp_path, call=call))  # retries only the failed answer
+    result = confirm.score(tmp_path)
+    assert result["missing_reviews"] == {"r1": 0, "r2": 0}
+    assert result["r1"]["elevated_u"]["a_only"] == 4 and result["r2"]["elevated_u"]["a_only"] == 3
+    assert result["both_u"]["elevated"]["a"]["k"] == 3
+    assert confirm.spent(tmp_path) > 0.08
 
 
 def test_parse_review_rejects_bad_output():
