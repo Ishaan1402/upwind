@@ -79,7 +79,8 @@ def test_score_aloft_smoke_contradiction():
     hypotheses, questions = score_hypotheses(observation, signals)
     smoke_h = next(h for h in hypotheses if h["id"] == "wildfire_smoke")
     assert smoke_h["confidence"] == "low"
-    assert any("aloft" in q.lower() for q in questions)
+    assert any("not measurably reaching the ground" in q for q in questions)
+    assert not any("aloft" in q.lower() for q in questions)
 
 def test_score_ozone_hot_day():
     observation = {
@@ -634,7 +635,7 @@ def test_heavy_hms_not_demoted_by_nearby_firms():
     assert smoke_h["score"] == 85
 
 
-def test_hms_present_but_low_surface_pm_stays_aloft():
+def test_hms_present_but_low_surface_pm_is_not_called_aloft():
     """R1: verified smoke overhead with clean ground air must not crown wildfire."""
     observation = {"aqi": 40, "primary_pollutant": "PM2.5", "category": "Good"}
     signals = [
@@ -650,10 +651,11 @@ def test_hms_present_but_low_surface_pm_stays_aloft():
     smoke_h = next(h for h in hypotheses if h["id"] == "wildfire_smoke")
     assert smoke_h["confidence"] == "low"
     assert smoke_h["score"] == 30
-    assert any("aloft or regional" in s for s in smoke_h["against"])
+    assert any("not measurably affecting air here" in s for s in smoke_h["against"])
+    assert not any("aloft" in s for h in hypotheses for s in h["support"] + h["against"])
 
 
-def test_firms_present_but_low_surface_pm_stays_aloft():
+def test_firms_present_but_low_surface_pm_is_not_called_aloft():
     """A nearby FIRMS hotspot with clean ground air must not crown wildfire smoke."""
     observation = {"aqi": 35, "primary_pollutant": "PM2.5", "category": "Good"}
     signals = [
@@ -670,7 +672,8 @@ def test_firms_present_but_low_surface_pm_stays_aloft():
     smoke_h = next(h for h in hypotheses if h["id"] == "wildfire_smoke")
     assert smoke_h["confidence"] == "low"
     assert smoke_h["score"] == 30
-    assert any("aloft or regional" in s for s in smoke_h["against"])
+    assert any("not measurably affecting air here" in s for s in smoke_h["against"])
+    assert not any("aloft" in s for h in hypotheses for s in h["support"] + h["against"])
 
 
 def test_news_name_corroborated_by_hms_only_appears_in_smoke_support():
@@ -730,8 +733,10 @@ def test_firms_outage_does_not_flip_urban_to_smoke():
     # AOD is no longer a fire vote, and a medium haze without verified fire
     # evidence routes to the haze branch (high/70) rather than the plain-clear
     # urban branch (high/75). Urban must still decisively beat smoke.
-    assert urban_h["score"] == 70
-    assert urban_h["confidence"] == "high"
+    # The outage also means fire can't be ruled out, so urban isn't high by elimination.
+    assert urban_h["score"] == 55
+    assert urban_h["confidence"] == "medium"
+    assert any("satellite fire detection is unavailable" in a for a in urban_h["against"])
     assert urban_h["score"] > smoke_h["score"]
     assert hypotheses[0]["id"] == "urban_industrial_pm"
 
