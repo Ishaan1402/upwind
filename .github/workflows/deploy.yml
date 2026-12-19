@@ -49,9 +49,46 @@ jobs:
           node --experimental-strip-types --test stream.test.mjs
           npm run build
 
+  offline:
+    name: "Gate: offline"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          pip install pytest
+      - name: Run tests, exact offline score match, and Trial 2 gate replay (no secrets, no model calls)
+        run: |
+          python -m pytest tests/ -q
+          python -m backend.bench score --out candidate-report.json
+          python -c '
+          import json, sys
+          def norm(path):
+              d = json.loads(open(path).read())
+              d.pop("generated_at", None)
+              m = dict(d.get("meta", {}))
+              if "cases" in m and "backend/" in str(m["cases"]):
+                  m["cases"] = "backend/" + str(m["cases"]).split("backend/", 1)[1]
+              return {**d, "meta": m}
+          base, cand = norm("backend/bench/data/base-report.json"), norm("candidate-report.json")
+          if base != cand:
+              for k in sorted(set(base) | set(cand)):
+                  if base.get(k) != cand.get(k):
+                      print("DIFF in", k, file=sys.stderr)
+              sys.exit(1)
+          print("Exact offline score match OK (ignoring generated_at)")
+          '
+          python -m backend.bench.confirm replay --trial 2
+
   quality:
     name: Live grounding gate
-    needs: tests
+    needs: [tests, offline]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -85,7 +122,7 @@ jobs:
 
   benchmark:
     name: "Gate: benchmark"
-    needs: tests
+    needs: [tests, offline]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -118,7 +155,7 @@ jobs:
 
   publish-evidence:
     name: Archive evidence even when checks fail
-    needs: [quality, benchmark]
+    needs: [offline, quality, benchmark]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -137,13 +174,13 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          GATE_STATUS: ${{ needs.quality.result == 'success' && needs.benchmark.result || needs.quality.result }}
+          GATE_STATUS: ${{ (needs.offline.result == 'success' && needs.quality.result == 'success' && needs.benchmark.result == 'success') && 'success' || 'failure' }}
           BENCH_STATUS: ${{ needs.benchmark.result }}
           RUN_KIND: release
         run: bash scripts/publish_evidence.sh
 
   deploy:
-    needs: [tests, quality, benchmark]
+    needs: [tests, offline, quality, benchmark]
     runs-on: ubuntu-latest
 
     steps:

@@ -255,3 +255,55 @@ def test_parse_review_rejects_bad_output():
                 '{"label": "S", "issues": [], "useful": "yes"}', "not json"):
         with pytest.raises(Exception):
             confirm.parse_review(raw)
+
+
+def test_flip_first_direction():
+    assert confirm.flip_first_direction("Winds from the south.") == "Winds from the north."
+    assert confirm.flip_first_direction("Northwest wind at 8 mph.") == "Southeast wind at 8 mph."
+    assert confirm.flip_first_direction("A west-northwesterly breeze.") == "A east-southeasterly breeze."
+    assert confirm.flip_first_direction("No compass words here.") is None
+
+
+def test_replay_trial2_passes():
+    result = confirm.replay_gate(confirm.DATA / "confirmation-2")
+    assert result["drafts"] == 130
+    assert result["mismatches"] == 0
+    assert result["flippable"] > 0
+    assert result["catch_rate"] >= 0.95
+
+
+def test_replay_fails_on_gate_mismatch_and_low_flip_catch(tmp_path):
+    import pytest
+
+    from backend.bench.cases import write_jsonl
+
+    obs = dict(aqi=130, category="Unhealthy for Sensitive Groups", primary_pollutant="PM2.5", source="AirNow")
+    row = dict(
+        id="20250709-0", stratum="elevated", cell="pm25", cluster="c", aqi=130, lead="PM2.5",
+        inputs=dict(location=dict(name="X", lat=1.0, lon=2.0), observation=obs,
+                    signals=[dict(id="wind", status="present", direction_deg=180)]),
+        arms=dict(A=dict(hypotheses=[], open_questions=[]), B=dict(hypotheses=[], open_questions=[])),
+    )
+    write_jsonl(tmp_path / "packets.jsonl.gz", [row])
+    (tmp_path / "order.json").write_text(json.dumps([dict(id=row["id"], arm="B", blind="b1")]))
+
+    # Mismatch: recorded as blocked, now passes.
+    write_jsonl(tmp_path / "drafts.jsonl", [
+        dict(blind="b1", raw="Winds from the south.", gate=["direction"], writer_fallback=False)
+    ])
+    with pytest.raises(ValueError, match="mismatch"):
+        confirm.replay_gate(tmp_path)
+
+    # Code-set mismatch: both blocked, but different gate codes.
+    write_jsonl(tmp_path / "drafts.jsonl", [
+        dict(blind="b1", raw="Winds from the north.", gate=["altitude"], writer_fallback=False)
+    ])
+    with pytest.raises(ValueError, match="mismatch"):
+        confirm.replay_gate(tmp_path)
+
+    # Low flip catch: no flippable direction words in draft.
+    write_jsonl(tmp_path / "drafts.jsonl", [
+        dict(blind="b1", raw="Calm air right now.", gate=[], writer_fallback=False)
+    ])
+    with pytest.raises(ValueError, match="flip check"):
+        confirm.replay_gate(tmp_path)

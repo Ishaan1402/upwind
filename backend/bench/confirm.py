@@ -898,13 +898,67 @@ async def review(reviewer, concurrency=4, folder=None, call=None):
     print(json.dumps(dict(reviewer=reviewer, reviewed=len(todo), spent=round(spent(folder), 4))))
 
 
+def flip_first_direction(text):
+    """Rotate the first compass wind or bearing direction by 180 degrees. Returns None if none found."""
+    import re
+
+    from backend.bench import wind
+
+    points = list(wind.POINTS)
+    opposite = {p: points[(i + 8) % 16] for i, p in enumerate(points)}
+    pattern = re.compile(r"\b(" + "|".join(sorted(points, key=len, reverse=True)) + r")(erly|ern)?\b", re.I)
+    match = pattern.search(text)
+    if not match:
+        return None
+    rep = opposite[match.group(1).lower()] + (match.group(2) or "")
+    if match.group(1)[0].isupper():
+        rep = rep[0].upper() + rep[1:]
+    return text[: match.start()] + rep + text[match.end() :]
+
+
+def replay_gate(folder=None, min_flip_catch=0.95):
+    """Offline regression check for the claim gate on a saved trial's raw B drafts.
+
+    Fails if any B draft's blocked status differs from the recorded gate, or if
+    fewer than min_flip_catch of direction-flipped B drafts are blocked for direction.
+    """
+    from backend.llm_judge import blocked_claims
+
+    folder = folder or OUT
+    rows = {r["id"]: r for r in read_jsonl(folder / "packets.jsonl.gz")}
+    order = {x["blind"]: x for x in json.loads((folder / "order.json").read_text())}
+    drafts = [d for d in read_jsonl(folder / "drafts.jsonl") if order[d["blind"]]["arm"] == "B"]
+    mismatches = []
+    flippable = 0
+    caught = 0
+    for d in drafts:
+        payload = writer_input(rows[order[d["blind"]]["id"]], "B")
+        now = [] if d.get("writer_fallback") else blocked_claims(payload, d["raw"])
+        then = list(d.get("gate") or [])
+        if sorted(now) != sorted(then):
+            mismatches.append(dict(blind=d["blind"], then=sorted(then), now=sorted(now)))
+        flipped = flip_first_direction(d["raw"])
+        if flipped is not None and not d.get("writer_fallback"):
+            flippable += 1
+            if "direction" in blocked_claims(payload, flipped):
+                caught += 1
+    catch_rate = (caught / flippable) if flippable else 0.0
+    summary = dict(drafts=len(drafts), mismatches=len(mismatches), flippable=flippable,
+                   caught=caught, catch_rate=catch_rate)
+    if mismatches:
+        raise ValueError(f"replay gate mismatch on {len(mismatches)} B draft(s): {mismatches[:5]}")
+    if flippable == 0 or catch_rate < min_flip_catch:
+        raise ValueError(f"replay flip check caught {caught}/{flippable} ({catch_rate:.1%}) < {min_flip_catch:.0%}")
+    return summary
+
+
 def git(*args):
     return subprocess.run(["git", *args], cwd=REPO, check=True, capture_output=True, text=True).stdout.strip()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("job", choices=("build", "check", "freeze", "generate", "review", "score"))
+    parser.add_argument("job", choices=("build", "check", "freeze", "generate", "review", "score", "replay"))
     parser.add_argument("--trial", type=int, choices=tuple(TRIALS), default=2)
     parser.add_argument("--reviewer", choices=tuple(REVIEWERS))
     parser.add_argument("--prompt", help="arm B writer prompt file, for freeze")
@@ -912,7 +966,9 @@ def main():
     parser.add_argument("--concurrency", type=int, default=4)
     args = parser.parse_args()
     use_trial(args.trial)
-    if args.job == "score":
+    if args.job == "replay":
+        print(json.dumps(replay_gate()))
+    elif args.job == "score":
         result = score()
         print(json.dumps({k: result[k] for k in ("checks", "promote_b", "b_fallback", "agreement")}, indent=1))
     elif args.job == "freeze":

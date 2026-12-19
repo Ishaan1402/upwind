@@ -79,7 +79,12 @@ def test_ssh_needs_live_gate_and_exact_commit():
     assert (
         "python -m backend.release_eval" in checks and "continue-on-error" not in checks
     )
-    assert "needs: [tests, quality, benchmark]" in ssh and "if: always()" not in ssh
+    assert "needs: [tests, offline, quality, benchmark]" in ssh and "if: always()" not in ssh
+    assert checks.count("needs: [tests, offline]") == 2
+    assert "needs: [offline, quality, benchmark]" in checks
+    assert "needs.offline.result == 'success'" in checks
+    assert "Exact offline score match OK" in checks
+    assert "python -m backend.bench.confirm replay --trial 2" in checks
     assert "python -m backend.bench compare" in checks
     assert (
         "revision='${{ github.sha }}'" in ssh
