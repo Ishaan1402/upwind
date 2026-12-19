@@ -124,18 +124,22 @@ def evaluate(rows, challenges, selection):
     }
 
 
+# The gate used to pause 20-62 s after every judge call for the old Groq account's 1,000 output
+# tokens/minute quota. OpenRouter has no such limit, so calls now run side by side and only a
+# rate-limit reply (429) waits, briefly, before asking again.
+CONCURRENCY = int(os.getenv("RELEASE_CONCURRENCY", "6"))
+QUOTA_BACKOFF_S = (2, 5, 10)
+
+
 async def _rate_aware_judge(payload, text):
     """Retry only a transport quota failure. Never reroll a judgment."""
     verdict = await judge_narrative(payload, text, checked=True)
-    if verdict.verdict == "unknown" and "429" in verdict.reasoning:
-        await asyncio.sleep(65)
+    for wait in QUOTA_BACKOFF_S:
+        if not (verdict.verdict == "unknown" and "429" in verdict.reasoning):
+            break
+        await asyncio.sleep(wait)
         verdict = await judge_narrative(payload, text, checked=True)
     return verdict
-
-
-def _pause_after(verdict):
-    # Budget for the 1,000 output tokens/minute release account. Allow headroom.
-    return min(62, max(20, 0.066 * verdict.judge_output_tokens))
 
 
 def _judge_record(verdict):
@@ -179,13 +183,13 @@ async def _generate_with_retry(loc, obs, signals, hypotheses, questions, *, paus
 async def run():
     day = datetime.now(timezone.utc).date()
     selection = fixed_pairs()
-    rows, controls = [], []
-    for case in CORPUS:
+    limit = asyncio.Semaphore(max(1, CONCURRENCY))
+
+    async def answer(case):
         loc, obs, signals = case["location"], case["observation"], case["signals"]
         hypotheses, questions = score_hypotheses(obs, signals)
-        text, meta, writer_ms = await _generate_with_retry(
-            loc, obs, signals, hypotheses, questions
-        )
+        async with limit:
+            text, meta, writer_ms = await _generate_with_retry(loc, obs, signals, hypotheses, questions)
         payload = {
             "location": loc,
             "observation": obs,
@@ -193,35 +197,32 @@ async def run():
             "hypotheses": hypotheses,
             "open_questions": questions,
         }
-        verdict = await _rate_aware_judge(payload, text)
-        rows.append(
-            {
-                "scenario": case["name"],
-                "writer_ms": writer_ms,
-                "evidence": payload,
-                "narrative": text,
-                "fallback": meta.fell_back,
-                "top_hypothesis": hypotheses[0]["id"] if hypotheses else "unknown",
-                "writer_tokens": [meta.input_tokens, meta.output_tokens],
-                "verdict": _judge_record(verdict),
-            }
-        )
-        Path("corpus.json").write_text(json.dumps(rows, indent=2))
-        # Keep the release judge within its per-minute token budget.
-        await asyncio.sleep(_pause_after(verdict))
-    for c in selection:
-        result = await _rate_aware_judge({"signals": c["facts"]}, c["text"])
-        controls.append(
-            {
-                "id": c["id"],
-                "kind": c["kind"],
-                "expected": c["expected"],
-                "verdict": _judge_record(result),
-            }
-        )
-        Path("controls.json").write_text(json.dumps(controls, indent=2))
-        if len(controls) < len(selection):
-            await asyncio.sleep(_pause_after(result))
+        async with limit:
+            verdict = await _rate_aware_judge(payload, text)
+        return {
+            "scenario": case["name"],
+            "writer_ms": writer_ms,
+            "evidence": payload,
+            "narrative": text,
+            "fallback": meta.fell_back,
+            "top_hypothesis": hypotheses[0]["id"] if hypotheses else "unknown",
+            "writer_tokens": [meta.input_tokens, meta.output_tokens],
+            "verdict": _judge_record(verdict),
+        }
+
+    async def control(c):
+        async with limit:
+            result = await _rate_aware_judge({"signals": c["facts"]}, c["text"])
+        return {"id": c["id"], "kind": c["kind"], "expected": c["expected"], "verdict": _judge_record(result)}
+
+    # gather keeps input order, so the outputs read the same whatever finishes first.
+    rows, controls = await asyncio.gather(
+        asyncio.gather(*(answer(case) for case in CORPUS)),
+        asyncio.gather(*(control(c) for c in selection)),
+    )
+    rows, controls = list(rows), list(controls)
+    Path("corpus.json").write_text(json.dumps(rows, indent=2))
+    Path("controls.json").write_text(json.dumps(controls, indent=2))
     summary = evaluate(rows, controls, selection)
     summary.update(
         judge=DEFAULT_JUDGE_MODEL, sha=os.getenv("GITHUB_SHA"), day=day.isoformat()
