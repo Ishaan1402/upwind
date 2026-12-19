@@ -60,7 +60,6 @@ Read the [December results](paired-results.md) and the [frozen protocol](holdout
 
 ```
 python -m backend.bench.trial_report > /tmp/upwind-snapshot.json
-python -m backend.bench.review_replay > /tmp/upwind-rules.json
 python -m pytest tests/test_paired_trial.py -q
 ```
 
