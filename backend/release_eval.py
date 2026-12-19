@@ -124,6 +124,16 @@ def _pause_after(verdict):
     return min(62, max(20, 0.066 * verdict.judge_output_tokens))
 
 
+def _judge_record(verdict):
+    """The verdict plus what is needed to read a failure and price the run afterwards."""
+    return {
+        **verdict.to_dict(),
+        "judge_tokens": [verdict.judge_input_tokens, verdict.judge_output_tokens],
+        "format_retries": verdict.format_retries,
+        "raw_reply": verdict.raw_reply,
+    }
+
+
 def fixed_pairs():
     # Anchor once to the last deployed suite. Do not reselect on the wall clock.
     return select_pairs(datetime(2026, 12, 17).toordinal())
@@ -177,7 +187,8 @@ async def run():
                 "narrative": text,
                 "fallback": meta.fell_back,
                 "top_hypothesis": hypotheses[0]["id"] if hypotheses else "unknown",
-                "verdict": verdict.to_dict(),
+                "writer_tokens": [meta.input_tokens, meta.output_tokens],
+                "verdict": _judge_record(verdict),
             }
         )
         Path("corpus.json").write_text(json.dumps(rows, indent=2))
@@ -190,7 +201,7 @@ async def run():
                 "id": c["id"],
                 "kind": c["kind"],
                 "expected": c["expected"],
-                "verdict": result.to_dict(),
+                "verdict": _judge_record(result),
             }
         )
         Path("controls.json").write_text(json.dumps(controls, indent=2))

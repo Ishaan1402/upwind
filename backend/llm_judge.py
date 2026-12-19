@@ -47,6 +47,9 @@ class JudgeResult:
     judge_output_tokens: int = 0
     grounded: Optional[bool] = None
     checks: List[Dict[str, Any]] = field(default_factory=list)
+    # Checked (release) judge only: the raw reply, truncated, and how many unreadable replies were retried.
+    raw_reply: Optional[str] = None
+    format_retries: int = 0
 
     @property
     def blocks(self) -> bool:
@@ -126,6 +129,10 @@ def _is_retryable_judge_error(exc: Exception) -> bool:
         return True
     msg = str(exc).lower()
     return any(needle in msg for needle in _RETRYABLE_NEEDLES)
+
+
+CHECKED_FORMAT_RETRIES = 1
+RAW_REPLY_CHARS = 2000
 
 
 def _completion_kwargs(model: str, *, checked: bool = False) -> Dict[str, Any]:
@@ -238,20 +245,39 @@ async def judge_narrative(
             from openai import AsyncOpenAI
             client = AsyncOpenAI(base_url=JUDGE_BASE_URL, api_key=api_key, timeout=90 if checked else 40, max_retries=0)
 
-            response = await client.chat.completions.create(
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_content},
-                ],
-                **_completion_kwargs(model, checked=checked),
-            )
-            usage = getattr(response, "usage", None)
-            judge_input_tokens = int(getattr(usage, "prompt_tokens", 0) or 0) if usage is not None else 0
-            judge_output_tokens = int(getattr(usage, "completion_tokens", 0) or 0) if usage is not None else 0
-            raw = (response.choices[0].message.content or "").strip()
+            judge_input_tokens = judge_output_tokens = 0
+            format_retries = 0
+            while True:
+                response = await client.chat.completions.create(
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_content},
+                    ],
+                    **_completion_kwargs(model, checked=checked),
+                )
+                usage = getattr(response, "usage", None)
+                judge_input_tokens += int(getattr(usage, "prompt_tokens", 0) or 0) if usage is not None else 0
+                judge_output_tokens += int(getattr(usage, "completion_tokens", 0) or 0) if usage is not None else 0
+                raw = (response.choices[0].message.content or "").strip()
+                if not checked:
+                    break
+                try:
+                    parsed = parse_review(raw)
+                    break
+                except ValueError as exc:  # includes JSONDecodeError and an empty reply
+                    if format_retries >= CHECKED_FORMAT_RETRIES:
+                        return JudgeResult(
+                            verdict="unknown",
+                            reasoning=f"Judge reply unreadable after {format_retries} retry: {exc}",
+                            judge_input_tokens=judge_input_tokens,
+                            judge_output_tokens=judge_output_tokens,
+                            raw_reply=raw[:RAW_REPLY_CHARS],
+                            format_retries=format_retries,
+                        )
+                    # A reply that cannot be read is not a judgment, so asking again rerolls nothing.
+                    format_retries += 1
 
             if checked:
-                parsed = parse_review(raw)
                 grounded = parsed["label"] != "U"
                 issues = parsed["issues"]
                 return JudgeResult(
@@ -274,6 +300,8 @@ async def judge_narrative(
                     judge_model=getattr(response, "model", None) or model,
                     judge_input_tokens=judge_input_tokens,
                     judge_output_tokens=judge_output_tokens,
+                    raw_reply=raw[:RAW_REPLY_CHARS],
+                    format_retries=format_retries,
                 )
 
             # Strip reasoning <think>...</think> tags if present
