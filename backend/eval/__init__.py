@@ -305,8 +305,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     dashboard.add_argument("--stats", help="JSON file from `stats --out`")
     dashboard.add_argument("--rule-hits", help="JSON file from `rule-judge --out`")
     dashboard.add_argument("--metrics", help="JSON file from `python -m backend.metrics report --out`")
-    dashboard.add_argument("--validation", help="JSON file from `python -m backend.eval_validation --out`")
-    dashboard.add_argument("--label-validation", help="JSON file from `python -m backend.human_labels validate --out` (agent/human labels on live narratives)")
     dashboard.add_argument("--workflows", help="JSON file from `workflow-status --out` (baked CI statuses)")
     dashboard.add_argument("--public", action="store_true", help="hide narratives/cache keys for a public page")
     dashboard.add_argument("--out", required=True, help="output HTML path")
@@ -363,8 +361,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             stats=_load(args.stats),
             rule_hits=_load(args.rule_hits),
             metrics=_load(args.metrics),
-            validation=_load(args.validation),
-            label_validation=_load(args.label_validation),
             workflows=_load(args.workflows),
             public=args.public,
         )
