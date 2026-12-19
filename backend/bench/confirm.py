@@ -618,7 +618,13 @@ async def draft(row, arm, lock, modules):
             payload["location"], payload["observation"], payload["signals"], payload["hypotheses"],
             payload["open_questions"],
         )
-    return dict(raw=text, served=served, fallback=fell_back or bool(gate), writer_fallback=fell_back, gate=gate)
+    tokens_in = int(getattr(meta, "input_tokens", 0) or 0)
+    tokens_out = int(getattr(meta, "output_tokens", 0) or 0)
+    return dict(
+        raw=text, served=served, fallback=fell_back or bool(gate),
+        writer_fallback=fell_back, gate=gate,
+        tokens_in=tokens_in, tokens_out=tokens_out,
+    )
 
 
 def reserve(row, arm, lock):
@@ -661,10 +667,17 @@ async def generate(concurrency=4, offpeak=True, modules=None, folder=None):
     async def one(x):
         async with sem:
             started = time.perf_counter()
+            est = reserve(rows[x["id"]], x["arm"], lock)
             result = await draft(rows[x["id"]], x["arm"], lock, modules)
+            model = lock["arms"][x["arm"]].get("model", "deepseek-v4-flash")
+            real_cost = (
+                cost(model, result["tokens_in"], result["tokens_out"])
+                if (result["tokens_in"] or result["tokens_out"])
+                else None
+            )
             append_jsonl(path, dict(
                 blind=x["blind"], ms=round(1000 * (time.perf_counter() - started)),
-                cost_usd=reserve(rows[x["id"]], x["arm"], lock), **result,
+                cost_usd=est, reserve_usd=est, real_cost_usd=real_cost, **result,
             ))
 
     await asyncio.gather(*(one(x) for x in todo))

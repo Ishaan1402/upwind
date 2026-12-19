@@ -23,9 +23,11 @@ class StreamMeta:
     """Out-param for streamed briefings.
 
     A stream yields tokens, so it cannot return a value alongside them; this
-    small typed out-param is unavoidable for recording the ``fell_back`` flag.
+    small typed out-param records ``fell_back`` and any reported token usage.
     """
     fell_back: bool = False
+    input_tokens: int = 0
+    output_tokens: int = 0
 
 WRITER_MODEL = "deepseek-v4-flash"
 
@@ -247,10 +249,10 @@ async def generate_narrative_briefing_stream(
     """
     Stream narrative briefing tokens in real-time from DeepSeek API (stream=True).
     Yields string tokens directly. ``stream_meta`` (optional ``StreamMeta``
-    out-param) has its ``fell_back`` flag set when the deterministic fallback
-    was used; token counts for streams are estimated by the caller (chars/4)
-    since usage is not reliably surfaced. Note: a stream cannot return a value
-    alongside the yielded tokens, so the small typed out-param is unavoidable.
+    out-param) has ``fell_back`` set when the deterministic fallback was used,
+    plus ``input_tokens`` / ``output_tokens`` when the provider includes a usage
+    chunk. Note: a stream cannot return a value alongside the yielded tokens, so
+    the small typed out-param is unavoidable.
     """
     if not DEEPSEEK_API_KEY:
         if stream_meta is not None:
@@ -286,10 +288,19 @@ async def generate_narrative_briefing_stream(
                 ],
                 max_tokens=280,
                 temperature=0.4,
-                stream=True
+                stream=True,
+                stream_options={"include_usage": True},
             ), timeout=10)
 
             async for chunk in _bounded_chunks(stream_response, deadline):
+                usage = getattr(chunk, "usage", None)
+                if usage is not None and stream_meta is not None:
+                    stream_meta.input_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
+                    stream_meta.output_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
+                if finished:
+                    if stream_meta is None or stream_meta.input_tokens or stream_meta.output_tokens:
+                        break
+                    continue
                 if not chunk.choices:
                     continue
                 choice = chunk.choices[0]
@@ -298,10 +309,16 @@ async def generate_narrative_briefing_stream(
                     yield choice.delta.content
                 if choice.finish_reason is not None:
                     finished = choice.finish_reason == "stop"
-                    break
+                    if not finished or stream_meta is None or stream_meta.input_tokens or stream_meta.output_tokens:
+                        break
             if not (emitted_any and finished):
                 raise ValueError("empty or incomplete model response")
     except Exception as exc:
+        if emitted_any and finished:
+            # The model already finished cleanly; a timeout or error while waiting for the
+            # trailing usage chunk must never downgrade a good answer to the fallback.
+            print(f"[LLM Stream Usage Warning]: {type(exc).__name__}", flush=True)
+            return
         print(f"[LLM Stream Warning]: {type(exc).__name__}", flush=True)
         if stream_meta is not None:
             stream_meta.fell_back = True

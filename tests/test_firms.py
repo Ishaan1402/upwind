@@ -306,6 +306,42 @@ def test_fetch_firms_relevance_ranks_high_frp_far_over_zero_frp_near():
     assert result["total_count"] == 1
 
 
+def test_fetch_firms_details_separates_nearest_upwind_from_strongest_overall():
+    """Details must name the nearest upwind cluster separately from the strongest
+    cluster overall when a stronger downwind fire claims result['nearest']."""
+    csv = (
+        f"{FIRMS_CSV_HEADER}\n"
+        # Stronger downwind cluster to the east (~25 mi E, FRP 80 MW)
+        "43.586,-118.55,310.0,0.6,0.4,2026-07-27,940,N,VIIRS,n,2.0URT,295.0,80,N\n"
+        # Nearer, weaker upwind cluster to the west (~10 mi W, FRP 5 MW)
+        "43.586,-119.25,298.0,0.6,0.4,2026-07-27,940,N,VIIRS,n,2.0URT,288.0,5,N\n"
+        # Farther, stronger upwind cluster to the west (~35 mi W, FRP 20 MW)
+        "43.586,-119.75,302.0,0.6,0.4,2026-07-27,940,N,VIIRS,n,2.0URT,290.0,20,N\n"
+    )
+    result, _ = _mock_fetch(
+        csv,
+        target_lat=43.586,
+        target_lon=-119.054,
+        wind_dir_deg=270.0,
+        wind_speed_mph=8.0,
+        reference_utc=REFERENCE_UTC,
+    )
+
+    assert result["status"] == "present"
+    assert result["count"] == 2
+    assert result["total_count"] == 3
+    upwind = [c for c in result["clusters"] if c["is_upwind"]]
+    nearest_upwind = min(upwind, key=lambda c: c["distance_miles"])
+    assert result["nearest"]["is_upwind"] is False
+    assert result["nearest"]["bearing"] == "E"
+    assert nearest_upwind["bearing"] == "W"
+    assert (
+        f"2 upwind hotspot cluster(s) found "
+        f"(nearest upwind {nearest_upwind['distance_miles']} mi {nearest_upwind['bearing']}); "
+        f"strongest cluster overall {result['nearest']['distance_miles']} mi {result['nearest']['bearing']} "
+    ) in result["details"]
+
+
 def test_fetch_firms_recency_downweights_stale_detections_and_drops_over_window():
     """A 47h-old detection survives but is heavily downweighted (recency floor),
     while a 50h-old detection is outside the 48h window and dropped entirely."""

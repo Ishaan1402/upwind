@@ -448,10 +448,12 @@ def summarize_firms_rows(
 
     if upwind_clusters:
         alignment = "upwind"
+        nearest_upwind = min(upwind_clusters, key=lambda c: c["distance_miles"])
         details = (
             f"{count} upwind hotspot cluster(s) found "
-            f"(strongest cluster overall {nearest['distance_miles']} mi {nearest['bearing']} "
-            f"(FRP {nearest['frp']:.0f} MW, {nearest['detections']} detections)); "
+            f"(nearest upwind {nearest_upwind['distance_miles']} mi {nearest_upwind['bearing']}); "
+            f"strongest cluster overall {nearest['distance_miles']} mi {nearest['bearing']} "
+            f"(FRP {nearest['frp']:.0f} MW, {nearest['detections']} detections); "
             f"{total_count} total detected nearby"
         )
     else:

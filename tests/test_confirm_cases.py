@@ -198,8 +198,50 @@ def test_generation_uses_each_arms_code_and_gates_only_b(tmp_path):
     assert drafts["a1"]["served"] == bad and drafts["a1"]["gate"] == []
     assert "altitude" in drafts["b1"]["gate"] and drafts["b1"]["served"] == "fallback text"
     assert drafts["b1"]["raw"] == bad and drafts["b1"]["fallback"] and not drafts["b1"]["writer_fallback"]
+    assert drafts["a1"]["real_cost_usd"] is None and drafts["a1"]["reserve_usd"] == drafts["a1"]["cost_usd"]
     asyncio.run(confirm.generate(1, offpeak=False, modules=dict(A=a, B=b), folder=tmp_path))
     assert len(read_jsonl(tmp_path / "drafts.jsonl")) == 2 and len(a.calls) == 1
+
+
+def test_generation_records_real_cost_from_usage_alongside_reserve(tmp_path):
+    import asyncio
+
+    from backend.bench.cases import read_jsonl, write_jsonl
+
+    class UsageWriter(FakeWriter):
+        class StreamMeta:
+            fell_back = False
+            input_tokens = 0
+            output_tokens = 0
+
+        async def generate_narrative_briefing_stream(self, location, observation, signals, hypotheses, questions,
+                                                     stream_meta=None, system_prompt=None):
+            stream_meta.input_tokens = 1000
+            stream_meta.output_tokens = 250
+            yield self.text
+
+    obs = dict(aqi=130, category="Unhealthy for Sensitive Groups", primary_pollutant="PM2.5", source="AirNow")
+    row = dict(
+        id="20250709-2", stratum="elevated", cell="pm25", cluster="c", aqi=130, lead="PM2.5",
+        inputs=dict(location=dict(name="X", lat=1.0, lon=2.0), observation=obs, signals=[]),
+        arms=dict(A=dict(hypotheses=[], open_questions=[]), B=dict(hypotheses=[], open_questions=[])),
+    )
+    write_jsonl(tmp_path / "packets.jsonl.gz", [row])
+    lock = dict(
+        cases={row["id"]: confirm.digest(row)}, cap_usd=1.0,
+        arms=dict(A=dict(prompt="prompt A", gate=False), B=dict(prompt="prompt B", gate=True)),
+    )
+    (tmp_path / "lock.json").write_text(json.dumps(lock))
+    (tmp_path / "order.json").write_text(json.dumps([dict(id=row["id"], arm="B", blind="b1"),
+                                                     dict(id=row["id"], arm="A", blind="a1")]))
+    asyncio.run(confirm.generate(1, offpeak=False, modules=dict(A=FakeWriter("ok"), B=UsageWriter("ok")),
+                                 folder=tmp_path))
+    drafts = {d["blind"]: d for d in read_jsonl(tmp_path / "drafts.jsonl")}
+    assert drafts["b1"]["tokens_in"] == 1000 and drafts["b1"]["tokens_out"] == 250
+    assert drafts["b1"]["real_cost_usd"] == confirm.cost("deepseek-v4-flash", 1000, 250)
+    assert drafts["b1"]["reserve_usd"] == drafts["b1"]["cost_usd"]
+    assert drafts["a1"]["tokens_in"] == 0 and drafts["a1"]["tokens_out"] == 0
+    assert drafts["a1"]["real_cost_usd"] is None
 
 
 def test_review_is_blind_and_each_reviewer_is_scored_alone(tmp_path):

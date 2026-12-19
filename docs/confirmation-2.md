@@ -1,5 +1,7 @@
 # Confirmation trial 2
 
+Trial 2 is finished: `generate` and `review` now refuse to run because the code has moved on from the frozen lock, and `python -m backend.bench.confirm replay --trial 2` is how it is checked from here.
+
 Frozen by `python -m backend.bench.confirm freeze --trial 2`. That writes backend/bench/data/confirmation-2/lock.json
 with the digest of this file, the cases, both arms' code and prompts, the reviewer prompt and models, and the cap.
 Generation and review refuse to run if any of those change.

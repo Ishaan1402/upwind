@@ -166,3 +166,110 @@ def test_retryable_judge_error_treats_404_as_fallback():
     assert llm_judge._is_retryable_judge_error(NotFound("model gone"))
     assert llm_judge._is_retryable_judge_error(Exception("Error code: 404 - model_not_found"))
     assert not llm_judge._is_retryable_judge_error(Exception("Error code: 400 - bad_request"))
+
+
+def test_stream_captures_trailing_usage_chunk():
+    import openai
+    from unittest.mock import AsyncMock
+    from backend import llm
+
+    captured = {}
+
+    async def chunks():
+        yield SimpleNamespace(
+            choices=[SimpleNamespace(delta=SimpleNamespace(content="Hello "), finish_reason=None)],
+            usage=None,
+        )
+        yield SimpleNamespace(
+            choices=[SimpleNamespace(delta=SimpleNamespace(content="world."), finish_reason="stop")],
+            usage=None,
+        )
+        yield SimpleNamespace(
+            choices=[],
+            usage=SimpleNamespace(prompt_tokens=420, completion_tokens=85),
+        )
+
+    async def fake_create(**kwargs):
+        captured.update(kwargs)
+        return chunks()
+
+    client = AsyncMock()
+    client.__aenter__.return_value = client
+    client.chat.completions.create.side_effect = fake_create
+    meta = llm.StreamMeta()
+
+    async def collect():
+        return [t async for t in llm.generate_narrative_briefing_stream(
+            LOC, GOOD_OBS, _signals(), [], [], stream_meta=meta
+        )]
+
+    with patch.object(llm, "DEEPSEEK_API_KEY", "unit-test"), \
+         patch.object(openai, "AsyncOpenAI", lambda **kwargs: client):
+        out = asyncio.run(collect())
+
+    assert "".join(out) == "Hello world."
+    assert captured["stream_options"] == {"include_usage": True}
+    assert not meta.fell_back
+    assert meta.input_tokens == 420
+    assert meta.output_tokens == 85
+
+
+def test_stream_timeout_or_error_after_finish_counts_as_success():
+    import openai
+    from unittest.mock import AsyncMock
+    from backend import llm
+
+    async def chunks():
+        yield SimpleNamespace(
+            choices=[SimpleNamespace(delta=SimpleNamespace(content="Finished answer."), finish_reason="stop")],
+            usage=None,
+        )
+        raise asyncio.TimeoutError("timed out waiting for usage chunk")
+
+    client = AsyncMock()
+    client.__aenter__.return_value = client
+    client.chat.completions.create.return_value = chunks()
+    meta = llm.StreamMeta()
+
+    async def collect():
+        return [t async for t in llm.generate_narrative_briefing_stream(
+            LOC, GOOD_OBS, _signals(), [], [], stream_meta=meta
+        )]
+
+    with patch.object(llm, "DEEPSEEK_API_KEY", "unit-test"), \
+         patch.object(openai, "AsyncOpenAI", lambda **kwargs: client):
+        out = asyncio.run(collect())
+
+    assert "".join(out) == "Finished answer."
+    assert not meta.fell_back
+    assert meta.input_tokens == 0
+    assert meta.output_tokens == 0
+
+
+def test_stream_ending_without_usage_after_finish_counts_as_success():
+    import openai
+    from unittest.mock import AsyncMock
+    from backend import llm
+
+    async def chunks():
+        yield SimpleNamespace(
+            choices=[SimpleNamespace(delta=SimpleNamespace(content="Done."), finish_reason="stop")],
+            usage=None,
+        )
+
+    client = AsyncMock()
+    client.__aenter__.return_value = client
+    client.chat.completions.create.return_value = chunks()
+    meta = llm.StreamMeta()
+
+    async def collect():
+        return [t async for t in llm.generate_narrative_briefing_stream(
+            LOC, GOOD_OBS, _signals(), [], [], stream_meta=meta
+        )]
+
+    with patch.object(llm, "DEEPSEEK_API_KEY", "unit-test"), \
+         patch.object(openai, "AsyncOpenAI", lambda **kwargs: client):
+        out = asyncio.run(collect())
+
+    assert "".join(out) == "Done."
+    assert not meta.fell_back

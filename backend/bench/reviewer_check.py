@@ -96,10 +96,20 @@ def build(folder=confirm.OUT, kinds_wanted=KINDS, cases=CASES, useless=USELESS, 
     return items
 
 
-async def run(name, cap_usd, concurrency=4, folder=confirm.OUT, items_file="items.json"):
+def results_path(name, set_name="v1"):
+    return OUT / f"{name}-{set_name}.jsonl"
+
+
+def _resolve_set(items_file, set_name):
+    if set_name is not None:
+        return set_name
+    return "v2" if items_file == "items-v2.json" else "v1"
+
+
+async def run(name, cap_usd, concurrency=4, folder=confirm.OUT, items_file="items.json", set_name=None):
     items = json.loads((OUT / items_file).read_text())
     rows = {r["id"]: r for r in read_jsonl(folder / "packets.jsonl.gz")}
-    path = OUT / f"{name}.jsonl"
+    path = results_path(name, _resolve_set(items_file, set_name))
     done = {r["item"] for r in read_jsonl(path) if "error" not in r} if path.exists() else set()
     spent = sum(r.get("cost_usd", 0) for r in read_jsonl(path)) if path.exists() else 0.0
     spec = CANDIDATES[name]
@@ -129,9 +139,10 @@ async def run(name, cap_usd, concurrency=4, folder=confirm.OUT, items_file="item
     print(json.dumps(dict(reviewer=name, spent_usd=round(state["spent"], 4))))
 
 
-def score(name, items_file="items.json"):
+def score(name, items_file="items.json", set_name=None):
     items = {x["item"]: x for x in json.loads((OUT / items_file).read_text())}
-    got = {r["item"]: r for r in read_jsonl(OUT / f"{name}.jsonl") if "error" not in r and r["item"] in items}
+    path = results_path(name, _resolve_set(items_file, set_name))
+    got = {r["item"]: r for r in read_jsonl(path) if "error" not in r and r["item"] in items}
     def rate(keys, ok):
         keys = [k for k in keys if k in got]
         return dict(k=sum(ok(got[k]) for k in keys), n=len(keys))
@@ -146,7 +157,7 @@ def score(name, items_file="items.json"):
         empty_not_useful=rate(empty, lambda r: not r["useful"]),
         clean_useful=rate(clean_, lambda r: r["useful"]),
         missed_kinds=missed,
-        cost_usd=round(sum(r.get("cost_usd", 0) for r in read_jsonl(OUT / f"{name}.jsonl")), 4),
+        cost_usd=round(sum(r.get("cost_usd", 0) for r in read_jsonl(path)), 4),
     )
 
 
@@ -165,11 +176,11 @@ def main(argv=None):
         else:
             print(json.dumps(dict(items=len(build(kinds_wanted=KINDS_V2, cases=30, useless=0, name=items_file)))))
     elif args.command == "run":
-        asyncio.run(run(args.reviewer, args.cap, items_file=items_file))
+        asyncio.run(run(args.reviewer, args.cap, items_file=items_file, set_name=args.set))
     else:
         for name in [args.reviewer] if args.reviewer else sorted(CANDIDATES):
-            if (OUT / f"{name}.jsonl").exists():
-                print(json.dumps(score(name, items_file)))
+            if results_path(name, args.set).exists():
+                print(json.dumps(score(name, items_file, set_name=args.set)))
 
 
 if __name__ == "__main__":
