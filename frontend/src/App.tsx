@@ -104,6 +104,7 @@ export const App: React.FC = () => {
           loading={loadingAqi}
           displayQuery={location?.zip_code || location?.name || ''}
         />
+        <a href="/evidence/" style={{ color: 'inherit', fontSize: '0.85rem', fontWeight: 600 }}>Evidence</a>
       </header>
 
       {/* Main Map View */}

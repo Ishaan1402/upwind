@@ -4,8 +4,8 @@ The HTTP middleware records every request into ``request_events``, the Why
 routers record cache/cost/judge details into ``why_events`` plus one row per
 evidence tool step into ``signal_events``, and the frontend pings
 ``/api/events`` for user-behavior events. The ``report`` command turns the
-last N days of rows into the five-axis metrics JSON rendered on the public
-evidence page:
+last N days of rows into a report for the private dashboard. The public
+evidence page reads aggregates from backend.evidence.
 
     python -m backend.metrics report --days 30 --out metrics.json
 
@@ -22,6 +22,7 @@ import json
 import math
 import sqlite3
 from contextlib import contextmanager
+from contextvars import ContextVar
 from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, Iterator, List, Optional
@@ -67,6 +68,15 @@ def _record_failure(db_path: str, kind: str, detail: str) -> None:
         pass
 
 
+# Synthetic jobs share production rate limits and caches, never the public
+# aggregate's denominator. The tag conveys no permissions.
+probe_request = ContextVar("probe_request", default=False)
+
+
+def _metric_path(path):
+    return "synthetic:" + path if probe_request.get() else path
+
+
 def record_request(
     method: str,
     path: str,
@@ -80,7 +90,7 @@ def record_request(
             conn.execute(
                 "INSERT INTO request_events (ts, endpoint, method, status, duration_ms) "
                 "VALUES (?, ?, ?, ?, ?)",
-                (_utcnow_iso(), path, method, int(status), round(float(duration_ms), 2)),
+                (_utcnow_iso(), _metric_path(path), method, int(status), round(float(duration_ms), 2)),
             )
             conn.commit()
     except Exception as e:
@@ -124,7 +134,7 @@ def record_why(
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     _utcnow_iso(),
-                    endpoint,
+                    _metric_path(endpoint),
                     int(bool(cache_hit)),
                     int(bool(llm_generated)),
                     round(float(llm_cost_usd), 8),
@@ -190,7 +200,7 @@ def record_signal_events(endpoint: str, steps: List[Dict[str, Any]], db_path: st
                 "VALUES (?, ?, ?, ?, ?, ?)",
                 [
                     (
-                        now, endpoint, s.get("step") or "?", s.get("status") or "?",
+                        now, _metric_path(endpoint), s.get("step") or "?", s.get("status") or "?",
                         round(float(s.get("duration_ms") or 0), 2), s.get("as_of"),
                     )
                     for s in steps

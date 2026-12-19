@@ -11,7 +11,17 @@ def coverage_for_location(
     country_code = (location.get("country_code") or "").strip().lower()
     source = (observation or {}).get("source", "")
 
-    if country_code == "us":
+    if source == "unknown":
+        mode = "us" if country_code == "us" else "international" if country_code else "unknown"
+        aqi_index = "AQI (unverified)"
+        sources = []
+        disclaimer = "The source of this AQI could not be verified."
+    elif country_code == "us" and source == "Open-Meteo":
+        mode = "us"
+        aqi_index = "US-style AQI (Open-Meteo)"
+        sources = ["Open-Meteo", "OpenAQ", "FIRMS"]
+        disclaimer = "Modeled AQI from Open-Meteo. No AirNow reading was selected."
+    elif country_code == "us":
         mode = "us"
         aqi_index = "US EPA AQI"
         sources = ["AirNow", "Open-Meteo", "OpenAQ", "FIRMS"]

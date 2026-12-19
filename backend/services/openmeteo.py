@@ -7,6 +7,30 @@ OPENMETEO_AQ_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 OPENMETEO_WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 
 
+# us_aqi is the max of these sub-indices, so the primary pollutant is the
+# largest one. Comparing raw concentrations mixes units and mislabels ozone.
+OPENMETEO_COMPONENT_AQI = {
+    "PM2.5": "us_aqi_pm2_5",
+    "PM10": "us_aqi_pm10",
+    "O3": "us_aqi_ozone",
+    "NO2": "us_aqi_nitrogen_dioxide",
+    "SO2": "us_aqi_sulphur_dioxide",
+    "CO": "us_aqi_carbon_monoxide",
+}
+
+
+def primary_from_component_aqi(current: Dict[str, Any]) -> str:
+    """Pollutant with the highest sub-index. Ties and missing data keep PM2.5."""
+    best, best_value = "PM2.5", None
+    for name, key in OPENMETEO_COMPONENT_AQI.items():
+        value = current.get(key)
+        if value is None:
+            continue
+        if best_value is None or float(value) > best_value:
+            best, best_value = name, float(value)
+    return best
+
+
 def _current_time_as_of(current: Dict[str, Any]) -> Optional[str]:
     """
     Open-Meteo current.time (ISO-8601, no timezone suffix; the API's default
@@ -32,7 +56,7 @@ async def fetch_openmeteo_aqi(lat: float, lon: float) -> Optional[Dict[str, Any]
     params = {
         "latitude": lat,
         "longitude": lon,
-        "current": "us_aqi,pm2_5,pm10,ozone,aerosol_optical_depth"
+        "current": "us_aqi,pm2_5,pm10,ozone,aerosol_optical_depth," + ",".join(OPENMETEO_COMPONENT_AQI.values()),
     }
 
     try:
@@ -55,9 +79,7 @@ async def fetch_openmeteo_aqi(lat: float, lon: float) -> Optional[Dict[str, Any]
             o3 = float(current.get("ozone") or 0)
             aod = current.get("aerosol_optical_depth")
 
-            primary_pollutant = "PM2.5"
-            if o3 > pm25 and o3 > 80:
-                primary_pollutant = "O3"
+            primary_pollutant = primary_from_component_aqi(current)
 
             cat = get_aqi_category(us_aqi)
 

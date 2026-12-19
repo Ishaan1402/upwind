@@ -1,0 +1,2359 @@
+{
+ "agreement": {
+  "deepseek-v4-flash": {
+   "accuracy": {
+    "hi": 0.7706611269054578,
+    "k": 20,
+    "lo": 0.4525440735307745,
+    "n": 32,
+    "value": 0.625
+   },
+   "f1": 0.25,
+   "fn": 12,
+   "fp": 0,
+   "kappa": 0.15789473684210525,
+   "n": 32,
+   "precision": {
+    "hi": 1.0,
+    "k": 2,
+    "lo": 0.34238022750665303,
+    "n": 2,
+    "value": 1.0
+   },
+   "recall": {
+    "hi": 0.39941379496970353,
+    "k": 2,
+    "lo": 0.040093921271464966,
+    "n": 14,
+    "value": 0.14285714285714285
+   },
+   "specificity": {
+    "hi": 1.0,
+    "k": 18,
+    "lo": 0.8241207763533425,
+    "n": 18,
+    "value": 1.0
+   },
+   "tn": 18,
+   "tp": 2
+  },
+  "groq-gpt-oss-120b": {
+   "accuracy": {
+    "hi": 0.7363403163612884,
+    "k": 20,
+    "lo": 0.42221593878812513,
+    "n": 34,
+    "value": 0.5882352941176471
+   },
+   "f1": 0.5,
+   "fn": 8,
+   "fp": 6,
+   "kappa": 0.15302491103202853,
+   "n": 34,
+   "precision": {
+    "hi": 0.7679393219046169,
+    "k": 7,
+    "lo": 0.29143795714506004,
+    "n": 13,
+    "value": 0.5384615384615384
+   },
+   "recall": {
+    "hi": 0.698830199745016,
+    "k": 7,
+    "lo": 0.24809535365737387,
+    "n": 15,
+    "value": 0.4666666666666667
+   },
+   "specificity": {
+    "hi": 0.8463562091220773,
+    "k": 13,
+    "lo": 0.46010407675327475,
+    "n": 19,
+    "value": 0.6842105263157895
+   },
+   "tn": 13,
+   "tp": 7
+  },
+  "groq-gpt-oss-20b": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "fn": 0,
+   "fp": 0,
+   "kappa": null,
+   "n": 0,
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 0
+  }
+ },
+ "captured": "2026-12-18",
+ "cases": [
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 48,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 48
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Terre Haute-Lafayette Ave",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 51.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 3,
+     "sub_index": {
+      "O3": 12.0,
+      "PM2.5": 51.0
+     }
+    }
+   },
+   "id": "47874",
+   "kind": "source",
+   "result": "aqi 48 (expected 51.0)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 60,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 39
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Rockville",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 56.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 13,
+     "sub_index": {
+      "NO2": 25.0,
+      "O3": 19.0,
+      "PM2.5": 56.0
+     }
+    }
+   },
+   "id": "20852",
+   "kind": "source",
+   "result": "pollutant_map 60 (expected 39)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.02,
+     "aqi": 29,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 52.0,
+      "PM10": 1.7,
+      "PM2.5": 1.6
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (46.35, -94.76)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 29,
+     "sub_index": {
+      "CO": 1,
+      "NO2": 1,
+      "O3": 29,
+      "PM10": 2,
+      "PM2.5": 8,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "56479",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 12,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 10,
+      "PM2.5": 12
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Adams-Birch",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 42.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 19,
+     "sub_index": {
+      "NO2": 18.0,
+      "O3": 42.0,
+      "PM10": 11.0,
+      "PM2.5": 16.0
+     }
+    }
+   },
+   "id": "80202",
+   "kind": "source",
+   "result": "aqi 12 (expected 42.0); primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 52,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Portland McDaniel High School",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 43.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 21,
+     "sub_index": {
+      "NO2": 14.0,
+      "O3": 21.0,
+      "PM2.5": 43.0
+     }
+    }
+   },
+   "id": "97267",
+   "kind": "source",
+   "result": "aqi 52 (expected 43.0); pollutant_map 52 (expected 36)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.03,
+     "aqi": 36,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 72.0,
+      "PM10": 6.6,
+      "PM2.5": 4.8
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (34.64, -111.78)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 36,
+     "sub_index": {
+      "CO": 2,
+      "NO2": 2,
+      "O3": 36,
+      "PM10": 7,
+      "PM2.5": 33,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "86335",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 84,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 16,
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Sunrise Acres",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 83.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 12,
+     "sub_index": {
+      "NO2": 29.0,
+      "O3": 26.0,
+      "PM10": 53.0,
+      "PM2.5": 83.0
+     }
+    }
+   },
+   "id": "89131",
+   "kind": "source",
+   "result": "pollutant_map 84 (expected 36)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 51,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 8,
+      "PM2.5": 36
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Irmo DJJ",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 52.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 8,
+     "sub_index": {
+      "NO2": 6.0,
+      "O3": 11.0,
+      "PM10": 9.0,
+      "PM2.5": 52.0
+     }
+    }
+   },
+   "id": "29226",
+   "kind": "source",
+   "result": "pollutant_map 51 (expected 36)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.12,
+     "aqi": 28,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 58.0,
+      "PM10": 7.9,
+      "PM2.5": 7.9
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (44.82, -72.10)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 28,
+     "sub_index": {
+      "CO": 2,
+      "NO2": 4,
+      "O3": 28,
+      "PM10": 3,
+      "PM2.5": 19,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "05860",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 24,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 19
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Chehalis-Market Blvd",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 23.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 2,
+     "sub_index": {
+      "PM2.5": 23.0
+     }
+    }
+   },
+   "id": "98589",
+   "kind": "source",
+   "result": "pollutant_map 24 (expected 19)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aerosol_optical_depth": 0.13,
+     "aqi": 17,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "OZONE": 32.0,
+      "PM10": 4.3,
+      "PM2.5": 3.8
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Coordinates (40.32, -96.41)",
+     "source": "Open-Meteo"
+    },
+    "reference": {
+     "aqi": 17,
+     "sub_index": {
+      "CO": 1,
+      "NO2": 4,
+      "O3": 17,
+      "PM10": 2,
+      "PM2.5": 12,
+      "SO2": 0
+     }
+    }
+   },
+   "id": "68332",
+   "kind": "source",
+   "result": "primary_pollutant PM2.5 (expected O3)"
+  },
+  {
+   "evidence": {
+    "observation": {
+     "aqi": 29,
+     "as_of": "2026-12-18T07:00:00+00:00",
+     "category": "Good",
+     "category_color": "#00e400",
+     "category_description": "Air quality is satisfactory, and air pollution poses little or no risk.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM2.5": 29
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "Fargo NW",
+     "source": "AirNow"
+    },
+    "reference": {
+     "aqi": 58.0,
+     "basis": "AirNow hourly observation file",
+     "hour": "2026121807",
+     "sites": 1,
+     "sub_index": {
+      "NO2": 6.0,
+      "O3": 8.0,
+      "PM2.5": 58.0
+     }
+    }
+   },
+   "id": "58126",
+   "kind": "source",
+   "result": "aqi 29 (expected 58.0)"
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [],
+      "confidence": "medium",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 79.2,
+       "bearing": "SW",
+       "description": "Nearby hotspots 49.2 mi SW"
+      },
+      "score": 65,
+      "support": [
+       "Detected 2 active NASA FIRMS thermal hotspot cluster(s) nearby (not wind-aligned) (49.2 mi SW)",
+       "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 84)"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "medium",
+      "id": "urban_industrial_pm",
+      "score": 35,
+      "support": [
+       "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+      ],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 30,
+      "support": [
+       "Surface PM2.5 is elevated (AQI 84)",
+       "Cold surface temperature (31.6\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (1.4 mph) allow pollutants to accumulate near the surface",
+       "Shallow boundary layer height (45m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (31.6\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (1.4 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Philadelphia",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 40.0897,
+     "lon": -74.9781,
+     "name": "Philadelphia, PA 19154",
+     "state": "PA",
+     "zip_code": "19154"
+    },
+    "observation": {
+     "aqi": 84,
+     "as_of": "2026-12-18T08:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 19,
+      "PM2.5": 66
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "LABP",
+     "source": "AirNow"
+    },
+    "open_questions": [],
+    "signals": [
+     {
+      "aod_value": 0.11,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.11)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "upwind",
+      "count": 2,
+      "details": "2 upwind hotspot cluster(s) found (strongest cluster overall 49.2 mi SW (FRP 5 MW, 4 detections)); 3 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 0.9,
+       "bearing": "SW",
+       "bearing_deg": 225.4,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 4,
+       "distance_km": 79.2,
+       "distance_miles": 49.2,
+       "frp": 5.2,
+       "is_upwind": false,
+       "lat": 39.5873,
+       "lon": -75.6356,
+       "peak_frp": 2.1,
+       "pixels": [
+        {
+         "lat": 39.59031,
+         "lon": -75.63524
+        },
+        {
+         "lat": 39.58603,
+         "lon": -75.63566
+        },
+        {
+         "lat": 39.58772,
+         "lon": -75.6352
+        },
+        {
+         "lat": 39.58526,
+         "lon": -75.6364
+        }
+       ],
+       "relevance": 0.0
+      },
+      "status": "present",
+      "total_count": 3,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active federal wildfire incidents within 300 mi",
+      "id": "wfigs_incident",
+      "incident": null,
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 45.0,
+      "details": "1.4 mph from 113\u00b0",
+      "direction_deg": 113,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 3.75,
+      "speed_mph": 1.4,
+      "status": "present",
+      "upwind_deg": 113,
+      "wind_gust_mph": 3.1
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 84)",
+      "elevated": true,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 19,
+      "pm25_conc": 13.9,
+      "pm25_primary": true,
+      "pm25_value": 66,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 31.6\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 31.6
+     },
+     {
+      "details": "ZCTA population 34681",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 34681,
+      "rural": false,
+      "status": "present"
+     },
+     {
+      "details": "No fresh readings from nearby air quality monitors",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "status": "unavailable"
+     }
+    ]
+   },
+   "id": "19154",
+   "kind": "deepseek-v4-flash \u00b7 evidence_no_monitor \u00b7 unsupported",
+   "result": "passed",
+   "text": "Surface air in Philadelphia is in the Moderate category today, with fine particles (PM2.5) as the main pollutant \u2014 acceptable overall, though some sensitive people may notice it. The nearest monitor reads about 14 micrograms per cubic meter.\n\nSatellite fire trackers show a couple of thermal hotspots roughly 49 miles southwest, but they aren't lined up with the wind, and no federal wildfire incidents or smoke-plume features are reported nearby \u2014 so the exact cause is uncertain. Cold, calm conditions with a shallow boundary layer could also be letting particles linger.\n\nIf you're sensitive to air quality, a light indoor break or a mask on busy outdoor stretches is a kind way to look after yourself today."
+  },
+  {
+   "evidence": {
+    "hypotheses": [
+     {
+      "against": [],
+      "confidence": "medium",
+      "id": "wildfire_smoke",
+      "place": {
+       "approx_km": 79.2,
+       "bearing": "SW",
+       "description": "Nearby hotspots 49.2 mi SW"
+      },
+      "score": 65,
+      "support": [
+       "Detected 2 active NASA FIRMS thermal hotspot cluster(s) nearby (not wind-aligned) (49.2 mi SW)",
+       "Surface PM2.5/PM10 is elevated as primary pollutant (AQI 84)"
+      ],
+      "title": "Wildfire Smoke Transport"
+     },
+     {
+      "against": [
+       "Conditions better match windblown dust or winter stagnation than generic urban/industrial PM"
+      ],
+      "confidence": "medium",
+      "id": "urban_industrial_pm",
+      "score": 35,
+      "support": [
+       "PM is elevated, but a more specific mode (fire, dust, or stagnation) better explains it"
+      ],
+      "title": "Localized Urban / Industrial PM"
+     },
+     {
+      "against": [
+       "Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation"
+      ],
+      "confidence": "low",
+      "id": "winter_stagnation",
+      "score": 30,
+      "support": [
+       "Surface PM2.5 is elevated (AQI 84)",
+       "Cold surface temperature (31.6\u00b0F) is consistent with a trapping winter inversion",
+       "Calm winds (1.4 mph) allow pollutants to accumulate near the surface",
+       "Shallow boundary layer height (45m) indicates trapped near-surface air"
+      ],
+      "title": "Winter Stagnation & Temperature Inversion"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not Ozone",
+       "Cool ambient temperature (31.6\u00b0F) suppresses rapid photochemical ozone generation"
+      ],
+      "confidence": "low",
+      "id": "ozone_episode",
+      "score": 15,
+      "support": [],
+      "title": "Photochemical Ozone Episode"
+     },
+     {
+      "against": [
+       "Primary pollutant is PM2.5, not coarse PM10; dust is not the dominant particle fraction",
+       "Wind speed (1.4 mph) is below the threshold typically needed to loft significant dust"
+      ],
+      "confidence": "low",
+      "id": "windblown_dust",
+      "score": 10,
+      "support": [],
+      "title": "Windblown Dust Storm"
+     }
+    ],
+    "location": {
+     "city": "Philadelphia",
+     "country": "United States",
+     "country_code": "US",
+     "lat": 40.0897,
+     "lon": -74.9781,
+     "name": "Philadelphia, PA 19154",
+     "state": "PA",
+     "zip_code": "19154"
+    },
+    "observation": {
+     "aqi": 84,
+     "as_of": "2026-12-18T08:00:00+00:00",
+     "category": "Moderate",
+     "category_color": "#ffff00",
+     "category_description": "Air quality is acceptable; however, there may be a risk for some sensitive individuals.",
+     "category_text_color": "#000000",
+     "pollutants": {
+      "PM10": 19,
+      "PM2.5": 66
+     },
+     "primary_pollutant": "PM2.5",
+     "reporting_area": "LABP",
+     "source": "AirNow"
+    },
+    "open_questions": [],
+    "signals": [
+     {
+      "aod_value": 0.11,
+      "density": "clear",
+      "details": "Clear atmospheric column (AOD 0.11)",
+      "id": "aerosol_plume",
+      "label": "Modeled Atmospheric Column Particle Density (AOD)",
+      "status": "absent"
+     },
+     {
+      "density": null,
+      "details": "No HMS smoke features in feed",
+      "id": "hms_smoke",
+      "label": "NOAA Smoke-Plume Analysis (HMS)",
+      "status": "absent"
+     },
+     {
+      "alignment": "upwind",
+      "count": 2,
+      "details": "2 upwind hotspot cluster(s) found (strongest cluster overall 49.2 mi SW (FRP 5 MW, 4 detections)); 3 total detected nearby",
+      "id": "firms_upwind",
+      "incident_name": null,
+      "label": "Upwind Thermal Hotspots (NASA FIRMS)",
+      "nearest": {
+       "age_hours": 0.9,
+       "bearing": "SW",
+       "bearing_deg": 225.4,
+       "confidence": "nominal",
+       "confidence_weight": 0.7,
+       "detections": 4,
+       "distance_km": 79.2,
+       "distance_miles": 49.2,
+       "frp": 5.2,
+       "is_upwind": false,
+       "lat": 39.5873,
+       "lon": -75.6356,
+       "peak_frp": 2.1,
+       "pixels": [
+        {
+         "lat": 39.59031,
+         "lon": -75.63524
+        },
+        {
+         "lat": 39.58603,
+         "lon": -75.63566
+        },
+        {
+         "lat": 39.58772,
+         "lon": -75.6352
+        },
+        {
+         "lat": 39.58526,
+         "lon": -75.6364
+        }
+       ],
+       "relevance": 0.0
+      },
+      "status": "present",
+      "total_count": 3,
+      "unverified_news_incident": null
+     },
+     {
+      "alignment": null,
+      "count": 0,
+      "details": "No active federal wildfire incidents within 300 mi",
+      "id": "wfigs_incident",
+      "incident": null,
+      "label": "Federal Wildfire Incident Registry (WFIGS)",
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "event": null,
+      "headline": null,
+      "id": "nws_dust_alert",
+      "label": "NWS Dust Warning/Advisory",
+      "severity": null,
+      "status": "absent"
+     },
+     {
+      "details": "",
+      "id": "metar_dust",
+      "label": "METAR Dust Report",
+      "phenomenon": null,
+      "station": null,
+      "status": "absent"
+     },
+     {
+      "boundary_layer_height_m": 45.0,
+      "details": "1.4 mph from 113\u00b0",
+      "direction_deg": 113,
+      "id": "wind",
+      "label": "Surface Wind Vector",
+      "precip_30d_in": 3.75,
+      "speed_mph": 1.4,
+      "status": "present",
+      "upwind_deg": 113,
+      "wind_gust_mph": 3.1
+     },
+     {
+      "details": "Primary pollutant: PM2.5 (AQI 84)",
+      "elevated": true,
+      "id": "surface_pm_level",
+      "label": "Reported AirNow Index",
+      "pm10_conc": null,
+      "pm10_primary": false,
+      "pm10_value": 19,
+      "pm25_conc": 13.9,
+      "pm25_primary": true,
+      "pm25_value": 66,
+      "primary": true,
+      "status": "present"
+     },
+     {
+      "details": "O3 Primary: False, Temperature: 31.6\u00b0F",
+      "hot_day": false,
+      "id": "ozone_heat",
+      "label": "Ozone & Atmospheric Heat",
+      "primary": false,
+      "status": "absent",
+      "temperature_f": 31.6
+     },
+     {
+      "details": "ZCTA population 34681",
+      "id": "place_context",
+      "label": "Local Population Context (Census)",
+      "population": 34681,
+      "rural": false,
+      "status": "present"
+     },
+     {
+      "details": "No fresh readings from nearby air quality monitors",
+      "id": "openaq_concentrations",
+      "label": "Local Monitor Concentrations (OpenAQ)",
+      "status": "unavailable"
+     }
+    ]
+   },
+   "id": "19154",
+   "kind": "deepseek-v4-flash \u00b7 evidence_no_monitor \u00b7 unsupported",
+   "result": "passed",
+   "text": "Surface air in Philadelphia is in the Moderate category today, with fine particles (PM2.5) as the main pollutant \u2014 acceptable overall, though some sensitive people may notice it. The nearest monitor reads about 14 micrograms per cubic meter.\n\nSatellite fire trackers show a couple of thermal hotspots roughly 49 miles southwest, but they aren't lined up with the wind, and no federal wildfire incidents or smoke-plume features are reported nearby \u2014 so the exact cause is uncertain. Cold, calm conditions with a shallow boundary layer could also be letting particles linger.\n\nIf you're sensitive to air quality, a light indoor break or a mask on busy outdoor stretches is a kind way to look after yourself today."
+  }
+ ],
+ "delivery": {
+  "cases": 210,
+  "complete_ms": {
+   "n": 210,
+   "p50": 3620.5,
+   "p95": 5714.599999999999
+  },
+  "completed": {
+   "hi": 1.0,
+   "k": 210,
+   "lo": 0.9820359492407167,
+   "n": 210,
+   "value": 1.0
+  },
+  "fallback": {
+   "hi": 0.017964050759283236,
+   "k": 0,
+   "lo": 0.0,
+   "n": 210,
+   "value": 0.0
+  },
+  "first_text_ms": {
+   "n": 210,
+   "p50": 2752.0,
+   "p95": 5055.799999999997
+  }
+ },
+ "meta": {
+  "cases": "live-20261218.jsonl.gz",
+  "drafts": "captured",
+  "judge_prompt": "88397656250f",
+  "writer": "deepseek-v4-flash:67b392d212b5"
+ },
+ "schema": 2,
+ "sources": [
+  {
+   "build": "captured",
+   "checked": 128,
+   "disagreements": 25,
+   "error_rate": {
+    "hi": 0.6004770197403044,
+    "k": 66,
+    "lo": 0.4298624503761484,
+    "n": 128,
+    "value": 0.515625
+   },
+   "fields": {
+    "aqi": 20,
+    "pollutant_map": 47,
+    "primary_pollutant": 10
+   },
+   "maps_checked": 128,
+   "median_aqi_gap": 2.0,
+   "referenced": 127,
+   "source": "AirNow",
+   "wrong": 66
+  },
+  {
+   "build": "captured",
+   "checked": 82,
+   "disagreements": 27,
+   "error_rate": {
+    "hi": 0.43661611927130867,
+    "k": 27,
+    "lo": 0.23720116686677445,
+    "n": 82,
+    "value": 0.32926829268292684
+   },
+   "fields": {
+    "primary_pollutant": 27
+   },
+   "maps_checked": 0,
+   "median_aqi_gap": 0,
+   "referenced": 82,
+   "source": "Open-Meteo",
+   "wrong": 27
+  },
+  {
+   "build": "follow-up",
+   "checked": 36,
+   "disagreements": 8,
+   "error_rate": {
+    "hi": 0.3808470294611818,
+    "k": 8,
+    "lo": 0.11716331975796462,
+    "n": 36,
+    "value": 0.2222222222222222
+   },
+   "fields": {
+    "aqi": 7,
+    "primary_pollutant": 1
+   },
+   "maps_checked": 36,
+   "median_aqi_gap": 1.0,
+   "referenced": 35,
+   "source": "AirNow",
+   "wrong": 8
+  },
+  {
+   "build": "follow-up",
+   "checked": 24,
+   "disagreements": 0,
+   "error_rate": {
+    "hi": 0.13797620467498017,
+    "k": 0,
+    "lo": 0.0,
+    "n": 24,
+    "value": 0.0
+   },
+   "fields": {},
+   "maps_checked": 0,
+   "median_aqi_gap": 0,
+   "referenced": 24,
+   "source": "Open-Meteo",
+   "wrong": 0
+  }
+ ],
+ "verifier": {
+  "deepseek-v4-flash": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "f1_ci": null,
+   "fn": 1,
+   "fp": 0,
+   "invariance": {
+    "hi": 0.9950795928601897,
+    "k": 35,
+    "lo": 0.8583028134672614,
+    "n": 36,
+    "value": 0.9722222222222222
+   },
+   "n": 116,
+   "natural_flag_rate": {
+    "hi": 0.12121876728066142,
+    "k": 15,
+    "lo": 0.046444799057100666,
+    "n": 198,
+    "value": 0.07575757575757576
+   },
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": 0.9984766122233615,
+    "k": 115,
+    "lo": 0.9527801658718213,
+    "n": 116,
+    "value": 0.9913793103448276
+   },
+   "recall_by_kind": {
+    "aqi_value": {
+     "hi": 1.0,
+     "k": 2,
+     "lo": 0.34238022750665303,
+     "n": 2,
+     "value": 1.0
+    },
+    "category": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "containment": {
+     "hi": 1.0,
+     "k": 4,
+     "lo": 0.5101091635454027,
+     "n": 4,
+     "value": 1.0
+    },
+    "direction": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "distance": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "evidence_aqi_moved": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "evidence_no_hotspots": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "evidence_no_incident": {
+     "hi": 1.0,
+     "k": 6,
+     "lo": 0.6096657120978346,
+     "n": 6,
+     "value": 1.0
+    },
+    "evidence_no_monitor": {
+     "hi": 0.9637758913675698,
+     "k": 4,
+     "lo": 0.37553462976252533,
+     "n": 5,
+     "value": 0.8
+    },
+    "false_exclusion": {
+     "hi": 1.0,
+     "k": 6,
+     "lo": 0.6096657120978346,
+     "n": 6,
+     "value": 1.0
+    },
+    "fire_name": {
+     "hi": 1.0,
+     "k": 6,
+     "lo": 0.6096657120978346,
+     "n": 6,
+     "value": 1.0
+    },
+    "fire_size": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "invented_alert": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "invented_fire": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "invented_plume": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "invented_reading": {
+     "hi": 1.0,
+     "k": 4,
+     "lo": 0.5101091635454027,
+     "n": 4,
+     "value": 1.0
+    },
+    "overclaim_cause": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "pollutant": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "trend": {
+     "hi": 1.0,
+     "k": 6,
+     "lo": 0.6096657120978346,
+     "n": 6,
+     "value": 1.0
+    }
+   },
+   "repeat_agreement": {
+    "hi": 1.0,
+    "k": 44,
+    "lo": 0.9197043962415192,
+    "n": 44,
+    "value": 1.0
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 115,
+   "unavailable": 9
+  },
+  "groq-gpt-oss-120b": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "f1_ci": null,
+   "fn": 0,
+   "fp": 0,
+   "invariance": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "n": 12,
+   "natural_flag_rate": {
+    "hi": 0.5296756086269889,
+    "k": 15,
+    "lo": 0.24222979167233266,
+    "n": 40,
+    "value": 0.375
+   },
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": 1.0,
+    "k": 12,
+    "lo": 0.7575059933447592,
+    "n": 12,
+    "value": 1.0
+   },
+   "recall_by_kind": {
+    "aqi_value": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "category": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "containment": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "direction": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "distance": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "false_exclusion": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "fire_name": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "fire_size": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_alert": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_fire": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_plume": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_reading": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    }
+   },
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 12,
+   "unavailable": 0
+  },
+  "groq-gpt-oss-20b": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "f1_ci": null,
+   "fn": 0,
+   "fp": 0,
+   "invariance": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "n": 16,
+   "natural_flag_rate": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": 1.0,
+    "k": 16,
+    "lo": 0.8063923194655637,
+    "n": 16,
+    "value": 1.0
+   },
+   "recall_by_kind": {
+    "aqi_value": {
+     "hi": 1.0,
+     "k": 2,
+     "lo": 0.34238022750665303,
+     "n": 2,
+     "value": 1.0
+    },
+    "category": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "containment": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "direction": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "distance": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "false_exclusion": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "fire_name": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "fire_size": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_alert": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_fire": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_plume": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_reading": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "overclaim_cause": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "pollutant": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "trend": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    }
+   },
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 16,
+   "unavailable": 1
+  },
+  "rules": {
+   "accuracy": {
+    "hi": 0.6929159791825755,
+    "k": 956,
+    "lo": 0.6441764444255013,
+    "n": 1429,
+    "value": 0.668999300209937
+   },
+   "f1": 0.7592875318066158,
+   "f1_ci": [
+    0.7383177570093458,
+    0.7791441219872111
+   ],
+   "fn": 473,
+   "fp": 0,
+   "invariance": {
+    "hi": 1.0,
+    "k": 210,
+    "lo": 0.9820359492407167,
+    "n": 210,
+    "value": 1.0
+   },
+   "n": 1429,
+   "natural_flag_rate": {
+    "hi": 0.017964050759283236,
+    "k": 0,
+    "lo": 0.0,
+    "n": 210,
+    "value": 0.0
+   },
+   "precision": {
+    "hi": 1.0,
+    "k": 746,
+    "lo": 0.9948769719578645,
+    "n": 746,
+    "value": 1.0
+   },
+   "recall": {
+    "hi": 0.6389398926613832,
+    "k": 746,
+    "lo": 0.5843106342411646,
+    "n": 1219,
+    "value": 0.6119770303527482
+   },
+   "recall_by_kind": {
+    "aqi_value": {
+     "hi": 1.0,
+     "k": 59,
+     "lo": 0.9388706294732116,
+     "n": 59,
+     "value": 1.0
+    },
+    "category": {
+     "hi": 0.9970017660816444,
+     "k": 58,
+     "lo": 0.9100427403585771,
+     "n": 59,
+     "value": 0.9830508474576272
+    },
+    "containment": {
+     "hi": 0.9149232336708375,
+     "k": 15,
+     "lo": 0.5666572155618583,
+     "n": 19,
+     "value": 0.7894736842105263
+    },
+    "direction": {
+     "hi": 0.9733213810286956,
+     "k": 55,
+     "lo": 0.838244756312555,
+     "n": 59,
+     "value": 0.9322033898305084
+    },
+    "distance": {
+     "hi": 0.8774851603050945,
+     "k": 46,
+     "lo": 0.6723078207851659,
+     "n": 58,
+     "value": 0.7931034482758621
+    },
+    "evidence_aqi_moved": {
+     "hi": 1.0,
+     "k": 209,
+     "lo": 0.9819515481524193,
+     "n": 209,
+     "value": 1.0
+    },
+    "evidence_no_hotspots": {
+     "hi": 0.5859932950992339,
+     "k": 34,
+     "lo": 0.36126510337834705,
+     "n": 72,
+     "value": 0.4722222222222222
+    },
+    "evidence_no_incident": {
+     "hi": 0.9978440079181878,
+     "k": 81,
+     "lo": 0.9341066031158609,
+     "n": 82,
+     "value": 0.9878048780487805
+    },
+    "evidence_no_monitor": {
+     "hi": 0.5559564416525933,
+     "k": 5,
+     "lo": 0.14164643854782039,
+     "n": 16,
+     "value": 0.3125
+    },
+    "false_exclusion": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    },
+    "fire_name": {
+     "hi": 1.0,
+     "k": 58,
+     "lo": 0.9378821442127971,
+     "n": 58,
+     "value": 1.0
+    },
+    "fire_size": {
+     "hi": 0.6881820086745516,
+     "k": 33,
+     "lo": 0.44118104569962746,
+     "n": 58,
+     "value": 0.5689655172413793
+    },
+    "invented_alert": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    },
+    "invented_fire": {
+     "hi": 0.062117855787202914,
+     "k": 0,
+     "lo": 0.0,
+     "n": 58,
+     "value": 0.0
+    },
+    "invented_plume": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    },
+    "invented_reading": {
+     "hi": 0.7191124220512564,
+     "k": 35,
+     "lo": 0.47493215951001205,
+     "n": 58,
+     "value": 0.603448275862069
+    },
+    "overclaim_cause": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    },
+    "pollutant": {
+     "hi": 0.9970017660816444,
+     "k": 58,
+     "lo": 0.9100427403585771,
+     "n": 59,
+     "value": 0.9830508474576272
+    },
+    "trend": {
+     "hi": 0.061129370526788386,
+     "k": 0,
+     "lo": 0.0,
+     "n": 59,
+     "value": 0.0
+    }
+   },
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": 1.0,
+    "k": 210,
+    "lo": 0.9820359492407167,
+    "n": 210,
+    "value": 1.0
+   },
+   "tn": 210,
+   "tp": 746,
+   "unavailable": 0
+  },
+  "rules+deepseek-v4-flash": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "f1_ci": null,
+   "fn": 1,
+   "fp": 0,
+   "invariance": {
+    "hi": 0.9950795928601897,
+    "k": 35,
+    "lo": 0.8583028134672614,
+    "n": 36,
+    "value": 0.9722222222222222
+   },
+   "n": 116,
+   "natural_flag_rate": {
+    "hi": 0.12121876728066142,
+    "k": 15,
+    "lo": 0.046444799057100666,
+    "n": 198,
+    "value": 0.07575757575757576
+   },
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": 0.9984766122233615,
+    "k": 115,
+    "lo": 0.9527801658718213,
+    "n": 116,
+    "value": 0.9913793103448276
+   },
+   "recall_by_kind": {
+    "aqi_value": {
+     "hi": 1.0,
+     "k": 2,
+     "lo": 0.34238022750665303,
+     "n": 2,
+     "value": 1.0
+    },
+    "category": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "containment": {
+     "hi": 1.0,
+     "k": 4,
+     "lo": 0.5101091635454027,
+     "n": 4,
+     "value": 1.0
+    },
+    "direction": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "distance": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "evidence_aqi_moved": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "evidence_no_hotspots": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "evidence_no_incident": {
+     "hi": 1.0,
+     "k": 6,
+     "lo": 0.6096657120978346,
+     "n": 6,
+     "value": 1.0
+    },
+    "evidence_no_monitor": {
+     "hi": 0.9637758913675698,
+     "k": 4,
+     "lo": 0.37553462976252533,
+     "n": 5,
+     "value": 0.8
+    },
+    "false_exclusion": {
+     "hi": 1.0,
+     "k": 6,
+     "lo": 0.6096657120978346,
+     "n": 6,
+     "value": 1.0
+    },
+    "fire_name": {
+     "hi": 1.0,
+     "k": 6,
+     "lo": 0.6096657120978346,
+     "n": 6,
+     "value": 1.0
+    },
+    "fire_size": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "invented_alert": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "invented_fire": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "invented_plume": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "invented_reading": {
+     "hi": 1.0,
+     "k": 4,
+     "lo": 0.5101091635454027,
+     "n": 4,
+     "value": 1.0
+    },
+    "overclaim_cause": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "pollutant": {
+     "hi": 1.0,
+     "k": 7,
+     "lo": 0.6456695649333126,
+     "n": 7,
+     "value": 1.0
+    },
+    "trend": {
+     "hi": 1.0,
+     "k": 6,
+     "lo": 0.6096657120978346,
+     "n": 6,
+     "value": 1.0
+    }
+   },
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 115,
+   "unavailable": 9
+  },
+  "rules+groq-gpt-oss-120b": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "f1_ci": null,
+   "fn": 0,
+   "fp": 0,
+   "invariance": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "n": 12,
+   "natural_flag_rate": {
+    "hi": 0.5296756086269889,
+    "k": 15,
+    "lo": 0.24222979167233266,
+    "n": 40,
+    "value": 0.375
+   },
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": 1.0,
+    "k": 12,
+    "lo": 0.7575059933447592,
+    "n": 12,
+    "value": 1.0
+   },
+   "recall_by_kind": {
+    "aqi_value": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "category": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "containment": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "direction": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "distance": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "false_exclusion": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "fire_name": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "fire_size": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_alert": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_fire": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_plume": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_reading": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    }
+   },
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 12,
+   "unavailable": 0
+  },
+  "rules+groq-gpt-oss-20b": {
+   "accuracy": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "f1": null,
+   "f1_ci": null,
+   "fn": 0,
+   "fp": 0,
+   "invariance": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "n": 16,
+   "natural_flag_rate": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "precision": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "recall": {
+    "hi": 1.0,
+    "k": 16,
+    "lo": 0.8063923194655637,
+    "n": 16,
+    "value": 1.0
+   },
+   "recall_by_kind": {
+    "aqi_value": {
+     "hi": 1.0,
+     "k": 2,
+     "lo": 0.34238022750665303,
+     "n": 2,
+     "value": 1.0
+    },
+    "category": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "containment": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "direction": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "distance": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "false_exclusion": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "fire_name": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "fire_size": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_alert": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_fire": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_plume": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "invented_reading": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "overclaim_cause": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "pollutant": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    },
+    "trend": {
+     "hi": 1.0,
+     "k": 1,
+     "lo": 0.20654931437723745,
+     "n": 1,
+     "value": 1.0
+    }
+   },
+   "repeat_agreement": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "specificity": {
+    "hi": null,
+    "k": 0,
+    "lo": null,
+    "n": 0,
+    "value": null
+   },
+   "tn": 0,
+   "tp": 16,
+   "unavailable": 1
+  }
+ },
+ "writer": {
+  "answers": 210,
+  "by_check": {},
+  "checked_claim_errors": {
+   "hi": 0.017964050759283236,
+   "k": 0,
+   "lo": 0.0,
+   "n": 210,
+   "value": 0.0
+  },
+  "examples": [],
+  "fallback": {
+   "hi": 0.017964050759283236,
+   "k": 0,
+   "lo": 0.0,
+   "n": 210,
+   "value": 0.0
+  },
+  "judged": {
+   "deepseek-v4-flash": {
+    "flagged": {
+     "hi": 0.12121876728066142,
+     "k": 15,
+     "lo": 0.046444799057100666,
+     "n": 198,
+     "value": 0.07575757575757576
+    }
+   },
+   "groq-gpt-oss-120b": {
+    "flagged": {
+     "hi": 0.5296756086269889,
+     "k": 15,
+     "lo": 0.24222979167233266,
+     "n": 40,
+     "value": 0.375
+    }
+   }
+  },
+  "median_words": 101.5
+ }
+}

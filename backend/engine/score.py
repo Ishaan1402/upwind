@@ -173,6 +173,21 @@ def score_hypotheses(
         )
     )
     has_smoke_corroboration = has_firms_corroboration or hms_present or wfigs_corroborates
+    # An outage is unknown, not a clean reading, so it can't rule fire out.
+    fire_feeds_down = [
+        label for label, sig in (
+            ("satellite fire detection", firms),
+            ("the smoke-plume map", hms_sig),
+            ("the modeled particle column", aod),
+        )
+        if sig.get("status") == "unavailable"
+    ]
+    fire_unknown_line = (
+        "Fire can't be ruled out because "
+        + " and ".join(fire_feeds_down)
+        + (" is" if len(fire_feeds_down) == 1 else " are")
+        + " unavailable"
+    ) if fire_feeds_down else None
     firms_upwind = has_firms_corroboration and firms_alignment != "nearby"
     has_haze = aod_present and aod_value >= p.aod_haze
     # Plume with verified absence of hotspots
@@ -217,10 +232,10 @@ def score_hypotheses(
             f"Federal incident registry lists '{inc['name']}'{meta_part}{dist_part}"
         )
 
+    # A news story names a fire but is not independent evidence of smoke here, so it isn't counted.
+    fire_signal_count = len(positive_fire_signals)
     if incident_name and has_smoke_corroboration:
         positive_fire_signals.append(f"Recent news mention of '{incident_name}'")
-
-    fire_signal_count = len(positive_fire_signals)
 
     # Unverified news mentions become open questions
     if incident_name and not has_smoke_corroboration:
@@ -257,15 +272,15 @@ def score_hypotheses(
         )
 
     if aod_value >= p.aod_medium and not pm_elevated:
-        smoke_against.append(f"High atmospheric particle density overhead (AOD {aod_value:.2f}), but surface monitors show low ground PM levels")
-        open_questions.append("Atmospheric particle plume is present overhead (aloft), but has not settled down to ground breathing level.")
+        smoke_against.append(f"The modeled particle column is dense (AOD {aod_value:.2f}), but surface PM is low")
+        open_questions.append("The modeled particle column is dense while surface PM is low, so those particles are not measurably reaching the ground here.")
 
-    # Aloft smoke with clean surface PM
+    # Fire activity with clean surface PM. No vertical profile is measured, so say nothing about altitude.
     if has_smoke_corroboration and not pm_elevated:
-        smoke_against.append("Smoke or fire activity is reported, but surface PM is not elevated, so the smoke is likely aloft or regional rather than at breathing level")
+        smoke_against.append("Fire or smoke activity is reported in the region, but surface PM is not elevated, so it is not measurably affecting air here")
 
     # Clean AOD with elevated surface PM
-    if pm_elevated and (not aod_present or aod_value < p.aod_haze) and not has_smoke_corroboration:
+    if pm_elevated and aod.get("status") in ("present", "absent") and aod_value < p.aod_haze and not has_smoke_corroboration:
         smoke_against.append("Clear column overhead (clean AOD) while surface PM is elevated, favoring localized surface sources rather than smoke transport")
 
     if firms.get("status") == "absent" and not aod_present and not incident_name and not has_smoke_corroboration:
@@ -415,7 +430,7 @@ def score_hypotheses(
     if is_hot:
         o3_support.append(f"High ambient temperature ({temp_f}°F) promotes photochemical ozone formation")
     elif temp_f is not None and temp_f < p.ozone_cool_temp_f:
-        o3_against.append(f"Cool ambient temperature ({temp_f}°F) suppresses rapid photochemical ozone generation")
+        o3_against.append(f"Temperature ({temp_f}°F) is below the hot-day range that drives fast ozone formation")
 
     if o3_primary and is_hot:
         o3_conf = "high"
@@ -424,8 +439,9 @@ def score_hypotheses(
         o3_conf = "medium"
         o3_score = 60
     elif is_hot and aqi_val is not None and aqi_val > p.aqi_elevated:
-        o3_conf = "medium"
-        o3_score = 45
+        # Heat alone can't explain an index another pollutant is driving.
+        o3_conf = "low"
+        o3_score = 30
     else:
         o3_conf = "low"
         o3_score = 15
@@ -566,9 +582,11 @@ def score_hypotheses(
         stagnation_support.append(f"Calm winds ({wind_speed} mph) allow pollutants to accumulate near the surface")
     elif wind_speed is not None:
         stagnation_against.append(f"Wind speed ({wind_speed} mph) is high enough to disperse pollutants, arguing against stagnation")
-    if fire_signal_count == 0:
-        stagnation_support.append("No upwind fire evidence; elevated PM is more likely local combustion/traffic trapped near the surface")
-    else:
+    if fire_signal_count == 0 and pm_elevated and fire_unknown_line:
+        stagnation_against.append(fire_unknown_line)
+    elif fire_signal_count == 0 and pm_elevated:
+        stagnation_support.append("No fire evidence in the available feeds; elevated PM is more likely local emissions trapped near the surface")
+    elif fire_signal_count > 0:
         stagnation_against.append("Active fire evidence present; elevated PM may be smoke-related rather than pure stagnation")
     if boundary_layer_height_m is not None and boundary_layer_height_m < p.shallow_boundary_layer_m:
         stagnation_support.append(f"Shallow boundary layer height ({boundary_layer_height_m:.0f}m) indicates trapped near-surface air")
@@ -595,6 +613,8 @@ def score_hypotheses(
         stagnation_score = max(stagnation_score, 70)
         if stagnation_conf == "low":
             stagnation_conf = "medium"
+    if stagnation_conf == "high" and fire_feeds_down:
+        stagnation_conf, stagnation_score = "medium", min(stagnation_score, 70)
 
     hypotheses.append({
         "id": "winter_stagnation",
@@ -694,6 +714,15 @@ def score_hypotheses(
         urban_score = max(urban_score, 55)
         if urban_conf == "low":
             urban_conf = "medium"
+    # Urban wins by ruling the others out. With one fire feed down it can't be high; with two or more down and no
+    # positive urban sign (tracer gas or fine-particle dominance) it is only a guess.
+    if pm_elevated and fire_unknown_line and not has_smoke_corroboration:
+        urban_against.append(fire_unknown_line)
+        positive_urban = urban_tracer or fine_dominated
+        if len(fire_feeds_down) >= 2 and not positive_urban:
+            urban_conf, urban_score = "low", min(urban_score, 40)
+        elif urban_conf == "high":
+            urban_conf, urban_score = "medium", min(urban_score, 55)
 
     hypotheses.append({
         "id": "urban_industrial_pm",

@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -111,10 +112,10 @@ def evaluate(rows, challenges, selection):
 
 async def _rate_aware_judge(payload, text):
     """Retry only a transport quota failure. Never reroll a judgment."""
-    verdict = await judge_narrative(payload, text)
+    verdict = await judge_narrative(payload, text, checked=True)
     if verdict.verdict == "unknown" and "429" in verdict.reasoning:
         await asyncio.sleep(65)
-        verdict = await judge_narrative(payload, text)
+        verdict = await judge_narrative(payload, text, checked=True)
     return verdict
 
 
@@ -123,14 +124,17 @@ def _pause_after(verdict):
     return min(62, max(20, 0.066 * verdict.judge_output_tokens))
 
 
-async def run():
-    day = datetime.now(timezone.utc).date()
-    selection = select_pairs(day.toordinal())
-    rows, controls = [], []
-    for case in CORPUS:
-        loc, obs, signals = case["location"], case["observation"], case["signals"]
-        hypotheses, questions = score_hypotheses(obs, signals)
+def fixed_pairs():
+    # Anchor once to the last deployed suite. Do not reselect on the wall clock.
+    return select_pairs(datetime(2026, 12, 17).toordinal())
+
+
+async def _generate_with_retry(loc, obs, signals, hypotheses, questions, *, pause_s=2.0):
+    """Retry generation once on a provider error/fallback before counting it as failed."""
+    text, meta, writer_ms = "", StreamMeta(), 0
+    for attempt in range(2):
         meta = StreamMeta()
+        started = time.perf_counter()
         text = "".join(
             [
                 chunk
@@ -138,6 +142,24 @@ async def run():
                     loc, obs, signals, hypotheses, questions, stream_meta=meta
                 )
             ]
+        )
+        writer_ms = round((time.perf_counter() - started) * 1000)
+        if not meta.fell_back and text.strip():
+            return text, meta, writer_ms
+        if attempt == 0 and pause_s > 0:
+            await asyncio.sleep(pause_s)
+    return text, meta, writer_ms
+
+
+async def run():
+    day = datetime.now(timezone.utc).date()
+    selection = fixed_pairs()
+    rows, controls = [], []
+    for case in CORPUS:
+        loc, obs, signals = case["location"], case["observation"], case["signals"]
+        hypotheses, questions = score_hypotheses(obs, signals)
+        text, meta, writer_ms = await _generate_with_retry(
+            loc, obs, signals, hypotheses, questions
         )
         payload = {
             "location": loc,
@@ -150,6 +172,8 @@ async def run():
         rows.append(
             {
                 "scenario": case["name"],
+                "writer_ms": writer_ms,
+                "evidence": payload,
                 "narrative": text,
                 "fallback": meta.fell_back,
                 "top_hypothesis": hypotheses[0]["id"] if hypotheses else "unknown",

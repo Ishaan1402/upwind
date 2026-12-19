@@ -189,8 +189,8 @@ def test_degrades_on_http_error_and_malformed_payload():
 # ---------------------------------------------------------------------------
 
 def test_observation_uses_latest_hour_max_aqi():
-    """The max-AQI row in the latest UTC hour becomes the primary pollutant;
-    earlier-hour rows are excluded from the observation snapshot."""
+    """Each pollutant uses its own latest hour. The highest sub-index becomes
+    the AQI and primary pollutant."""
     rows = [
         _obs_row("PM2.5", 80, utc="2026-08-04T20:00:00", site_name="Site A", aqsid="1"),
         _obs_row("PM10", 120, utc="2026-08-04T20:00:00", site_name="Site A", aqsid="1"),
@@ -206,7 +206,7 @@ def test_observation_uses_latest_hour_max_aqi():
     assert obs["category_color"] == "#ff7e00"
     assert obs["category_text_color"] == "#ffffff"
     assert obs["reporting_area"] == "Site B"
-    assert obs["pollutants"] == {"PM2.5": 80, "PM10": 120, "O3": 150}
+    assert obs["pollutants"] == {"PM2.5": 80, "PM10": 120, "O3": 150, "CO": 30}
     assert obs["as_of"] == "2026-08-04T20:00:00+00:00"
 
     # Request shape: /aq/data/ A-data with the full parameter list and 3h lookback.
@@ -221,6 +221,23 @@ def test_observation_uses_latest_hour_max_aqi():
     assert params["API_KEY"] == "test-key"
     assert params["BBOX"] == "-118.25,33.75,-117.75,34.25"
     assert "T" in params["startDate"] and ":" not in params["startDate"]
+
+
+def test_observation_keeps_lagging_pm_and_one_site_per_pollutant():
+    """A newer SO2-only hour must not hide PM. The map uses the highest site
+    for each pollutant, so it agrees with the reported AQI."""
+    rows = [
+        _obs_row("SO2", 0, utc="2026-08-04T20:00:00", site_name="Site S", aqsid="9"),
+        _obs_row("PM2.5", 39, utc="2026-08-04T19:00:00", site_name="Site A", aqsid="1"),
+        _obs_row("PM2.5", 60, utc="2026-08-04T19:00:00", site_name="Site B", aqsid="2"),
+        _obs_row("PM2.5", 70, utc="2026-08-04T18:00:00", site_name="Site B", aqsid="2"),
+    ]
+    obs, _ = _fetch_observation(rows)
+    assert obs["aqi"] == 60
+    assert obs["primary_pollutant"] == "PM2.5"
+    assert obs["reporting_area"] == "Site B"
+    assert obs["pollutants"] == {"SO2": 0, "PM2.5": 60}
+    assert obs["as_of"] == "2026-08-04T19:00:00+00:00"
 
 
 def test_observation_skips_missing_aqi_and_degrades():

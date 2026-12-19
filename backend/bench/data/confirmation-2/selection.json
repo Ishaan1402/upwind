@@ -1,0 +1,317 @@
+{
+  "seed": "upwind-confirmation-2",
+  "dates": 92,
+  "dates_with_airnow": 92,
+  "dates_without_firms_archive": [],
+  "firms_sources": {
+    "2025-01-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-03-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-03-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-04-07": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-04-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-05-07": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-05-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-05-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-06-07": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-06-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-06-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-06-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-07-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-07-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-07-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-08-07": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-08-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-09-07": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-09-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-10-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-11-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2025-12-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-01-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-02-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-02-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-03-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-04-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-04-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-04-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-05-07": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-05-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-05-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-06-07": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-06-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-06-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-06-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-07-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-07-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-07-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-08-07": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-08-14": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-08-21": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-08-28": [
+      "VIIRS_SNPP_SP",
+      "VIIRS_NOAA20_SP",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-10-07": [
+      "VIIRS_SNPP_NRT",
+      "VIIRS_NOAA20_NRT",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-10-14": [
+      "VIIRS_SNPP_NRT",
+      "VIIRS_NOAA20_NRT",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-10-21": [
+      "VIIRS_SNPP_NRT",
+      "VIIRS_NOAA20_NRT",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "2026-11-21": [
+      "VIIRS_NOAA20_NRT",
+      "VIIRS_NOAA21_NRT"
+    ]
+  },
+  "pool": {
+    "elevated": 206,
+    "elevated_by_cell": {
+      "ozone": 65,
+      "pm10": 12,
+      "pm25": 81,
+      "smoke_pm25": 48
+    },
+    "ambiguous_aqi": 8241
+  },
+  "elevated": {
+    "n": 130,
+    "by_cell": {
+      "ozone": 40,
+      "pm10": 8,
+      "pm25": 56,
+      "smoke_pm25": 26
+    },
+    "clusters": 100,
+    "top_states": [
+      [
+        "TX",
+        12
+      ],
+      [
+        "CA",
+        10
+      ],
+      [
+        "OR",
+        9
+      ],
+      [
+        "WA",
+        9
+      ],
+      [
+        "PA",
+        6
+      ]
+    ]
+  },
+  "ambiguous": {
+    "n": 0,
+    "examined": 0,
+    "clusters": 0
+  },
+  "feeds": {
+    "hms": {
+      "absent": 92,
+      "present": 35,
+      "unavailable": 3
+    },
+    "aod": {
+      "absent": 56,
+      "present": 74
+    },
+    "firms": {
+      "absent": 12,
+      "present": 118
+    }
+  },
+  "firms_satellites": {
+    "2": 1,
+    "3": 129
+  },
+  "hms_ring_mismatch": [],
+  "arm_a": {
+    "commit": "ad7f8f0",
+    "score_sha256": "ae7f4bd07a53148e5e9c13630902df8d5712df0c84566e59b11f18d908d7692c"
+  },
+  "arm_b": {
+    "commit": "03721206f2629854f3056039fa7c78d578a2bce3",
+    "dirty": false
+  }
+}

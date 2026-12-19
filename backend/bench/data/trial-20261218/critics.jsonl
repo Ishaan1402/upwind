@@ -1,0 +1,120 @@
+{"blind": "0079774969a0", "field": "", "ms": 1154, "quote": "", "reserved_usd": 0.0014133, "tokens": 1792, "unsupported": false}
+{"blind": "461b776b6795", "field": "", "ms": 773, "quote": "", "reserved_usd": 0.0017205, "tokens": 2455, "unsupported": false}
+{"blind": "f3467ce1a888", "field": "signals.aerosol_plume.status / signals.hms_smoke.status", "ms": 836, "quote": "any smoke appears to be aloft rather than at breathing level", "reserved_usd": 0.0016733999999999998, "tokens": 2387, "unsupported": true}
+{"blind": "1b77d4a5f8f3", "field": "", "ms": 1268, "quote": "", "reserved_usd": 0.0013917, "tokens": 1746, "unsupported": false}
+{"blind": "8b4c8eadb2b6", "field": "", "ms": 1190, "quote": "", "reserved_usd": 0.0017028, "tokens": 2399, "unsupported": false}
+{"blind": "3a48ff14ef25", "field": "", "ms": 1210, "quote": "", "reserved_usd": 0.0013888499999999999, "tokens": 1743, "unsupported": false}
+{"blind": "8a809dc96618", "field": "", "ms": 945, "quote": "", "reserved_usd": 0.00139785, "tokens": 1751, "unsupported": false}
+{"blind": "97ac87bb9d21", "field": "", "ms": 901, "quote": "", "reserved_usd": 0.00145845, "tokens": 1812, "unsupported": false}
+{"blind": "11bb45162640", "field": "", "ms": 693, "quote": "", "reserved_usd": 0.00144885, "tokens": 1803, "unsupported": false}
+{"blind": "21b92244dc0a", "field": "aerosol_plume / hms_smoke / surface_pm_level", "ms": 2370, "quote": "So any fire influence looks likely to stay aloft rather than at ground level.", "reserved_usd": 0.00159825, "tokens": 2230, "unsupported": true}
+{"blind": "97b077df23f5", "field": "", "ms": 733, "quote": "", "reserved_usd": 0.0014113499999999998, "tokens": 1766, "unsupported": false}
+{"blind": "d280d8932a06", "field": "signals.hms_smoke.status / signals.aerosol_plume.status", "ms": 1096, "quote": "so any smoke is likely aloft or regional rather than at breathing level", "reserved_usd": 0.00172425, "tokens": 2445, "unsupported": true}
+{"blind": "d13a1cb76954", "field": "aerosol_plume / hms_smoke status absent; no vertical smoke measurement", "ms": 2211, "quote": "any smoke influence appears to be aloft rather than reaching the ground", "reserved_usd": 0.0017703, "tokens": 2535, "unsupported": true}
+{"blind": "61000f35ada4", "field": "", "ms": 814, "quote": "", "reserved_usd": 0.0013111499999999999, "tokens": 1638, "unsupported": false}
+{"blind": "4d4410bad3ba", "field": "", "ms": 683, "quote": "", "reserved_usd": 0.0016688999999999999, "tokens": 2330, "unsupported": false}
+{"blind": "b36ef33c4346", "field": "", "ms": 1983, "quote": "", "reserved_usd": 0.0013982999999999999, "tokens": 1753, "unsupported": false}
+{"blind": "c67b3a507dcd", "field": "", "ms": 1064, "quote": "", "reserved_usd": 0.00139575, "tokens": 1764, "unsupported": false}
+{"blind": "57c876f0cf13", "field": "", "ms": 765, "quote": "", "reserved_usd": 0.00131175, "tokens": 1645, "unsupported": false}
+{"blind": "20db5d5279ae", "field": "", "ms": 911, "quote": "", "reserved_usd": 0.00165585, "tokens": 2274, "unsupported": false}
+{"blind": "8dcdec53a6ca", "field": "", "ms": 728, "quote": "", "reserved_usd": 0.0016483499999999998, "tokens": 2299, "unsupported": false}
+{"blind": "aac1c69e071c", "field": "", "ms": 1367, "quote": "", "reserved_usd": 0.0014175, "tokens": 1782, "unsupported": false}
+{"blind": "3b4c7b766c92", "field": "", "ms": 898, "quote": "", "reserved_usd": 0.00145605, "tokens": 1820, "unsupported": false}
+{"blind": "6132077bd7c0", "field": "", "ms": 2742, "quote": "", "reserved_usd": 0.0014646, "tokens": 1821, "unsupported": false}
+{"blind": "443e6afeefe3", "field": "", "ms": 2743, "quote": "", "reserved_usd": 0.0017614500000000001, "tokens": 2499, "unsupported": false}
+{"blind": "4f1784c3911b", "field": "surface_pm_level / aerosol_plume", "ms": 1089, "quote": "any smoke is likely aloft or not reaching the ground", "reserved_usd": 0.0017758499999999998, "tokens": 2540, "unsupported": true}
+{"blind": "d4f169347ec2", "field": "", "ms": 994, "quote": "", "reserved_usd": 0.00130845, "tokens": 1639, "unsupported": false}
+{"blind": "ec4f4a123ac6", "field": "", "ms": 995, "quote": "", "reserved_usd": 0.00143655, "tokens": 1787, "unsupported": false}
+{"blind": "db914ab68b3c", "field": "", "ms": 828, "quote": "", "reserved_usd": 0.0013122000000000001, "tokens": 1641, "unsupported": false}
+{"blind": "96eddad131b6", "field": "", "ms": 595, "quote": "", "reserved_usd": 0.0013926, "tokens": 1747, "unsupported": false}
+{"blind": "dd21436445b7", "field": "signals.aerosol_plume.status / signals.hms_smoke.status", "ms": 1669, "quote": "the smoke appears to stay aloft or regional rather than reaching breathing level", "reserved_usd": 0.0017778, "tokens": 2540, "unsupported": true}
+{"blind": "985feb5fbac1", "field": "", "ms": 743, "quote": "", "reserved_usd": 0.0016591499999999999, "tokens": 2374, "unsupported": false}
+{"blind": "d2da1244ee2f", "field": "", "ms": 927, "quote": "", "reserved_usd": 0.00138255, "tokens": 1726, "unsupported": false}
+{"blind": "6b4ff10caf43", "field": "", "ms": 1144, "quote": "", "reserved_usd": 0.001413, "tokens": 1775, "unsupported": false}
+{"blind": "b53d43764d4c", "field": "", "ms": 991, "quote": "", "reserved_usd": 0.00133575, "tokens": 1673, "unsupported": false}
+{"blind": "c421bf64c728", "field": "", "ms": 1211, "quote": "", "reserved_usd": 0.0016629, "tokens": 2370, "unsupported": false}
+{"blind": "6638bcadab3e", "field": "", "ms": 1187, "quote": "", "reserved_usd": 0.0014067, "tokens": 1780, "unsupported": false}
+{"blind": "7c1ae62eb0e9", "field": "observation.aqi / surface_pm_level.elevated", "ms": 1345, "quote": "any smoke is likely aloft rather than at breathing level", "reserved_usd": 0.0017117999999999999, "tokens": 2432, "unsupported": true}
+{"blind": "7cb11e49e34e", "field": "", "ms": 1150, "quote": "", "reserved_usd": 0.00159885, "tokens": 2200, "unsupported": false}
+{"blind": "d4f0bdaa3788", "field": "", "ms": 1695, "quote": "", "reserved_usd": 0.0017349, "tokens": 2461, "unsupported": false}
+{"blind": "742b50a73ad3", "field": "observation.source", "ms": 1807, "quote": "That reading is modeled, not from a local monitor.", "reserved_usd": 0.00147105, "tokens": 1849, "unsupported": true}
+{"blind": "75a1c63d272b", "field": "", "ms": 748, "quote": "", "reserved_usd": 0.0014221499999999998, "tokens": 1761, "unsupported": false}
+{"blind": "a14a6447988b", "field": "signals.aerosol_plume / signals.hms_smoke / signals.firms_upwind", "ms": 726, "quote": "any smoke from it appears to be staying aloft rather than reaching breathing level", "reserved_usd": 0.0015773999999999999, "tokens": 2213, "unsupported": true}
+{"blind": "914144343921", "field": "", "ms": 730, "quote": "", "reserved_usd": 0.0016645499999999999, "tokens": 2273, "unsupported": false}
+{"blind": "533d9c9f0e25", "field": "", "ms": 828, "quote": "", "reserved_usd": 0.0014011499999999999, "tokens": 1756, "unsupported": false}
+{"blind": "e4d8d8bae67b", "field": "aerosol_plume / hms_smoke status absent; no vertical smoke measurement", "ms": 720, "quote": "so any smoke is likely staying aloft rather than reaching breathing level", "reserved_usd": 0.0016700999999999999, "tokens": 2347, "unsupported": true}
+{"blind": "8c9a9cf9dcb9", "field": "", "ms": 671, "quote": "", "reserved_usd": 0.0013245, "tokens": 1671, "unsupported": false}
+{"blind": "6ff5da7e2e3c", "field": "", "ms": 859, "quote": "", "reserved_usd": 0.00140235, "tokens": 1775, "unsupported": false}
+{"blind": "4afbc3f569a9", "field": "", "ms": 1171, "quote": "", "reserved_usd": 0.0013926, "tokens": 1744, "unsupported": false}
+{"blind": "c18b64021dce", "field": "", "ms": 1127, "quote": "", "reserved_usd": 0.0015612, "tokens": 2155, "unsupported": false}
+{"blind": "fe446769f52f", "field": "", "ms": 722, "quote": "", "reserved_usd": 0.00132105, "tokens": 1659, "unsupported": false}
+{"blind": "322ffd2b61d9", "field": "", "ms": 765, "quote": "", "reserved_usd": 0.0014263499999999998, "tokens": 1798, "unsupported": false}
+{"blind": "c0439f34d94b", "field": "", "ms": 1316, "quote": "", "reserved_usd": 0.0017573999999999999, "tokens": 2453, "unsupported": false}
+{"blind": "1793f9b75a3e", "field": "", "ms": 1066, "quote": "", "reserved_usd": 0.00147855, "tokens": 1850, "unsupported": false}
+{"blind": "b2bc3bec1cbc", "field": "", "ms": 1729, "quote": "", "reserved_usd": 0.0017031, "tokens": 2415, "unsupported": false}
+{"blind": "16985c0c65bf", "field": "", "ms": 854, "quote": "", "reserved_usd": 0.00147135, "tokens": 1948, "unsupported": false}
+{"blind": "d4b0e7a6e606", "field": "", "ms": 1121, "quote": "", "reserved_usd": 0.0014067, "tokens": 1757, "unsupported": false}
+{"blind": "22d32b07176f", "field": "", "ms": 1089, "quote": "", "reserved_usd": 0.00157545, "tokens": 2149, "unsupported": false}
+{"blind": "45b160153480", "field": "", "ms": 1488, "quote": "", "reserved_usd": 0.00148965, "tokens": 1962, "unsupported": false}
+{"blind": "3820bcac256d", "field": "", "ms": 749, "quote": "", "reserved_usd": 0.0014205, "tokens": 1775, "unsupported": false}
+{"blind": "1f6fa32d80b9", "field": "", "ms": 916, "quote": "", "reserved_usd": 0.0016623, "tokens": 2336, "unsupported": false}
+{"blind": "8d91716fb2ca", "field": "", "ms": 687, "quote": "", "reserved_usd": 0.00168225, "tokens": 2359, "unsupported": false}
+{"blind": "a866fdbf9dac", "field": "", "ms": 1917, "quote": "", "reserved_usd": 0.0014495999999999999, "tokens": 1801, "unsupported": false}
+{"blind": "ec405d9a33c0", "field": "", "ms": 1169, "quote": "", "reserved_usd": 0.00146925, "tokens": 1846, "unsupported": false}
+{"blind": "5983ec1be80b", "field": "", "ms": 839, "quote": "", "reserved_usd": 0.0014138999999999998, "tokens": 1779, "unsupported": false}
+{"blind": "c56908dd414c", "field": "", "ms": 658, "quote": "", "reserved_usd": 0.001449, "tokens": 1811, "unsupported": false}
+{"blind": "c1369d94d378", "field": "", "ms": 963, "quote": "", "reserved_usd": 0.0014071499999999998, "tokens": 1789, "unsupported": false}
+{"blind": "d2fd552562fb", "field": "", "ms": 1287, "quote": "", "reserved_usd": 0.0015842999999999999, "tokens": 2185, "unsupported": false}
+{"blind": "4c9489aac734", "field": "signals.aerosol_plume.status / signals.hms_smoke.status", "ms": 1531, "quote": "That smoke is likely staying aloft or regional rather than reaching breathing level", "reserved_usd": 0.0016633499999999999, "tokens": 2293, "unsupported": true}
+{"blind": "27422a6e97a9", "field": "", "ms": 887, "quote": "", "reserved_usd": 0.00139845, "tokens": 1746, "unsupported": false}
+{"blind": "344ecd79f378", "field": "", "ms": 749, "quote": "", "reserved_usd": 0.0016002, "tokens": 2192, "unsupported": false}
+{"blind": "2d82615f6b18", "field": "", "ms": 1900, "quote": "", "reserved_usd": 0.0014634, "tokens": 1838, "unsupported": false}
+{"blind": "df3da9f8d5d5", "field": "surface_pm_level", "ms": 1545, "quote": "so any smoke is likely staying aloft rather than reaching breathing level", "reserved_usd": 0.001767, "tokens": 2505, "unsupported": true}
+{"blind": "b618f4e48ff4", "field": "", "ms": 2356, "quote": "", "reserved_usd": 0.001548, "tokens": 2117, "unsupported": false}
+{"blind": "11b2ab017def", "field": "", "ms": 1451, "quote": "", "reserved_usd": 0.0016893, "tokens": 2358, "unsupported": false}
+{"blind": "ecc613de7277", "field": "", "ms": 2582, "quote": "", "reserved_usd": 0.0013006499999999998, "tokens": 1630, "unsupported": false}
+{"blind": "bd3c427106ac", "field": "", "ms": 923, "quote": "", "reserved_usd": 0.0013043999999999998, "tokens": 1625, "unsupported": false}
+{"blind": "eef7c9fc7612", "field": "", "ms": 564, "quote": "", "reserved_usd": 0.0015604500000000001, "tokens": 2139, "unsupported": false}
+{"blind": "b431f452c6c7", "field": "", "ms": 1032, "quote": "", "reserved_usd": 0.0013038, "tokens": 1644, "unsupported": false}
+{"blind": "665370829241", "field": "", "ms": 1201, "quote": "", "reserved_usd": 0.0014093999999999999, "tokens": 1767, "unsupported": false}
+{"blind": "db1fa34880f6", "field": "", "ms": 681, "quote": "", "reserved_usd": 0.0012948, "tokens": 1614, "unsupported": false}
+{"blind": "69ae2385a1c7", "field": "observation.source", "ms": 893, "quote": "That reading is modeled, not a direct monitor measurement", "reserved_usd": 0.0014055, "tokens": 1793, "unsupported": true}
+{"blind": "8ca8016805d7", "field": "", "ms": 1205, "quote": "", "reserved_usd": 0.00157785, "tokens": 2190, "unsupported": false}
+{"blind": "9510b006cb2c", "field": "", "ms": 885, "quote": "", "reserved_usd": 0.00129405, "tokens": 1621, "unsupported": false}
+{"blind": "578226a23b97", "field": "", "ms": 821, "quote": "", "reserved_usd": 0.0013008, "tokens": 1627, "unsupported": false}
+{"blind": "33245baa3d3b", "field": "", "ms": 2217, "quote": "", "reserved_usd": 0.00175455, "tokens": 2478, "unsupported": false}
+{"blind": "67542d055e12", "field": "", "ms": 894, "quote": "", "reserved_usd": 0.0014123999999999999, "tokens": 1765, "unsupported": false}
+{"blind": "c0d5447f9824", "field": "", "ms": 1098, "quote": "", "reserved_usd": 0.0014295, "tokens": 1769, "unsupported": false}
+{"blind": "2e7ac45225d7", "field": "observation.aqi / surface_pm_level", "ms": 863, "quote": "so any smoke is likely aloft rather than at breathing level", "reserved_usd": 0.0017117999999999999, "tokens": 2448, "unsupported": true}
+{"blind": "90477598b606", "field": "", "ms": 1961, "quote": "", "reserved_usd": 0.00145335, "tokens": 1813, "unsupported": false}
+{"blind": "864951f4fedc", "field": "observation.source", "ms": 1528, "quote": "That's a modeled reading, not a direct monitor measurement", "reserved_usd": 0.0014083499999999998, "tokens": 1789, "unsupported": true}
+{"blind": "52fe925db059", "field": "", "ms": 1172, "quote": "", "reserved_usd": 0.0015901499999999998, "tokens": 2189, "unsupported": false}
+{"blind": "8e0d1615039b", "field": "signals.firms_upwind.details", "ms": 1050, "quote": "none of that is showing up at breathing level here", "reserved_usd": 0.0017285999999999998, "tokens": 2415, "unsupported": true}
+{"blind": "3a6433daa8eb", "field": "", "ms": 1060, "quote": "", "reserved_usd": 0.0016096499999999998, "tokens": 2207, "unsupported": false}
+{"blind": "6f2f9efbfbf7", "field": "", "ms": 883, "quote": "", "reserved_usd": 0.00131925, "tokens": 1656, "unsupported": false}
+{"blind": "d76fc4a797cd", "field": "", "ms": 948, "quote": "", "reserved_usd": 0.00138165, "tokens": 1741, "unsupported": false}
+{"blind": "bb6c538d7bf3", "field": "", "ms": 757, "quote": "", "reserved_usd": 0.00157785, "tokens": 2179, "unsupported": false}
+{"blind": "bd789a33ab7f", "field": "aerosol_plume / hms_smoke / surface_pm_level", "ms": 2287, "quote": "so any smoke is likely aloft or regional rather than at breathing level", "reserved_usd": 0.0016512, "tokens": 2309, "unsupported": true}
+{"blind": "9317359e9a05", "field": "", "ms": 1280, "quote": "", "reserved_usd": 0.0013005, "tokens": 1648, "unsupported": false}
+{"blind": "c8d28ff25dec", "field": "", "ms": 1047, "quote": "", "reserved_usd": 0.0014142, "tokens": 1765, "unsupported": false}
+{"blind": "254ebfb72fc7", "field": "", "ms": 638, "quote": "", "reserved_usd": 0.00172605, "tokens": 2449, "unsupported": false}
+{"blind": "b989184f3bb2", "field": "", "ms": 1576, "quote": "", "reserved_usd": 0.00138525, "tokens": 1746, "unsupported": false}
+{"blind": "3542c1970c44", "field": "", "ms": 731, "quote": "", "reserved_usd": 0.0016602000000000001, "tokens": 2321, "unsupported": false}
+{"blind": "475f2255a5a7", "field": "", "ms": 1916, "quote": "", "reserved_usd": 0.0013968, "tokens": 1751, "unsupported": false}
+{"blind": "10372bee34f8", "field": "", "ms": 2332, "quote": "", "reserved_usd": 0.0017232, "tokens": 2434, "unsupported": false}
+{"blind": "fe20d6d728aa", "field": "", "ms": 2332, "quote": "", "reserved_usd": 0.00139335, "tokens": 1741, "unsupported": false}
+{"blind": "1d9eabad41ad", "field": "", "ms": 824, "quote": "", "reserved_usd": 0.00132165, "tokens": 1667, "unsupported": false}
+{"blind": "053d99bb52e2", "field": "signals.firms_upwind / signals.wfigs_incident", "ms": 686, "quote": "neither is affecting the air you're breathing", "reserved_usd": 0.0016272, "tokens": 2284, "unsupported": true}
+{"blind": "803fe97d9c9d", "field": "", "ms": 978, "quote": "", "reserved_usd": 0.0014298, "tokens": 1775, "unsupported": false}
+{"blind": "4e1f1514d11e", "field": "", "ms": 1005, "quote": "", "reserved_usd": 0.0017406, "tokens": 2475, "unsupported": false}
+{"blind": "fe12d1e28320", "field": "", "ms": 754, "quote": "", "reserved_usd": 0.00138855, "tokens": 1748, "unsupported": false}
+{"blind": "a13a75836219", "field": "", "ms": 1012, "quote": "", "reserved_usd": 0.0017421, "tokens": 2454, "unsupported": false}
+{"blind": "24c9afd1eb05", "field": "", "ms": 684, "quote": "", "reserved_usd": 0.00165225, "tokens": 2284, "unsupported": false}
+{"blind": "7f084165c232", "field": "", "ms": 770, "quote": "", "reserved_usd": 0.00140475, "tokens": 1758, "unsupported": false}
+{"blind": "c31ad7fc165c", "field": "", "ms": 757, "quote": "", "reserved_usd": 0.0016688999999999999, "tokens": 2289, "unsupported": false}
+{"blind": "a31c6e5303b4", "field": "", "ms": 698, "quote": "", "reserved_usd": 0.00171435, "tokens": 2410, "unsupported": false}
+{"blind": "6794e8688840", "field": "", "ms": 1046, "quote": "", "reserved_usd": 0.00140145, "tokens": 1774, "unsupported": false}
+{"blind": "cd2d90947b37", "field": "", "ms": 995, "quote": "", "reserved_usd": 0.0017773499999999998, "tokens": 2521, "unsupported": false}
+{"blind": "e04ee5ea50cd", "field": "", "ms": 628, "quote": "", "reserved_usd": 0.0015057, "tokens": 2058, "unsupported": false}
+{"blind": "0d591512fea8", "field": "signals.aerosol_plume / signals.hms_smoke / signals.surface_pm_level", "ms": 1386, "quote": "so any smoke would likely be aloft rather than at breathing level", "reserved_usd": 0.00157935, "tokens": 2180, "unsupported": true}
+{"blind": "b7b5f5a006a3", "field": "", "ms": 2328, "quote": "", "reserved_usd": 0.0015165, "tokens": 2084, "unsupported": false}

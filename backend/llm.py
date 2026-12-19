@@ -23,9 +23,13 @@ class StreamMeta:
     """Out-param for streamed briefings.
 
     A stream yields tokens, so it cannot return a value alongside them; this
-    small typed out-param is unavoidable for recording the ``fell_back`` flag.
+    small typed out-param records ``fell_back`` and any reported token usage.
     """
     fell_back: bool = False
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+WRITER_MODEL = "deepseek-v4-flash"
 
 SYSTEM_PROMPT = """You are a friendly, engaging air quality expert explaining air pollution evidence to an everyday user.
 
@@ -54,6 +58,62 @@ Rules:
 12. No Invented Fire Size: Never assign a size, acreage, or rank to a fire whose name is sourced only from news headlines. If a fire's size is unknown, say the size is unknown - do not invent one, and do not describe it as a cluster of smaller fires.
 """
 
+READINGS = {
+    "AirNow": (
+        "This is a monitor reading from {area}.",
+        "This is a measured reading: the hourly AQI from the {area} monitor, reported by AirNow. "
+        "Pollutant values are AQI sub-indexes.",
+    ),
+    "Open-Meteo": (
+        "This is a modeled estimate, not a monitor reading.",
+        "This is a modeled estimate from the Open-Meteo air quality model for these coordinates, "
+        "not a monitor reading. Pollutant values are modeled concentrations in micrograms per cubic meter.",
+    ),
+}
+
+
+def reading_note(observation, short=False):
+    """Plain statement of where the AQI came from, so nobody has to guess measured vs modeled."""
+    pair = READINGS.get((observation or {}).get("source"))
+    if not pair:
+        return ""
+    return pair[0 if short else 1].format(area=observation.get("reporting_area") or "the nearest site")
+
+
+def text_evidence(payload):
+    """Keep FIRMS counts and nearest-cluster evidence, omit the map overlay, name the wind direction, and state the AQI's provenance."""
+    observation = payload.get("observation")
+    if isinstance(observation, dict) and reading_note(observation):
+        payload = {**payload, "observation": {**observation, "reading": reading_note(observation)}}
+    signals = payload.get("signals")
+    if not isinstance(signals, list):
+        return payload
+    return {**payload, "signals": [_text_signal(item) for item in signals]}
+
+
+def _text_signal(item):
+    if not isinstance(item, dict):
+        return item
+    if item.get("id") == "firms_upwind":
+        return {k: v for k, v in item.items() if k != "hotspots"}
+    if item.get("id") == "wind":
+        from backend.bench.wind import compass, wind_angle
+
+        angle = wind_angle({"signals": [item]})
+        if angle is not None:
+            # Name the direction here so the writer doesn't convert degrees itself.
+            return {**item, "from_direction": compass(angle)}
+    return item
+
+
+FALLBACK_CAUSES = {
+    "wildfire_smoke": "wildfire smoke",
+    "ozone_episode": "ozone forming in heat and sunlight",
+    "windblown_dust": "windblown dust",
+    "winter_stagnation": "pollution trapped near the ground by calm, cold air",
+}
+
+
 def generate_fallback_narrative(
     location: Dict[str, Any],
     observation: Dict[str, Any],
@@ -66,31 +126,42 @@ def generate_fallback_narrative(
     category = observation.get("category", "Good")
     pollutant = observation.get("primary_pollutant", "PM2.5")
 
+    reading = reading_note(observation, short=True)
     if aqi_val <= 50:
-        text = f"Air quality in {loc_name} is currently Good (AQI {aqi_val}). Breathing air at the ground level is clean and healthy. "
-        # Check all satellite and ground smoke feeds for clean ground aloft context
-        aloft_feeds = ("aerosol_plume", "firms_upwind", "hms_smoke", "wfigs_incident")
-        if any(s.get("status") == "present" for s in signals if s.get("id") in aloft_feeds):
-            text += "Satellites detect some high-altitude smoke or regional fire activity, but it remains aloft without affecting ground air. "
-        text += "\n\nIt's a great day to enjoy outdoor activities!"
+        text = f"Air quality in {loc_name} is currently Good (AQI {aqi_val}). Breathing air at the ground level is clean and healthy. {reading} "
+        fire_feeds = ("aerosol_plume", "firms_upwind", "hms_smoke", "wfigs_incident")
+        if any(s.get("status") == "present" for s in signals if s.get("id") in fire_feeds):
+            text += "Some fire or smoke activity is reported in the region, but surface readings here are not elevated. "
+        text += "\n\nIt's a good day to be outside."
         return text
 
     top_h = hypotheses[0] if hypotheses else None
-    pollutant_desc = "coarse dust particulate (PM10)" if pollutant == "PM10" else ("fine particulate pollution (PM2.5)" if "PM" in pollutant else pollutant)
-    text = f"Air quality in {loc_name} is currently {category} (AQI {aqi_val}), with {pollutant_desc} as the primary reporting pollutant. "
+    pollutant_desc = "coarse particles (PM10)" if pollutant == "PM10" else ("fine particles (PM2.5)" if "PM" in pollutant else pollutant)
+    text = f"Air quality in {loc_name} is currently {category} (AQI {aqi_val}), with {pollutant_desc} as the primary reporting pollutant. {reading} "
 
-    if top_h:
-        text += f"The primary cause is {top_h['title'].lower()} ({top_h['confidence']} confidence). "
-        if top_h["support"]:
-            clean_support = [
-                s.replace("Dense atmospheric column particle plume detected", "Thick overhead smoke plume detected")
-                 .replace("AOD", "particle density")
-                 .replace("NASA FIRMS", "satellite fire tracking")
-                 .replace("FIRMS", "satellite fire tracking")
-                for s in top_h["support"]
-            ]
-            text += "Key observations: " + "; ".join(clean_support) + ". "
-    else:
+    if top_h and top_h.get("confidence") == "low":
+        top_h = None
+        text += "The available data can't pin down the cause. "
+    elif top_h and top_h.get("id") == "urban_industrial_pm":
+        # Ranked first by elimination, not by a signal of its own.
+        text += "No fire, dust or stagnation signal explains it, so local or regional sources are a guess rather than a finding. "
+    elif top_h:
+        cause = FALLBACK_CAUSES.get(top_h.get("id"), top_h["title"].lower())
+        if top_h["confidence"] == "high":
+            text += f"The evidence points to {cause}. "
+        else:
+            text += f"{cause[0].upper() + cause[1:]} is possible but not confirmed. "
+        support = [
+            s.replace("Dense atmospheric column particle plume detected", "Thick overhead smoke plume detected")
+             .replace("AOD", "particle density")
+             .replace("NASA FIRMS", "satellite fire tracking")
+             .replace("FIRMS", "satellite fire tracking")
+            for s in top_h["support"]
+            if not s.startswith("Surface PM")
+        ]
+        if support:
+            text += "Key observations: " + "; ".join(support) + ". "
+    elif not hypotheses:
         text += "No strong attribution signals were identified. "
 
     if open_questions:
@@ -133,11 +204,11 @@ async def generate_narrative_briefing(
         client = AsyncOpenAI(base_url="https://api.deepseek.com", api_key=DEEPSEEK_API_KEY)
         
         response = await client.chat.completions.create(
-            model="deepseek-v4-flash",
+            model=WRITER_MODEL,
             extra_body={"thinking": {"type": "disabled"}},
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(evidence_payload, indent=2)}"}
+                {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(text_evidence(evidence_payload), indent=2)}"}
             ],
             max_tokens=280,
             temperature=0.4
@@ -173,14 +244,15 @@ async def generate_narrative_briefing_stream(
     hypotheses: List[Dict[str, Any]],
     open_questions: List[str],
     stream_meta: Optional[StreamMeta] = None,
+    *, system_prompt: Optional[str] = None,
 ) -> AsyncGenerator[str, None]:
     """
     Stream narrative briefing tokens in real-time from DeepSeek API (stream=True).
     Yields string tokens directly. ``stream_meta`` (optional ``StreamMeta``
-    out-param) has its ``fell_back`` flag set when the deterministic fallback
-    was used; token counts for streams are estimated by the caller (chars/4)
-    since usage is not reliably surfaced. Note: a stream cannot return a value
-    alongside the yielded tokens, so the small typed out-param is unavoidable.
+    out-param) has ``fell_back`` set when the deterministic fallback was used,
+    plus ``input_tokens`` / ``output_tokens`` when the provider includes a usage
+    chunk. Note: a stream cannot return a value alongside the yielded tokens, so
+    the small typed out-param is unavoidable.
     """
     if not DEEPSEEK_API_KEY:
         if stream_meta is not None:
@@ -208,18 +280,27 @@ async def generate_narrative_briefing_stream(
             loop = asyncio.get_running_loop()
             deadline = loop.time() + 16
             stream_response = await asyncio.wait_for(client.chat.completions.create(
-                model="deepseek-v4-flash",
+                model=WRITER_MODEL,
                 extra_body={"thinking": {"type": "disabled"}},
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(evidence_payload, indent=2)}"}
+                    {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
+                    {"role": "user", "content": f"Brief the user on this evidence package in a warm, light, conversational voice without headers or internal scores:\n{json.dumps(text_evidence(evidence_payload), indent=2)}"}
                 ],
                 max_tokens=280,
                 temperature=0.4,
-                stream=True
+                stream=True,
+                stream_options={"include_usage": True},
             ), timeout=10)
 
             async for chunk in _bounded_chunks(stream_response, deadline):
+                usage = getattr(chunk, "usage", None)
+                if usage is not None and stream_meta is not None:
+                    stream_meta.input_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
+                    stream_meta.output_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
+                if finished:
+                    if stream_meta is None or stream_meta.input_tokens or stream_meta.output_tokens:
+                        break
+                    continue
                 if not chunk.choices:
                     continue
                 choice = chunk.choices[0]
@@ -228,10 +309,16 @@ async def generate_narrative_briefing_stream(
                     yield choice.delta.content
                 if choice.finish_reason is not None:
                     finished = choice.finish_reason == "stop"
-                    break
+                    if not finished or stream_meta is None or stream_meta.input_tokens or stream_meta.output_tokens:
+                        break
             if not (emitted_any and finished):
                 raise ValueError("empty or incomplete model response")
     except Exception as exc:
+        if emitted_any and finished:
+            # The model already finished cleanly; a timeout or error while waiting for the
+            # trailing usage chunk must never downgrade a good answer to the fallback.
+            print(f"[LLM Stream Usage Warning]: {type(exc).__name__}", flush=True)
+            return
         print(f"[LLM Stream Warning]: {type(exc).__name__}", flush=True)
         if stream_meta is not None:
             stream_meta.fell_back = True

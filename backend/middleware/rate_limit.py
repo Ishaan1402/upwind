@@ -80,6 +80,14 @@ class RateLimitAndLoggingMiddleware(BaseHTTPMiddleware):
         )
 
     async def dispatch(self, request: Request, call_next):
+        from backend.metrics import probe_request
+        marker = probe_request.set(request.headers.get("x-upwind-probe") == "scheduled-v1")
+        try:
+            return await self._dispatch(request, call_next)
+        finally:
+            probe_request.reset(marker)
+
+    async def _dispatch(self, request: Request, call_next):
         # Periodically evict stale IP entries (every ~10 minutes).
         if time.time() - self._last_sweep > 600:
             self._sweep(time.time())

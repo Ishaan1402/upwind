@@ -1,4 +1,5 @@
 import time
+import hashlib
 import json
 import asyncio
 from fastapi import APIRouter, HTTPException, Query
@@ -15,8 +16,8 @@ from backend.engine.signals import (
     create_trace_step,
 )
 from backend.engine.score import score_hypotheses
-from backend.llm import generate_narrative_briefing, generate_narrative_briefing_stream, generate_fallback_narrative, StreamMeta
-from backend.llm_judge import judge_narrative, JudgeResult
+from backend.llm import text_evidence, generate_narrative_briefing, generate_narrative_briefing_stream, generate_fallback_narrative, StreamMeta
+from backend.llm_judge import judge_narrative, JudgeResult, blocked_claims
 from backend.db import get_cached_narrative, set_cached_narrative, apply_stream_verdict
 from backend.config import (
     DEEPSEEK_API_KEY,
@@ -30,7 +31,7 @@ from backend.metrics import (
     update_why_verdict,
 )
 from backend.services.coverage import coverage_for_location
-from backend.observation_token import verify_observation_token
+from backend.observation_token import read_observation_token, verify_observation_token
 
 router = APIRouter(prefix="/api", tags=["Why Attribution"])
 
@@ -54,7 +55,7 @@ async def _async_judge_streamed_narrative(evidence_payload: Dict[str, Any], full
     try:
         verdict = await judge_narrative(evidence_payload, full_narrative)
         replacement = None
-        if verdict.verdict == "fail":
+        if verdict.blocks:
             replacement = generate_fallback_narrative(
                 evidence_payload["location"], evidence_payload["observation"],
                 evidence_payload["signals"], evidence_payload["hypotheses"],
@@ -67,6 +68,13 @@ async def _async_judge_streamed_narrative(evidence_payload: Dict[str, Any], full
         )
     except Exception as e:
         print(f"[LLM Judge Stream Error]: {e}")
+
+def _narrative_key(location, observation):
+    # Provider changes and differing evidence timestamps must not share a briefing.
+    data = json.dumps([location, observation], sort_keys=True, separators=(",", ":"))
+    prefix = f"why_v5_{observation.get('aqi')}_{observation.get('primary_pollutant')}_"
+    return prefix + hashlib.sha256(data.encode()).hexdigest() + datetime.now(timezone.utc).strftime("_%Y%m%d_%H")
+
 
 @router.post("/why")
 async def get_why_explanation(req: WhyRequest):
@@ -93,12 +101,7 @@ async def get_why_explanation(req: WhyRequest):
         )
 
     loc_key = location.get("zip_code") or f"{location.get('lat', 0):.2f}_{location.get('lon', 0):.2f}"
-    hour_stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H")
-    # Include pollutant and AQI value in cache key in case air quality shifts
-    cache_key = (
-        f"why_v3_{loc_key}_{observation.get('aqi', 0)}_"
-        f"{observation.get('primary_pollutant', '')}_{hour_stamp}"
-    )
+    cache_key = _narrative_key(location, observation)
 
     # Step 1-4: Assemble signals (records tool execution timing)
     t_start = time.perf_counter()
@@ -150,15 +153,22 @@ async def get_why_explanation(req: WhyRequest):
             "narrative": narrative
         }
 
+        async def _gate(text: str) -> JudgeResult:
+            # The deterministic gate counts as a fail without spending a judge call.
+            blocked = blocked_claims(evidence_payload, text)
+            if blocked:
+                return JudgeResult(verdict="fail", reasoning="claim check: " + ", ".join(blocked))
+            return await _judge(evidence_payload, text)
+
         # Runtime Gatekeeper Evaluation
-        verdict = await _judge(evidence_payload, narrative)
-        if verdict.verdict == "fail":
+        verdict = await _gate(narrative)
+        if verdict.blocks:
             print(f"[LLM Judge Gatekeeper Fail]: Retrying narrative generation... Reason: {verdict.reasoning}")
             gatekeeper_retries += 1
             narrative = await _brief()
             evidence_payload["narrative"] = narrative
-            verdict = await _judge(evidence_payload, narrative)
-            if verdict.verdict == "fail":
+            verdict = await _gate(narrative)
+            if verdict.blocks:
                 print(f"[LLM Judge Gatekeeper Fail 2nd Time]: Falling back to deterministic narrative. Reason: {verdict.reasoning}")
                 narrative = generate_fallback_narrative(
                     location, observation, signals, hypotheses, open_questions
@@ -246,59 +256,32 @@ async def stream_why_explanation(
         "country_code": country_code,
     }
 
-    if ENFORCE_OBSERVATION_TOKENS:
-        if aqi is None:
-            raise HTTPException(
-                status_code=400,
-                detail="observation_token is missing, expired, or does not match this observation.",
-            )
-        client_observation = {
-            "source": "AirNow",
-            "aqi": aqi,
-            "primary_pollutant": primary_pollutant or "PM2.5",
-            "category": category or "Moderate",
-            "pollutants": {},
-        }
-        if not verify_observation_token(
-            observation_token,
-            location,
-            client_observation,
-            OBSERVATION_TOKEN_SECRET,
-        ):
-            raise HTTPException(
-                status_code=400,
-                detail="observation_token is missing, expired, or does not match this observation.",
-            )
-
-    # Fetch observation if not provided
-    if aqi is None:
-        obs_res = await fetch_openmeteo_aqi(lat, lon)
-        observation = obs_res if obs_res else {
-            "source": "Open-Meteo",
-            "aqi": 50,
-            "primary_pollutant": "PM2.5",
-            "category": "Good",
-            "pollutants": {"PM2.5": 12.0}
-        }
+    signed = read_observation_token(observation_token, OBSERVATION_TOKEN_SECRET)
+    if signed:
+        trusted = signed["location"]
+        observation = signed["observation"]
+        if (float(trusted["lat"]) != lat or float(trusted["lon"]) != lon
+                or (aqi is not None and (observation.get("aqi") != aqi
+                    or observation.get("primary_pollutant") != primary_pollutant
+                    or observation.get("category") != category))):
+            raise HTTPException(status_code=400, detail="observation_token mismatch")
+        location = trusted
+    elif ENFORCE_OBSERVATION_TOKENS or (isinstance(observation_token, str) and observation_token):
+        raise HTTPException(status_code=400, detail="observation_token is missing, expired, or invalid")
+    elif aqi is None:
+        observation = await fetch_openmeteo_aqi(lat, lon)
+        if not observation:
+            raise HTTPException(status_code=503, detail="Air quality unavailable")
     else:
-        observation = {
-            "source": "AirNow",
-            "aqi": aqi,
-            "primary_pollutant": primary_pollutant or "PM2.5",
-            "category": category or "Moderate",
-            # Client reports AQI only without measured concentration
-            "pollutants": {}
-        }
+        # Local development with no signing secret has no verified provenance.
+        observation = {"source": "unknown", "aqi": aqi, "primary_pollutant": primary_pollutant,
+                       "category": category, "pollutants": {}}
 
     async def sse_event_generator():
         execution_trace = []
         t_start = time.perf_counter()
-        loc_key = zip_code or f"{lat:.2f}_{lon:.2f}"
-        hour_stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H")
-        cache_key = (
-            f"why_v3_{loc_key}_{observation.get('aqi', 0)}_"
-            f"{observation.get('primary_pollutant', '')}_{hour_stamp}"
-        )
+        loc_key = location.get("zip_code") or f"{lat:.2f}_{lon:.2f}"
+        cache_key = _narrative_key(location, observation)
         cache_hit = False
         llm_generated = False
 
@@ -363,7 +346,7 @@ async def stream_why_explanation(
                 top_confidence=top_h.get("confidence") if top_h else None,
                 # Streamed responses don't surface usage; estimate both sides so
                 # the prompt-token cost is not silently dropped (chars≈tokens/4).
-                llm_input_tokens=max(1, len(json.dumps(evidence_payload)) // 4) if llm_generated else None,
+                llm_input_tokens=max(1, len(json.dumps(text_evidence({k: v for k, v in evidence_payload.items() if k != "narrative"}), indent=2)) // 4) if llm_generated else None,
                 llm_output_tokens=max(1, len(full_narrative) // 4) if llm_generated else None,
                 fallback_used=stream_meta.fell_back or cached_fallback,
                 first_text_ms=first_text_ms,
@@ -384,6 +367,14 @@ async def stream_why_explanation(
                 full_narrative += token
                 yield f"event: llm_token\ndata: {json.dumps({'token': token})}\n\n"
             
+            if not stream_meta.fell_back and full_narrative.strip():
+                # Streamed text is already on screen. The complete event replaces it, so a
+                # draft that fails a high-precision check is swapped before it is final or cached.
+                blocked = blocked_claims({"location": location, "observation": observation, "signals": signals,
+                                          "hypotheses": hypotheses, "open_questions": open_questions}, full_narrative)
+                if blocked:
+                    stream_meta.fell_back = True
+                    execution_trace.append({"step": "claim_check", "status": "warning", "result": ",".join(blocked)})
             if stream_meta.fell_back or not full_narrative.strip():
                 stream_meta.fell_back = True
                 full_narrative = generate_fallback_narrative(

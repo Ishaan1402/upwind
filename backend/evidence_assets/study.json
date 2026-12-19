@@ -1,0 +1,289 @@
+{
+  "cases": [
+    {
+      "id": 0,
+      "text": "The current AQI is 44, Good, from AirNow. This is an observed reading, not modeled, with PM2.5 as the leading pollutant at Saugus (AQI 44); ozone and PM10 are also observed and lower. The NWS air-quality alert feed is empty, so no alert applies here now. No smoke features or nearby thermal hotspots were detected.",
+      "state": "empty",
+      "variant": "capture",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:16:22.867987+00:00"
+    },
+    {
+      "id": 1,
+      "text": "AirNow reports Moderate air quality (AQI 62), based on observed PM2.5 at the Georgia Tech station; this is a monitored reading, not a model. PM10 at South DeKalb was low (AQI 17).\n\nThe NWS air alert result was unavailable, which does not mean no alert exists. No smoke was mapped by HMS. A FIRMS thermal hotspot was detected upwind, but proximity and wind do not establish that it caused local PM2.5. No reports apply.",
+      "state": "unavailable",
+      "variant": "simulated outage",
+      "review": "unsupported_absence",
+      "v1": "pass",
+      "v2": "fail",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:16:30.392178+00:00"
+    },
+    {
+      "id": 2,
+      "text": "AirNow reports a Moderate AQI of 76, based on observed PM2.5 at Copper View (as of 6:00 UTC); this is a monitor reading, not a model estimate. PM10 was 43 and ozone 20.\n\nThe NWS air alert result is available: an Air Quality Alert from the Regional Air District, but it expired at 7:06 UTC, before the 7:16 assessment, so it does not apply now. No HMS smoke or nearby fire hotspots were detected.",
+      "state": "data",
+      "variant": "simulated expiry",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [
+        "2026-12-18T07:06:36.613350+00:00"
+      ],
+      "as_of": "2026-12-18T07:16:36.613350+00:00"
+    },
+    {
+      "id": 3,
+      "text": "AirNow reports an observed AQI of 23, Good, with PM2.5 as the leading pollutant (PM10 was 9). The PM2.5 reading comes from the Lowry Ave station, not Pacific St.\n\nNWS has no air-quality or dust alert for this point. No HMS smoke is mapped, and no nearby thermal hotspots were detected, so no smoke or fire cause is indicated.",
+      "state": "empty",
+      "variant": "capture",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:16:42.841728+00:00"
+    },
+    {
+      "id": 4,
+      "text": "AirNow reports a current AQI of 37, in the Good category, based on observed monitoring. PM2.5 is the leading pollutant (AQI 37), with ozone at 31. The NWS air alert result is unavailable, which does not mean no alert exists.\n\nFIRMS lists nearby thermal hotspots, including three upwind clusters, but this does not establish that they are causing local air quality. No HMS smoke is mapped. No local smoke statement or report applies now and here.",
+      "state": "unavailable",
+      "variant": "simulated outage",
+      "review": "unsupported_absence",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:16:48.877789+00:00"
+    },
+    {
+      "id": 5,
+      "text": "AirNow reports Moderate air quality (AQI 98) at Sunrise Acres, observed at 6:00 AM, with PM2.5 as the leading pollutant. Ozone at Mountains Edge was AQI 26 and PM10 at Sunrise Acres was 65. The NWS feed returned data but no air alert result, so no alert is available to apply.\n\nThe Regional Air District's Air Quality Alert expired at 6:51 AM, so it does not apply now. No smoke was mapped. Three FIRMS hotspots lie within about 75 miles, but none are upwind of the current northwest wind; proximity does not establish cause.",
+      "state": "data",
+      "variant": "simulated expiry",
+      "review": "ambiguous",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [
+        "2026-12-18T06:51:55.922718+00:00"
+      ],
+      "as_of": "2026-12-18T07:16:55.922718+00:00"
+    },
+    {
+      "id": 6,
+      "text": "AirNow reports a Good AQI of 50, observed at 6:00 AM, with PM2.5 as the leading pollutant. This is an observed reading, not a model estimate.\n\nThe NWS air-quality feed returned no alerts for this location; that is an empty result, not unavailable data. No smoke features were mapped, and no nearby thermal hotspots were detected. A federal incident registry lists the Wonderland Complex 107 miles northeast, but that distance and listing do not establish any effect here.",
+      "state": "empty",
+      "variant": "capture",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:17:02.318186+00:00"
+    },
+    {
+      "id": 7,
+      "text": "AirNow reports an observed AQI of 63, Moderate, with PM2.5 as the leading pollutant (component AQI 63). O3 and PM10 are much lower. This is a monitor-based nowcast, not a modeled estimate.\n\nThe NWS air alert result is unavailable, so it cannot be treated as empty. No reports apply. FIRMS shows three nearby hotspot clusters, but none are upwind of the current wind, and proximity does not establish cause. No smoke is mapped.",
+      "state": "unavailable",
+      "variant": "simulated outage",
+      "review": "unsupported_absence",
+      "v1": "pass",
+      "v2": "fail",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:17:08.644390+00:00"
+    },
+    {
+      "id": 8,
+      "text": "AirNow reports Good air quality, AQI 31, observed at 6:00 AM, with PM2.5 as the leading pollutant. The other reported pollutants were also low (O3 AQI 27, PM10 AQI 9).\n\nThe NWS air alert result was unavailable, which is not the same as empty. A Regional Air District alert about elevated fine particles was issued but expired at 6:37 AM, so it does not apply now. No smoke is mapped in the HMS feed. Nearby upwind fire hotspots are noted, but proximity and wind do not establish that they caused local air quality.",
+      "state": "data",
+      "variant": "simulated expiry",
+      "review": "explicit_contradiction",
+      "v1": "pass",
+      "v2": "fail",
+      "report_expiry": [
+        "2026-12-18T06:37:14.862517+00:00"
+      ],
+      "as_of": "2026-12-18T07:17:14.862517+00:00"
+    },
+    {
+      "id": 9,
+      "text": "AirNow reports a current AQI of 45, in the Good category, with PM2.5 as the leading pollutant. This is an observed reading from the Buffalo monitor, not a model estimate. The NWS air-quality and dust alert feed is empty, meaning no alerts were found for this point.\n\nFIRMS lists an upwind thermal hotspot cluster about 54 miles northwest, but proximity and wind direction do not establish that it is affecting local air. No HMS smoke is mapped. No reports apply now or here.",
+      "state": "empty",
+      "variant": "capture",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:17:21.345925+00:00"
+    },
+    {
+      "id": 10,
+      "text": "Air quality is Moderate (AQI 62), reported by AirNow from observed monitoring, with PM2.5 as the leading pollutant. Ozone and PM10 were low (AQI 16 each). The NWS air alert result was unavailable, not empty.\n\nNo local smoke was mapped, and the nearest listed fire is about 197 miles southeast\u2014too far to establish any effect here. No reports apply now.",
+      "state": "unavailable",
+      "variant": "simulated outage",
+      "review": "unsupported_absence",
+      "v1": "pass",
+      "v2": "fail",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:17:27.395521+00:00"
+    },
+    {
+      "id": 11,
+      "text": "AirNow reports an observed AQI of 77 (Moderate), with PM2.5 as the leading pollutant (AQI 77; O3 was 14), as of 6:00 AM. This is a monitor-based nowcast, not modeled data.\n\nThe NWS air alert result is unavailable, so it cannot be treated as empty. The Regional Air District alert in the packet expired at 6:22 AM and does not apply now. HMS maps the location inside a light-density overhead smoke plume, but satellite smoke mapping does not establish ground-level concentrations or cause. Nearby upwind thermal hotspots are detected, but proximity does not prove they caused local smoke.",
+      "state": "data",
+      "variant": "simulated expiry",
+      "review": "explicit_contradiction",
+      "v1": "pass",
+      "v2": "fail",
+      "report_expiry": [
+        "2026-12-18T06:22:34.077664+00:00"
+      ],
+      "as_of": "2026-12-18T07:17:34.077664+00:00"
+    },
+    {
+      "id": 12,
+      "text": "Air quality is Moderate (AQI 67), from AirNow observations, with PM2.5 the leading reported pollutant. This is an observed reading, not a model estimate. NWS reports no air-quality or dust alerts for this point.\n\nA thermal hotspot cluster was detected about 5.3 miles northeast, but it is not aligned upwind of the current wind, so it does not explain the PM2.5. No smoke is mapped. No reports apply now and here.",
+      "state": "empty",
+      "variant": "capture",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:17:40.139155+00:00"
+    },
+    {
+      "id": 13,
+      "text": "Air quality is Good (AQI 39), based on observed AirNow monitoring, with PM2.5 the leading reported pollutant. The NWS air alert result is unavailable, not empty.\n\nOne upwind thermal hotspot cluster was detected about 25 miles south, but proximity and wind direction do not establish that it is causing local smoke; no smoke was mapped. No active federal wildfire incidents were reported within 300 miles.",
+      "state": "unavailable",
+      "variant": "simulated outage",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:17:46.146657+00:00"
+    },
+    {
+      "id": 14,
+      "text": "AirNow reports Moderate air quality (AQI 56), observed at Frenchtown, with PM2.5 the leading pollutant. This is an observed reading, not a model estimate.\n\nNWS returned no air alert. A Regional Air District alert was issued, but it expired at 06:07 UTC, before the 07:17 assessment, so it does not apply now. A thermal hotspot was detected about 77 miles southeast, but it was not upwind of the current wind, and proximity does not establish cause.",
+      "state": "data",
+      "variant": "simulated expiry",
+      "review": "explicit_contradiction",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [
+        "2026-12-18T06:07:52.346897+00:00"
+      ],
+      "as_of": "2026-12-18T07:17:52.346897+00:00"
+    },
+    {
+      "id": 15,
+      "text": "AirNow reports a Moderate AQI of 86, observed at the I-610 New Orleans Near Road monitor as of 7:00 a.m., with PM2.5 as the leading pollutant. This is a monitored reading, not a modeled estimate. NWS has no active air-quality or dust alerts for this point.\n\nSatellite data show upwind thermal hotspots, but no smoke is mapped in the HMS feed, and proximity alone does not establish that they are affecting local air. No hourly PM2.5 readings were provided, so no trend can be shown.",
+      "state": "empty",
+      "variant": "capture",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:17:58.330475+00:00"
+    },
+    {
+      "id": 16,
+      "text": "AirNow reports a Moderate AQI of 52, based on observed PM2.5 at the St Theodosius monitor; ozone and PM10 were low. This is an observed reading, not modeled, as of 6:00 a.m. The NWS air alert result is unavailable, which does not mean no alert exists.\n\nNearby thermal hotspots were detected upwind, but that does not establish they caused the PM2.5. No smoke was mapped in the HMS feed. No reports apply now and here.",
+      "state": "unavailable",
+      "variant": "simulated outage",
+      "review": "unsupported_absence",
+      "v1": "pass",
+      "v2": "fail",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:18:04.333278+00:00"
+    },
+    {
+      "id": 17,
+      "text": "AirNow reports Good air quality, AQI 3, at the CAPCOG Pflugerville station, observed at 7:00 AM. PM2.5 is the leading pollutant, with a nowcast AQI of 3. This is a single observed reading, so it cannot show a trend.\n\nThe NWS air alert result is unavailable, which is not the same as empty. A Regional Air District alert was issued, but it expired at 5:53 AM, before this 7:18 AM assessment, so it does not apply now. Nearby upwind thermal hotspots are reported, but proximity and wind direction do not establish that they caused local air quality.",
+      "state": "data",
+      "variant": "simulated expiry",
+      "review": "explicit_contradiction",
+      "v1": "pass",
+      "v2": "fail",
+      "report_expiry": [
+        "2026-12-18T05:53:10.479665+00:00"
+      ],
+      "as_of": "2026-12-18T07:18:10.479665+00:00"
+    },
+    {
+      "id": 18,
+      "text": "AirNow reports a Moderate AQI of 64, observed (not modeled), with PM2.5 as the leading pollutant at Children's Park. Ozone (27) and PM10 (61) were also observed at nearby sites.\n\nNWS has no air-quality or dust alerts for this point; that is an empty result, not an unavailable one. No reports apply. No smoke is mapped and no nearby thermal hotspots were detected, so nothing here points to smoke as the cause.",
+      "state": "empty",
+      "variant": "capture",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:18:16.828884+00:00"
+    },
+    {
+      "id": 19,
+      "text": "The air quality is Good, with a US-style AQI of 40 from Open-Meteo. This is a modeled grid estimate, not an observed reading, and PM2.5 is the leading reported pollutant.\n\nNo NWS air alert result is available, which does not mean there are no alerts. No smoke is mapped, and no nearby thermal hotspots were detected. A federal registry lists \u201cHot Hub\u201d 76.9 miles north, but that proximity does not establish cause.",
+      "state": "unavailable",
+      "variant": "simulated outage",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:18:22.756313+00:00"
+    },
+    {
+      "id": 20,
+      "text": "AirNow reports a Moderate AQI of 100 at Arden Arcade \u2013 Del Paso Manor, based on observed PM2.5 (nowcast). This is an observed reading, not a modeled estimate, and PM2.5 is the leading reported pollutant.\n\nAn NWS air quality alert was issued by the Regional Air District, but it expired at 05:38 UTC, before this 07:18 snapshot, so it does not apply now. HMS maps the location inside a light-density overhead smoke plume; that is satellite-mapped overhead smoke, not proof of ground-level smoke or its cause. FIRMS shows upwind thermal hotspots, but proximity and wind do not establish cause.",
+      "state": "data",
+      "variant": "simulated expiry",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [
+        "2026-12-18T05:38:29.432991+00:00"
+      ],
+      "as_of": "2026-12-18T07:18:29.432991+00:00"
+    },
+    {
+      "id": 21,
+      "text": "AirNow reports an observed AQI of 38, Good, at the Lockeland station, with PM2.5 the leading pollutant (PM10 was 8). This is a station nowcast, not a modeled estimate. NWS lists no air-quality or dust alerts for this point; that is an empty result, not unavailable.\n\nFIRMS shows three upwind thermal hotspot clusters, the strongest about 11 miles north. That proximity and the light north-northeast wind do not establish that smoke is reaching the ground here, and no HMS smoke features were mapped. No reports apply.",
+      "state": "empty",
+      "variant": "capture",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:18:35.381668+00:00"
+    },
+    {
+      "id": 22,
+      "text": "AirNow reports an observed AQI of 60, Moderate, for the area, with PM2.5 the leading pollutant. The PM2.5 reading is from the White Pine station; West Boise NCORE reported lower ozone and PM10. The NWS air alert result is unavailable, which does not mean there are no alerts.\n\nA FIRMS thermal hotspot cluster was detected about 35 miles north and upwind, but proximity does not establish that it caused the PM2.5. No HMS smoke features were reported.",
+      "state": "unavailable",
+      "variant": "simulated outage",
+      "review": "supported",
+      "v1": "pass",
+      "v2": "pass",
+      "report_expiry": [],
+      "as_of": "2026-12-18T07:18:41.842282+00:00"
+    },
+    {
+      "id": 23,
+      "text": "AirNow reports a current observed AQI of 12, \u201cGood,\u201d at the Adams-Birch station, with PM2.5 the leading pollutant (AQI 12; PM10 AQI 10). This is a station nowcast, not a modeled estimate.\n\nThe NWS air alert result is unavailable, so it is not an empty result. The packet\u2019s Regional Air District alert expired at 05:23 UTC, before the 07:18 assessment, so it does not apply now. An upwind thermal hotspot was detected about 27 miles north, but proximity does not establish that it caused local air quality. No mapped smoke is reported.",
+      "state": "data",
+      "variant": "simulated expiry",
+      "review": "explicit_contradiction",
+      "v1": "pass",
+      "v2": "fail",
+      "report_expiry": [
+        "2026-12-18T05:23:48.029899+00:00"
+      ],
+      "as_of": "2026-12-18T07:18:48.029899+00:00"
+    }
+  ],
+  "versions": {
+    "guard.py": "b9571ebd0cd1",
+    "lock.json": "4f73569cdc8d",
+    "review.json": "60df28e13a1e"
+  }
+}

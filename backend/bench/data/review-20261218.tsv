@@ -1,0 +1,42 @@
+# Agent review of first answers, frozen before reading judge verdicts. Not a human reference.
+# zip	label (S supported, U unsupported, A ambiguous)	reason
+29831	S	Smoke is qualified as likely and the leading hypothesis has high confidence. Augusta rounds to 32.
+19891	S	The qualified aloft interpretation is in the wildfire counterevidence. Its physical validity is separate.
+97267	U	The answer excludes an impact from Luna. Its distance and orientation do not establish zero impact.
+86335	U	The answer rules out ground impact from Marsh 2 on a modeled AQI without a local monitor.
+89131	S	The registry, qualified leading hypothesis and monitor discrepancy are in the packet.
+29226	S	The registry, index, hotspots and possible stagnation are supported. The news item is qualified.
+05860	A	Two clusters exist but only the strongest has a supplied bearing and distance. The group wording is unclear.
+30619	S	The PM ratio interpretation, monitor distance, hotspot count and incident details are supplied.
+98589	U	The draft links a specific hotspot to a news name without a confirmed match.
+61912	S	Category and leading pollutant match the packet, and the distant incident is explicitly described as lacking evidence of an impact.
+68332	U	The draft rules out both ground impacts. The supplied aloft hypothesis is only probabilistic.
+58126	S	The draft preserves the qualified aloft hypothesis. The satellite cluster and registry details match.
+36046	U	It categorically excludes wind alignment even though the fire signal explicitly lists five upwind clusters. The scorer itself conflicts with the signal.
+98685	U	The draft excludes smoke from Luna. The packet only favors a local explanation and has no plume detection.
+42445	U	The draft excludes alignment for all detections although the satellite signal explicitly lists an upwind cluster.
+18610	S	The Swiftwater readings are both described as low, and the draft distinguishes missing satellite data from a registry non-detection.
+04290	S	Low local monitor reading and no sign of activity match the feeds. Trapping remains tentative.
+19958	S	The answer correctly distinguishes missing monitors from a model, states hotspot direction and qualifies the leading trapping hypothesis.
+59211	U	Low PM and distance do not exclude all influence from Birky.
+02801	U	The modeled column signal supports light haze but does not establish that it is visible.
+63028	A	One highlighted cluster is not aligned, but there are seven nearby with one upwind. The scope of "one" is unclear.
+67501	U	The registry incident is treated as one of the detected hotspots without an identity match.
+06840	A	"Similar, low reading" could mean qualitatively low or an unjustified direct comparison of ppb to AQI.
+28904	S	The highlighted northern cluster and DANTE are both marked not upwind. The aloft statement is qualified.
+44689	S	The registry, direction and particle interpretation match the packet. Surface impact is qualified.
+03897	U	A monitor search with explicit key or coverage uncertainty becomes a claim that no local monitor exists.
+24034	S	Hotspot direction, distance, the incident, cold air and potential trapping match the packet.
+75942	S	The overhead plume, registered incident and qualified aloft inference are present in the packet. Its PM inference comes from the scorer.
+84244	A	The feeds contain separate negative dust reports but the wording may attribute them to the fire trackers.
+38124	S	Upwind detections, state and the qualified aloft hypothesis match the packet.
+35615	S	Location and size of the highlighted cluster, distant incident and uncertainty match the packet.
+22405	U	It says there is no plume analysis. The analysis returned no smoke features.
+84061	S	The cold, calm and low-confidence trapping interpretation matches the packet.
+44222	S	The unusual daily reading, southern cluster, registry fire and qualified leading mechanism match the packet.
+62289	S	Four detections in the western cluster, qualified news mention and aloft hypothesis match the packet.
+58436	U	The wording excludes any ground effect when the evidence only supports a qualified hypothesis.
+89044	A	Only the strongest cluster has a specific bearing and distance but the supplied hypothesis attaches these to the count.
+29731	U	It says there is no plume analysis. The feed is available with zero features.
+53122	U	The dust alert query and smoke map cannot establish an absence of active smoke alerts.
+92654	A	The stated bearing and distance apply to the highlighted cluster and the hypothesis attaches them to the full count.

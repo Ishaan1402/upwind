@@ -41,6 +41,9 @@ _release = _release_file.read_text().strip() if _release_file.is_file() else "lo
 async def health():
     return {"status": "ok", "app": "AQI Show Why MVP", "revision": _release}
 
+from backend.evidence import router as evidence_router
+app.include_router(evidence_router)
+
 # Production single-process SPA static serving
 DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 

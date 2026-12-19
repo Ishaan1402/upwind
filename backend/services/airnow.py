@@ -133,23 +133,30 @@ def _build_aqi_observation(rows: List[Dict[str, Any]]) -> Optional[Dict[str, Any
     if not parsed:
         return None
 
-    # Only rows in the latest UTC hour count toward the observation.
-    latest_hour = max(_hour_key(utc) for utc, _, _ in parsed)
-    hour_rows = [(u, a, r) for u, a, r in parsed if _hour_key(u) == latest_hour]
-    latest_utc = max(utc for utc, _, _ in hour_rows)
-
-    max_aqi = -1
-    max_row = None
-    pollutant_readings: Dict[str, int] = {}
-    for utc, aqi, row in hour_rows:
+    # Each pollutant uses its own latest reported hour. PM sites often report
+    # an hour after ozone or SO2, so one shared hour can drop PM entirely.
+    # Within that hour take the highest site, so the map, AQI and primary
+    # pollutant all describe the same rows.
+    latest_by_parameter: Dict[str, datetime] = {}
+    for utc, _, row in parsed:
         parameter = (row.get("Parameter") or "").strip()
-        pollutant_readings[parameter] = aqi
-        if aqi > max_aqi:
-            max_aqi = aqi
-            max_row = row
+        if parameter:
+            hour = _hour_key(utc)
+            latest_by_parameter[parameter] = max(hour, latest_by_parameter.get(parameter, hour))
 
-    if max_row is None:
+    best: Dict[str, Any] = {}
+    for utc, aqi, row in parsed:
+        parameter = (row.get("Parameter") or "").strip()
+        if not parameter or _hour_key(utc) != latest_by_parameter[parameter]:
+            continue
+        if parameter not in best or aqi > best[parameter][1]:
+            best[parameter] = (utc, aqi, row)
+
+    if not best:
         return None
+
+    pollutant_readings: Dict[str, int] = {p: a for p, (_, a, _) in best.items()}
+    latest_utc, max_aqi, max_row = max(best.values(), key=lambda item: (item[1], item[0]))
 
     cat = get_aqi_category(max_aqi)
 
