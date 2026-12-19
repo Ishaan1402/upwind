@@ -50,3 +50,8 @@ yarn-error.log*
 # Local benchmark captures and public archive cache
 /runs/
 /bench_data/
+calibration_batches/
+/backend/bench/data/confirmation/drafts.jsonl
+/backend/bench/data/confirmation/spend.jsonl
+/backend/bench/data/confirmation/calibration_input.jsonl
+/backend/bench/data/confirmation/reviews/
