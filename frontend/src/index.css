@@ -1054,7 +1054,7 @@ body, html, #root {
 
 .maplibregl-ctrl-attrib {
   background: var(--attrib-bg) !important;
-  font-size: 9px !important;
+  font-size: 11px !important;
   padding: 2px 6px !important;
   border-radius: 4px !important;
   color: var(--attrib-ink) !important;
@@ -1245,4 +1245,24 @@ body, html, #root {
   .signals-grid {
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   }
+}
+
+/* Only tint the raster canvas. AQI pins, popups and controls keep their colors. */
+.map-viewport[data-basemap="dark"] .maplibregl-canvas {
+  filter: invert(1) hue-rotate(180deg) saturate(.45) brightness(.85);
+}
+.map-viewport[data-basemap="light"] .maplibregl-canvas {
+  filter: saturate(.52);
+}
+
+.map-warning {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 6px 12px;
+  color: var(--attrib-link);
+  background: var(--attrib-bg);
+  pointer-events: none;
 }

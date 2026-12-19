@@ -8,9 +8,9 @@
     <script>
       try {
         var t = localStorage.getItem("upwind-theme");
-        document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
       } catch (e) {
-        document.documentElement.dataset.theme = "light";
+        document.documentElement.dataset.theme = "dark";
       }
     </script>
     <style>
@@ -487,37 +487,26 @@
           </div>
         </div>
         <div id="stats"></div>
+        <div id="daily"></div>
         <details id="detail">
           <summary>Request details</summary>
           <div id="breakdown"></div>
-          <div id="daily"></div>
           <div id="feeds"></div>
         </details>
       </section>
-      <section id="runs">
-        <div class="row">
-          <h2>Evaluations</h2>
-          <select id="filter" aria-label="Run type">
-            <option value="">All runs</option>
-            <option value="nightly">Nightly</option>
-            <option value="release">Release</option>
-            <option value="manual">Manual</option>
-          </select>
-        </div>
-        <div id="night"></div>
-        <div id="history"></div>
-        <button id="more" hidden>More runs</button>
-      </section>
       <section id="study">
         <div class="row">
-          <h2>Benchmark</h2>
-          <button id="examples">View cases ↗</button>
+          <h2>Explanation quality</h2>
+          <a href="https://github.com/Ishaan1402/upwind/blob/main/docs/confirmation-2.md">Protocol ↗</a>
         </div>
         <div id="trial2" hidden>
-          <h3>Trial 2</h3>
+
           <div id="trial2-note" class="meta"></div>
           <div id="trial2-table"></div>
         </div>
+        <details id="previous">
+          <summary>Earlier benchmarks and source checks</summary>
+          <button id="examples">Development cases ↗</button>
         <div id="trial" hidden>
           <div class="row">
             <h3>Held-out explanations · agent review</h3>
@@ -545,6 +534,21 @@
           <summary>Recall by error type</summary>
           <div id="kinds"></div>
         </details>
+        </details>
+      </section>
+      <section id="runs">
+        <div class="row">
+          <h2>Evaluations</h2>
+          <select id="filter" aria-label="Run type">
+            <option value="">All runs</option>
+            <option value="nightly">Scheduled</option>
+            <option value="release">Release</option>
+            <option value="manual">Manual</option>
+          </select>
+        </div>
+        <div id="night"></div>
+        <div id="history"></div>
+        <button id="more" hidden>More runs</button>
       </section>
     </main>
     <footer>
@@ -616,7 +620,7 @@
           n = t.completed;
         $("revision").textContent = "Build " + data.revision.slice(0, 8);
         $("stats").innerHTML =
-          stat("First text · p50", ms(t.first.p50), "n = " + t.first.n) +
+          stat("Requests", t.requests, t.completed + " completed") +
           stat("Completion · p50", ms(t.complete.p50), "n = " + n) +
           stat(
             "Completion · p95",
@@ -691,7 +695,7 @@
             "</title></line>";
         }
         $("daily").innerHTML =
-          lines && period > 1
+          lines && period > 1 && days.size > 1
             ? '<svg role="img" aria-label="Completed streams per UTC day"><path d="M0 74H10000" stroke="var(--line-strong)"/>' +
               lines +
               '</svg><div class="row"><small>Daily streams · UTC</small><small>Peak ' +
@@ -718,9 +722,9 @@
           : '<span class="' + (x.bench.regressions && x.bench.regressions.length ? "bad" : "") + '">' + f(x.bench) + "</span>";
       function historyView() {
         const night = data.runs.find((x) => x.kind === "nightly");
-        const stale = night && Date.now() - Date.parse(night.at) > 36 * 3600000;
+        const stale = night && Date.now() - Date.parse(night.at) > 8 * 86400000;
         $("night").innerHTML =
-          '<a href="https://github.com/Ishaan1402/upwind/actions/workflows/eval.yml">Nightly ↗</a> · 11:00 UTC · ' +
+          '<a href="https://github.com/Ishaan1402/upwind/actions/workflows/eval.yml">Weekly review ↗</a> · Sun 11:00 UTC · ' +
           (!night
             ? "No scheduled runs archived"
             : (stale ? '<span class="bad">Overdue</span> · ' : "") +
@@ -729,7 +733,7 @@
               badge(night.result) +
               " · Probes " +
               night.probes.filter((p) => p.ok).length +
-              "/3");
+              "/" + night.probes.length);
         const runs = data.runs.filter(
           (x) => !$("filter").value || x.kind === $("filter").value,
         );
@@ -741,9 +745,9 @@
                 "Grounded",
                 "Pairs",
                 "Writer p50",
-                "Rule flags",
-                "Flagged",
-                "Control F1",
+                "Unsupported",
+                "Useful",
+                "Fallbacks",
                 "Commit",
                 "",
               ],
@@ -753,23 +757,16 @@
                   '<button data-key="' +
                     esc(x.key) +
                     '">' +
-                    esc(x.kind) +
+                    esc(x.kind === "nightly" ? "Scheduled" : x.kind) +
                     ' ↗</button> <span class="meta">' +
                     date(x.at).slice(0, -4) +
                     "</span>",
                   badge(x.result),
                   x.grounded == null ? "—" : x.grounded + "/10",
-                  x.pairs == null ? "—" : x.pairs + "/6",
+                  x.pairs == null ? "—" : x.pairs + (x.thresholds ? "/" + esc(x.thresholds.pair_count) : ""),
                   ms(x.writer_ms),
-                  benchCell(x, (b) => frac(b.wrong_claims)),
-                  benchCell(x, (b) => {
-                    const f = Object.values(b.flagged || {})[0];
-                    return f ? frac(f) : "—";
-                  }),
-                  benchCell(x, (b) => {
-                    const v = Object.values(b.verifier || {})[0];
-                    return v && v.f1 != null ? v.f1.toFixed(3) : "—";
-                  }),
+                  ...["unsupported", "useful", "fallback"].map((key) =>
+                    benchCell(x, (b) => frac(b.weekly?.[key]))),
                   "<code>" + esc(x.sha.slice(0, 8)) + "</code>",
                   link(x),
                 ]),
@@ -799,7 +796,10 @@
               esc(r.errors.join(" · ")) +
               "</p><p>" +
               r.judged +
-              '/22 judgments · Gate requires 9/10 grounded drafts and 5/6 correct pairs.</p><div class="meta">Writer ' +
+              "/22 judgments" +
+              (r.thresholds ? " · Required: " + esc(r.thresholds.grounded) + "/10 grounded, " +
+                esc(r.thresholds.pairs) + "/" + esc(r.thresholds.pair_count) + " blocking pairs" : "") +
+              '</p><div class="meta">Writer ' +
               esc(r.writer) +
               " · prompt " +
               esc(r.prompt) +
@@ -872,7 +872,7 @@
           ["AirNow called modeled", t.airnow_as_modeled],
         ];
         $("pairs").innerHTML = table(
-          ["Outcome", "Current", "Candidate", "Change"],
+          ["Outcome", "Baseline", "Candidate", "Change"],
           rows.map(([name, m]) => [
             name, m.before + "/" + m.n, m.after + "/" + m.n,
             (m.after > m.before ? "+" : "") + (m.after - m.before),
@@ -911,27 +911,28 @@
         $("trial2").hidden = false;
         const n = t2.n.elevated;
         const fp = (v) => (v == null ? "—" : (100 * v).toFixed(1) + "%");
-        const fd = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + (100 * v).toFixed(1) + "%");
+        const points = (v) => (v == null ? "—" : (100 * v).toFixed(1));
         const pv = (v) => (v == null ? "—" : v < 0.0001 ? "< 0.0001" : v.toFixed(4));
         const row = (label, m) => [
           label,
           fp(m.a.value) + " (" + m.a.k + "/" + m.a.n + ")",
           fp(m.b.value) + " (" + m.b.k + "/" + m.b.n + ")",
-          fd(m.diff) + " (" + fp(m.ci[0]) + " to " + fp(m.ci[1]) + ")",
+          points(m.diff) + " (" + points(m.ci[0]) + " to " + points(m.ci[1]) + ")",
           pv(m.mcnemar_p),
         ];
         const u1 = t2.r1.elevated_useful, u2 = t2.r2.elevated_useful;
         const g = t2.b_fallback.gate, w = t2.b_fallback.writer;
         $("trial2-note").textContent =
-          "Blind trial, " + n + " bad-air hours, two model reviewers. Not yet checked against a person.";
+          n + " historical readings · AQI above 100 · model review · κ " +
+          (t2.agreement?.kappa_u?.toFixed(2) ?? "—") + " · no human calibration";
         $("trial2-table").innerHTML = table(
-          ["", "Current", "New", "Difference (95% CI)", "p"],
+          ["Reviewer · outcome", "Baseline", "Candidate", "Change in pp (95% CI)", "p"],
           [
             row("Gemini · unsupported", t2.r1.elevated_u),
-            row("gpt-oss · unsupported", t2.r2.elevated_u),
-            row("both · unsupported", t2.both_u.elevated),
+            row("GPT-OSS · unsupported", t2.r2.elevated_u),
+            row("Both · unsupported", t2.both_u.elevated),
             row("Gemini · useful", u1),
-            row("gpt-oss · useful", u2),
+            row("GPT-OSS · useful", u2),
             ["Blocked by checks", "—", fp(g.value) + " (" + g.k + "/" + g.n + ")", "—", "—"],
             ["Fallback", "—", fp(w.value) + " (" + w.k + "/" + w.n + ")", "—", "—"],
           ],

@@ -72,7 +72,7 @@ async def _async_judge_streamed_narrative(evidence_payload: Dict[str, Any], full
 def _narrative_key(location, observation):
     # Provider changes and differing evidence timestamps must not share a briefing.
     data = json.dumps([location, observation], sort_keys=True, separators=(",", ":"))
-    prefix = f"why_v5_{observation.get('aqi')}_{observation.get('primary_pollutant')}_"
+    prefix = f"why_v6_{observation.get('aqi')}_{observation.get('primary_pollutant')}_"
     return prefix + hashlib.sha256(data.encode()).hexdigest() + datetime.now(timezone.utc).strftime("_%Y%m%d_%H")
 
 
@@ -243,7 +243,7 @@ async def stream_why_explanation(
     Real-time Server-Sent Events (SSE) endpoint:
     1. Streams tool_start / tool_done events for weather, AOD, FIRMS, web search, and scoring.
     2. Emits signals_ready payload once tool trace is complete.
-    3. Streams DeepSeek LLM narrative briefing (stream=True) token-by-token directly into text box.
+    3. Sends the complete text after the deterministic claim check.
     4. Evaluates streamed narrative asynchronously (post-hoc non-blocking LLM judge).
     """
     location = {
@@ -321,7 +321,7 @@ async def stream_why_explanation(
         }
         yield f"event: signals_ready\ndata: {json.dumps(signals_payload)}\n\n"
 
-        # DeepSeek Briefing Token Streaming (Directly into narrative box)
+        # Stream progress immediately, but withhold unchecked drafts.
         cached_narrative, cached_fallback = get_cached_narrative(cache_key, with_origin=True) or (None, False)
         full_narrative = ""
         stream_meta = StreamMeta()
@@ -344,10 +344,9 @@ async def stream_why_explanation(
                 total_ms=total_ms,
                 top_hypothesis=top_h.get("id") if top_h else None,
                 top_confidence=top_h.get("confidence") if top_h else None,
-                # Streamed responses don't surface usage; estimate both sides so
-                # the prompt-token cost is not silently dropped (chars≈tokens/4).
-                llm_input_tokens=max(1, len(json.dumps(text_evidence({k: v for k, v in evidence_payload.items() if k != "narrative"}), indent=2)) // 4) if llm_generated else None,
-                llm_output_tokens=max(1, len(full_narrative) // 4) if llm_generated else None,
+                # Prefer billed usage, including tokens from discarded drafts.
+                llm_input_tokens=(stream_meta.input_tokens or max(1, len(json.dumps(text_evidence({k: v for k, v in evidence_payload.items() if k != "narrative"}), indent=2)) // 4)) if llm_generated else None,
+                llm_output_tokens=(stream_meta.output_tokens or max(1, len(raw_text) // 4)) if llm_generated else None,
                 fallback_used=stream_meta.fell_back or cached_fallback,
                 first_text_ms=first_text_ms,
                 completion_ms=(time.perf_counter() - t_start) * 1000,
@@ -362,14 +361,10 @@ async def stream_why_explanation(
         else:
             llm_generated = bool(DEEPSEEK_API_KEY)
             async for token in generate_narrative_briefing_stream(location, observation, signals, hypotheses, open_questions, stream_meta=stream_meta):
-                if first_text_ms is None and token.strip():
-                    first_text_ms = (time.perf_counter() - t_start) * 1000
                 full_narrative += token
-                yield f"event: llm_token\ndata: {json.dumps({'token': token})}\n\n"
-            
-            if not stream_meta.fell_back and full_narrative.strip():
-                # Streamed text is already on screen. The complete event replaces it, so a
-                # draft that fails a high-precision check is swapped before it is final or cached.
+            raw_text = full_narrative
+            full_narrative = raw_text.strip()
+            if not stream_meta.fell_back and full_narrative:
                 blocked = blocked_claims({"location": location, "observation": observation, "signals": signals,
                                           "hypotheses": hypotheses, "open_questions": open_questions}, full_narrative)
                 if blocked:
@@ -380,8 +375,6 @@ async def stream_why_explanation(
                 full_narrative = generate_fallback_narrative(
                     location, observation, signals, hypotheses, open_questions
                 )
-                if first_text_ms is None:
-                    first_text_ms = (time.perf_counter() - t_start) * 1000
             evidence_payload = {
                 "location": location,
                 "observation": observation,
@@ -393,6 +386,8 @@ async def stream_why_explanation(
             # Transient generation errors should not poison the next request.
             if not stream_meta.fell_back:
                 set_cached_narrative(cache_key, full_narrative, evidence_payload)
+            first_text_ms = (time.perf_counter() - t_start) * 1000
+            yield f"event: llm_token\ndata: {json.dumps({'token': full_narrative})}\n\n"
             why_event_id = _record_stream()
             # Run non-blocking narrative judge check in background; it writes
             # the verdict back to the why_events row captured above.

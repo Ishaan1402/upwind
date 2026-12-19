@@ -28,9 +28,7 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
   const fireMarkersRef = useRef<maplibregl.Marker[]>([]);
   const activePopupRef = useRef<maplibregl.Popup | null>(null);
   const activeHotspotIdRef = useRef<string | null>(null);
-  const themeRef = useRef<'dark' | 'light'>(theme);
-  themeRef.current = theme;
-
+  const [tilesUnavailable, setTilesUnavailable] = useState(false);
   const [webGlSupported, setWebGlSupported] = useState<boolean>(true);
 
   useEffect(() => {
@@ -50,51 +48,31 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
         style: {
           version: 8,
           sources: {
-            'carto-dark': {
+            streets: {
               type: 'raster',
-              tiles: [
-                'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-                'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-                'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'
-              ],
+              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
               tileSize: 256,
-              attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
-            },
-            'carto-light': {
-              type: 'raster',
-              tiles: [
-                'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-                'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-                'https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
-              ],
-              tileSize: 256,
-              attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
+              maxzoom: 19,
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
             }
           },
-          layers: [
-            {
-              id: 'carto-dark-layer',
-              type: 'raster',
-              source: 'carto-dark',
-              minzoom: 0,
-              maxzoom: 19,
-              layout: { visibility: themeRef.current === 'dark' ? 'visible' : 'none' }
-            },
-            {
-              id: 'carto-light-layer',
-              type: 'raster',
-              source: 'carto-light',
-              minzoom: 0,
-              maxzoom: 19,
-              layout: { visibility: themeRef.current === 'light' ? 'visible' : 'none' }
-            }
-          ]
+          layers: [{ id: 'streets', type: 'raster', source: 'streets' }]
         },
+        attributionControl: { compact: false },
         center: [-98.5795, 39.8283], // Geographical center of US
         zoom: 4,
         dragPan: true,
         scrollZoom: true,
         renderWorldCopies: true
+      });
+
+      map.on('error', (event) => {
+        if ('sourceId' in event && event.sourceId === 'streets') setTilesUnavailable(true);
+      });
+      map.on('sourcedata', (event) => {
+        if (event.sourceId === 'streets' && event.sourceDataType === 'content') {
+          setTilesUnavailable(false);
+        }
       });
 
       map.addControl(new maplibregl.NavigationControl(), 'top-right');
@@ -153,24 +131,6 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
       }
     };
   }, []);
-
-  // Swap basemap tiles cleanly when light/dark theme changes
-  useEffect(() => {
-    const map = mapInstance.current;
-    if (!map) return;
-    const apply = () => {
-      try {
-        if (map.getLayer('carto-dark-layer')) {
-          map.setLayoutProperty('carto-dark-layer', 'visibility', theme === 'dark' ? 'visible' : 'none');
-        }
-        if (map.getLayer('carto-light-layer')) {
-          map.setLayoutProperty('carto-light-layer', 'visibility', theme === 'light' ? 'visible' : 'none');
-        }
-      } catch (_) {}
-    };
-    if (map.isStyleLoaded()) apply();
-    else map.once('load', apply);
-  }, [theme]);
 
   // Update main location AQI pin
   useEffect(() => {
@@ -308,5 +268,10 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
     );
   }
 
-  return <div ref={mapContainer} className="map-viewport" />;
+  return (
+    <>
+      <div ref={mapContainer} className="map-viewport" data-basemap={theme} />
+      {tilesUnavailable && <span className="map-warning" role="status">Map tiles unavailable</span>}
+    </>
+  );
 };

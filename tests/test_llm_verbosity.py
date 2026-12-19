@@ -12,8 +12,8 @@ from backend import llm
 
 
 def test_system_prompt_has_word_cap():
-    assert "110 words" in llm.SYSTEM_PROMPT
-    assert "never an essay" in llm.SYSTEM_PROMPT
+    assert "at most 100 words" in llm.SYSTEM_PROMPT
+    assert "two short paragraphs" in llm.SYSTEM_PROMPT
 
 
 def test_briefing_call_sites_use_tight_token_budget():

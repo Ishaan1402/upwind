@@ -10,9 +10,11 @@ An AQI map for the US that explains why the air is bad instead of just displayin
 
 ## How explanations are checked
 
-The streaming API displays model text before a background judge checks it. A rejected draft can be replaced in the cache for later readers. A generation failure uses the deterministic fallback. The app records those two outcomes separately.
+The API streams evidence collection progress and holds the explanation until deterministic claim checks finish. Blocked drafts and interrupted generations are replaced before display. A separate LLM judge reviews fresh drafts in the background and can replace cached text for later requests.
 
-GitHub Actions runs the [same fixed suite](docs/release-eval.md) nightly and on each candidate production SHA. Ten scenarios exercise the streaming generator and six paired challenges test whether the release judge catches controlled edits. Deployment requires a passing gate for that SHA. The [public evidence page](https://getupwind.me/evidence/) separates model decisions, aggregate delivery measurements and the offline verifier experiment.
+GitHub Actions runs offline checks daily. The [fixed grounding suite](docs/release-eval.md) runs on Sundays and on candidate production revisions. The weekly job also compares 30 answers with the previous sample. The [evidence page](https://getupwind.me/evidence/) separates historical comparisons, release checks and service measurements.
+
+The interactive map uses [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles. Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and use a dedicated provider for high traffic or offline maps.
 
 | Class                 | Likely Triggers                                        |
 | --------------------- | ------------------------------------------------------ |

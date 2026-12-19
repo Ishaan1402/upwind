@@ -234,7 +234,7 @@ def test_trial2_served_and_rendered_from_results_json(isolated, monkeypatch, tmp
         assert 'id="trial2"' in page.text
         assert 'id="trial2-foot"' not in page.text
         assert "renderTrial2(data.trial2)" in page.text
-        assert '["", "Current", "New", "Difference (95% CI)", "p"]' in page.text
+        assert '["Reviewer · outcome", "Baseline", "Candidate", "Change in pp (95% CI)", "p"]' in page.text
         assert "Blocked by checks" in page.text
         assert "Gate" not in page.text.split('id="trial2"')[1].split('id="trial"')[0]
         assert "claim_gate_4rule" not in page.text
@@ -278,3 +278,19 @@ def test_trial2_served_and_rendered_from_results_json(isolated, monkeypatch, tmp
         res = client.get("/api/evidence")
         assert res.status_code == 200
         assert res.json()["trial2"] is None
+
+
+def test_weekly_dashboard_counts(tmp_path):
+    from backend.evidence_run import bench_summary
+    row = {"schema": 1, "current": {"n": 30, "unsupported": {"k": 3, "n": 30},
+           "useful": {"k": 26, "n": 30}, "fallback": {"k": 1, "n": 30}},
+           "paired": {"unsupported": {"regressed": True}}}
+    path = tmp_path / "weekly-summary.json"
+    path.write_text(json.dumps(row))
+    summary = bench_summary(tmp_path)
+    assert summary["weekly"]["unsupported"] == {"k": 3, "n": 30}
+    assert summary["regressions"] == ["unsupported"]
+    row["current"]["fallback"]["n"] = 28
+    path.write_text(json.dumps(row))
+    with pytest.raises(ValueError, match="counts"):
+        bench_summary(tmp_path)
