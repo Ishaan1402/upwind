@@ -292,25 +292,29 @@ async def generate_narrative_briefing_stream(
                 stream_options={"include_usage": True},
             ), timeout=10)
 
-            async for chunk in _bounded_chunks(stream_response, deadline):
-                usage = getattr(chunk, "usage", None)
-                if usage is not None and stream_meta is not None:
-                    stream_meta.input_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
-                    stream_meta.output_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
-                if finished:
-                    if stream_meta is None or stream_meta.input_tokens or stream_meta.output_tokens:
-                        break
-                    continue
-                if not chunk.choices:
-                    continue
-                choice = chunk.choices[0]
-                if choice.delta and choice.delta.content:
-                    emitted_any = True
-                    yield choice.delta.content
-                if choice.finish_reason is not None:
-                    finished = choice.finish_reason == "stop"
-                    if not finished or stream_meta is None or stream_meta.input_tokens or stream_meta.output_tokens:
-                        break
+            try:
+                async for chunk in _bounded_chunks(stream_response, deadline):
+                    usage = getattr(chunk, "usage", None)
+                    if usage is not None and stream_meta is not None:
+                        stream_meta.input_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
+                        stream_meta.output_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
+                    if finished:
+                        if stream_meta is None or stream_meta.input_tokens or stream_meta.output_tokens:
+                            break
+                        continue
+                    if not chunk.choices:
+                        continue
+                    choice = chunk.choices[0]
+                    if choice.delta and choice.delta.content:
+                        emitted_any = True
+                        yield choice.delta.content
+                    if choice.finish_reason is not None:
+                        finished = choice.finish_reason == "stop"
+                        if not finished or stream_meta is None or stream_meta.input_tokens or stream_meta.output_tokens:
+                            break
+            finally:
+                # Stopping early leaves the HTTP stream open; close it here rather than at garbage collection.
+                await _close_stream(stream_response)
             if not (emitted_any and finished):
                 raise ValueError("empty or incomplete model response")
     except Exception as exc:
@@ -325,6 +329,18 @@ async def generate_narrative_briefing_stream(
         # After partial output the route sends an authoritative replacement.
         if not emitted_any:
             yield generate_fallback_narrative(location, observation, signals, hypotheses, open_questions)
+
+
+async def _close_stream(stream):
+    close = getattr(stream, "close", None)
+    if close is None:
+        return
+    try:
+        result = close()
+        if hasattr(result, "__await__"):
+            await result
+    except Exception:
+        pass
 
 
 async def _bounded_chunks(stream, deadline):

@@ -12,7 +12,7 @@ from backend.engine.score import score_hypotheses
 from backend.eval_corpus import CORPUS
 from backend.llm import SYSTEM_PROMPT, WRITER_MODEL
 from backend.llm_judge import JUDGE_SYSTEM_PROMPT
-from backend.release_eval import MIN_GROUNDED, MIN_PAIRS, fixed_pairs
+from backend.release_eval import BLOCKING_KINDS, MIN_GROUNDED, MIN_PAIRS, fixed_pairs
 
 
 def fingerprint(value):
@@ -132,7 +132,7 @@ def make(root, run_id, attempt, sha, kind, status, at):
             for c in selection
             if c["kind"] == kind
         )
-        for kind in {c["kind"] for c in selection}
+        for kind in {c["kind"] for c in selection} & BLOCKING_KINDS
     )
     passed = (
         complete
@@ -143,7 +143,7 @@ def make(root, run_id, attempt, sha, kind, status, at):
         and all(c["judge"] for c in cases)
         and summary.get("grounded") == sum(c["grounded"] is True for c in cases[:10])
         and summary["grounded"] >= MIN_GROUNDED
-        and summary.get("pairs_correct") == correct_pairs >= MIN_PAIRS
+        and summary.get("blocking_pairs_correct") == correct_pairs >= MIN_PAIRS
     )
     durations = [
         r["writer_ms"]

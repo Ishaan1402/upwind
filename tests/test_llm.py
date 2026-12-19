@@ -273,3 +273,45 @@ def test_stream_ending_without_usage_after_finish_counts_as_success():
 
     assert "".join(out) == "Done."
     assert not meta.fell_back
+
+
+def test_stream_is_closed_when_reading_stops_early():
+    import openai
+    from unittest.mock import AsyncMock
+    from backend import llm
+
+    closed = []
+
+    class Stream:
+        def __init__(self):
+            self.items = [
+                SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="Done."), finish_reason="stop")], usage=None),
+                SimpleNamespace(choices=[], usage=SimpleNamespace(prompt_tokens=10, completion_tokens=2)),
+                SimpleNamespace(choices=[], usage=None),  # never read: we stop after the usage chunk
+            ]
+
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            if not self.items:
+                raise StopAsyncIteration
+            return self.items.pop(0)
+
+        async def close(self):
+            closed.append(len(self.items))
+
+    client = AsyncMock()
+    client.__aenter__.return_value = client
+    client.chat.completions.create.return_value = Stream()
+    meta = llm.StreamMeta()
+
+    async def collect():
+        return [t async for t in llm.generate_narrative_briefing_stream(LOC, GOOD_OBS, _signals(), [], [], stream_meta=meta)]
+
+    with patch.object(llm, "DEEPSEEK_API_KEY", "unit-test"), \
+         patch.object(openai, "AsyncOpenAI", lambda **kwargs: client):
+        out = asyncio.run(collect())
+
+    assert "".join(out) == "Done." and not meta.fell_back
+    assert closed == [1]  # closed once, with the unread chunk still pending
