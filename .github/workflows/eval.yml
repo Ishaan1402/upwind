@@ -119,19 +119,26 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p prev-eval
-          run_ids=$(gh run list --workflow eval.yml --branch main --status success --limit 15 --json databaseId -q '.[].databaseId')
+          resp=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=eval-benchmark&per_page=50")
+          total=$(jq -r '.total_count' <<< "$resp")
+          if [ "$total" -eq 0 ]; then
+            echo "No prior eval-benchmark artifact found; recording first-run baseline."
+            touch prev-eval/.no-previous
+            exit 0
+          fi
+          run_ids=$(jq -r '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")] | sort_by(.created_at) | reverse | .[].workflow_run.id' <<< "$resp")
           found=""
           for run_id in $run_ids; do
-            has_art=$(gh run view "$run_id" --json artifacts -q '.artifacts[] | select(.name=="eval-benchmark") | .name')
-            if [ -n "$has_art" ]; then
+            conclusion=$(gh run view "$run_id" --json conclusion -q .conclusion)
+            if [ "$conclusion" = "success" ]; then
               gh run download "$run_id" --name eval-benchmark --dir prev-eval
               found="$run_id"
               break
             fi
           done
           if [ -z "$found" ]; then
-            echo "No prior eval-benchmark artifact found; recording first-run baseline."
-            touch prev-eval/.no-previous
+            echo "::error::Found $total eval-benchmark artifact(s), but none are unexpired on main from a successful run."
+            exit 1
           fi
       - name: Rewrite and grade 30-answer sample with shared hard $0.05 cap
         env:
