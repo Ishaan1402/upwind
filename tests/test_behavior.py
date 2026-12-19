@@ -70,7 +70,8 @@ def test_fake_reply_is_fixed_per_prompt():
 def test_import_closure_covers_app_and_workflow_entry_points():
     closure = behavior.import_closure()
     for mod in ("backend.main", "backend.routers.why", "backend.llm", "backend.llm_judge",
-                "backend.release_eval", "backend.bench.weekly", "backend.bench.confirm"):
+                "backend.release_eval", "backend.bench.weekly", "backend.bench.confirm",
+                "backend.evidence_run"):  # run by scripts/publish_evidence.sh, not a workflow line
         assert mod in closure
 
 

@@ -723,7 +723,8 @@ def _subcommands(help_text: str) -> List[str]:
 # ------------------------------------------------- static (parent process)
 
 def workflow_modules() -> List[str]:
-    text = "\n".join(p.read_text() for p in (REPO / ".github" / "workflows").glob("*.yml"))
+    paths = [*(REPO / ".github" / "workflows").glob("*.yml"), *(REPO / "scripts").glob("*.sh")]
+    text = "\n".join(p.read_text() for p in paths)
     return sorted(set(re.findall(r"python3? -m (backend(?:\.[a-z_]+)*)", text)))
 
 
