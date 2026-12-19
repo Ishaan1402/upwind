@@ -450,6 +450,11 @@
           <h2>Benchmark</h2>
           <button id="examples">View cases ↗</button>
         </div>
+        <div id="trial2" hidden>
+          <h3>Trial 2</h3>
+          <div id="trial2-note" class="meta"></div>
+          <div id="trial2-table"></div>
+        </div>
         <div id="trial" hidden>
           <div class="row">
             <h3>Held-out explanations · agent review</h3>
@@ -838,7 +843,39 @@
             "<h3>Input evidence</h3><pre>" + esc(JSON.stringify(x.packet, null, 2)) + "</pre></details>"
           ).join(""));
       }
+      function renderTrial2(t2) {
+        if (!t2) return;
+        $("trial2").hidden = false;
+        const n = t2.n.elevated;
+        const fp = (v) => (v == null ? "—" : (100 * v).toFixed(1) + "%");
+        const fd = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + (100 * v).toFixed(1) + "%");
+        const pv = (v) => (v == null ? "—" : v < 0.0001 ? "< 0.0001" : v.toFixed(4));
+        const row = (label, m) => [
+          label,
+          fp(m.a.value) + " (" + m.a.k + "/" + m.a.n + ")",
+          fp(m.b.value) + " (" + m.b.k + "/" + m.b.n + ")",
+          fd(m.diff) + " (" + fp(m.ci[0]) + " to " + fp(m.ci[1]) + ")",
+          pv(m.mcnemar_p),
+        ];
+        const u1 = t2.r1.elevated_useful, u2 = t2.r2.elevated_useful;
+        const g = t2.b_fallback.gate, w = t2.b_fallback.writer;
+        $("trial2-note").textContent =
+          "Blind trial, " + n + " bad-air hours, two model reviewers. Not yet checked against a person.";
+        $("trial2-table").innerHTML = table(
+          ["", "Current", "New", "Difference (95% CI)", "p"],
+          [
+            row("Gemini · unsupported", t2.r1.elevated_u),
+            row("gpt-oss · unsupported", t2.r2.elevated_u),
+            row("both · unsupported", t2.both_u.elevated),
+            row("Gemini · useful", u1),
+            row("gpt-oss · useful", u2),
+            ["Blocked by checks", "—", fp(g.value) + " (" + g.k + "/" + g.n + ")", "—", "—"],
+            ["Fallback", "—", fp(w.value) + " (" + w.k + "/" + w.n + ")", "—", "—"],
+          ],
+        );
+      }
       function research() {
+        renderTrial2(data.trial2);
         renderTrial(data.trial);
         const s = data.study;
         if (!s || !s.verifier) return;

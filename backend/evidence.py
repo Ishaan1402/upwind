@@ -137,6 +137,11 @@ def snapshot(days):
         }
     from backend.main import _release
 
+    trial2_path = BASE.parent / "bench" / "data" / "confirmation-2" / "results.json"
+    try:
+        trial2 = json.loads(trial2_path.read_text()) if trial2_path.exists() else None
+    except (ValueError, OSError):
+        trial2 = None
     return dict(
         schema=1,
         as_of=now.isoformat(),
@@ -144,6 +149,7 @@ def snapshot(days):
         revision=_release,
         **result,
         runs=[{k: v for k, v in run.items() if k != "cases"} for run in history()[:60]],
+        trial2=trial2,
         trial=json.loads((BASE / "trial.json").read_text()),
         study=json.loads((BASE / "benchmark.json").read_text()),
     )

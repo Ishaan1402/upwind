@@ -222,3 +222,59 @@ def test_archived_gate_rechecks_controls(tmp_path):
     assert archive()["result"] == "failed"
     controls.pop()
     assert archive()["result"] == "incomplete"
+
+
+def test_trial2_served_and_rendered_from_results_json(isolated, monkeypatch, tmp_path):
+    expected = json.loads(
+        Path("backend/bench/data/confirmation-2/results.json").read_text()
+    )
+    with TestClient(app) as client:
+        page = client.get("/evidence")
+        assert page.status_code == 200
+        assert 'id="trial2"' in page.text
+        assert 'id="trial2-foot"' not in page.text
+        assert "renderTrial2(data.trial2)" in page.text
+        assert '["", "Current", "New", "Difference (95% CI)", "p"]' in page.text
+        assert "Blocked by checks" in page.text
+        assert "Gate" not in page.text.split('id="trial2"')[1].split('id="trial"')[0]
+        assert "claim_gate_4rule" not in page.text
+        assert "measured_vs_modeled" not in page.text
+
+        res = client.get("/api/evidence")
+        assert res.status_code == 200
+        t2 = res.json()["trial2"]
+        assert t2 == expected
+        assert t2["n"]["elevated"] == 130
+        assert t2["r1"]["elevated_u"]["a"]["k"] == 46
+        assert t2["r1"]["elevated_u"]["b"]["k"] == 15
+        assert t2["r2"]["elevated_u"]["a"]["k"] == 57
+        assert t2["r2"]["elevated_u"]["b"]["k"] == 13
+        assert t2["both_u"]["elevated"]["a"]["k"] == 37
+        assert t2["both_u"]["elevated"]["b"]["k"] == 4
+        assert t2["b_fallback"]["gate"]["k"] == 0
+        assert t2["b_fallback"]["writer"]["k"] == 2
+
+    # Missing confirmation-2/results.json returns trial2=None instead of HTTP 500.
+    monkeypatch.setattr(evidence, "BASE", tmp_path / "missing_assets")
+    (tmp_path / "missing_assets").mkdir()
+    (tmp_path / "missing_assets" / "trial.json").write_text(
+        (Path("backend/evidence_assets/trial.json")).read_text()
+    )
+    (tmp_path / "missing_assets" / "benchmark.json").write_text(
+        (Path("backend/evidence_assets/benchmark.json")).read_text()
+    )
+    evidence.CACHE.clear()
+    with TestClient(app) as client:
+        res = client.get("/api/evidence")
+        assert res.status_code == 200
+        assert res.json()["trial2"] is None
+
+    # Broken JSON in confirmation-2/results.json also returns trial2=None instead of HTTP 503.
+    bad_results = tmp_path / "bench" / "data" / "confirmation-2" / "results.json"
+    bad_results.parent.mkdir(parents=True)
+    bad_results.write_text("{not valid json")
+    evidence.CACHE.clear()
+    with TestClient(app) as client:
+        res = client.get("/api/evidence")
+        assert res.status_code == 200
+        assert res.json()["trial2"] is None
