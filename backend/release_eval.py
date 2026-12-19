@@ -32,9 +32,10 @@ KINDS = {"attribution", "neighbors", "scope", "trend", "value", "map"}
 # would fail a healthy writer 79% of the time. With only 10 answers the bar is weak: it blocks reliably
 # (>= 85%) only when 70% or more of answers are unsupported, so the weekly paired eval is the regression check.
 MIN_GROUNDED = 5
-# Pairs the judge got right on both sides in all 3 calibration runs. scope missed its planted error once
-# and trend's clean answer came back unreadable once, so those two are reported but do not block.
-BLOCKING_KINDS = frozenset({"attribution", "map", "neighbors", "value"})
+# Pairs the judge got right on both sides in all 3 calibration runs. trend's clean answer came back once as
+# {"final": "<review as a string>"}; parse_review now reads that shape and gives the right label (S).
+# scope passed its planted error in run 1, so it is reported but does not block.
+BLOCKING_KINDS = frozenset({"attribution", "map", "neighbors", "trend", "value"})
 REPORT_ONLY_KINDS = KINDS - BLOCKING_KINDS
 MIN_PAIRS = len(BLOCKING_KINDS)
 

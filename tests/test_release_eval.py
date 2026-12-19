@@ -420,12 +420,12 @@ def test_only_blocking_pairs_block(kind):
     result = gate.evaluate(rows, controls, pairs)
     assert result["passed"] is (kind in gate.REPORT_ONLY_KINDS)
     assert result["pair_results"][kind] is False
-    assert gate.REPORT_ONLY_KINDS == {"scope", "trend"}
+    assert gate.REPORT_ONLY_KINDS == {"scope"}
 
 
 def test_unreadable_report_only_control_still_fails():
     pairs, controls, rows = _passing_run()
-    i = next(n for n, r in enumerate(pairs) if r["kind"] == "trend")
+    i = next(n for n, r in enumerate(pairs) if r["kind"] == "scope")
     controls[i]["verdict"] = {"verdict": "unknown", "grounded": None, "judge_model": None}
     assert not gate.evaluate(rows, controls, pairs)["passed"]
 
