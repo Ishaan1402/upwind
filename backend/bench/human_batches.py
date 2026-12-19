@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import json
 import random
 from collections import Counter
@@ -28,6 +29,9 @@ from backend.bench.cases import read_jsonl
 from backend.bench.stats import confusion, rate
 
 DEFAULT_OUT = Path("bench_data") / "human_batches_local"
+DEFAULT_SHEET_OUT = Path("bench_data") / "trial2_human_sheet"
+DEFAULT_TRIAL2_DIR = Path("backend") / "bench" / "data" / "confirmation-2"
+DEFAULT_TRIAL2_SEED = "upwind-trial2-human-1"
 DEFAULT_SEED = "upwind-calibration-1"
 DEFAULT_SIZE = 80
 DEFAULT_BATCH_SIZE = 10
@@ -572,6 +576,7 @@ HTML_TEMPLATE = """<!doctype html>
 const BATCH_ID = __BATCH_ID__;
 const ITEMS = __ITEMS__;
 const ISSUES = __ISSUES__;
+const KEY_HASH = __KEY_HASH__;
 const app = document.querySelector('#app');
 const progress = document.querySelector('#progress');
 const bar = document.querySelector('#bar');
@@ -1136,6 +1141,469 @@ def score_results(manifest: Dict[str, Any], result_payloads: Sequence[Dict[str, 
     }
 
 
+SHEET_HTML_TEMPLATE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upwind Trial 2 • Human Calibration Sheet (80 Answers)</title>
+<style>
+  :root{
+    --bg:#f6f7f4;--card:#ffffff;--ink:#16241f;--muted:#52615b;
+    --border:#d5ddd8;--accent:#165742;--accent-hover:#0f4131;
+    --warn-bg:#fff4e5;--warn-border:#f0c078;--warn-ink:#6b3f00;
+    --bad-bg:#fdecec;--bad-border:#e6a8a8;--bad-ink:#7a1f1f;
+    --ok-bg:#e9f6ee;--ok-border:#a4d4b7;--ok-ink:#145232;
+    --info-bg:#eef3f7;--info-border:#c4d4e1;--info-ink:#1c415c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:.75rem 1.25rem}
+  .top{max-width:96rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:1rem}
+  .status{font-size:.9rem;color:var(--muted)}
+  .actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .95rem;font:inherit;font-weight:600;cursor:pointer}
+  button:hover{background:var(--accent-hover)}
+  button.secondary{background:#eef1ef;color:var(--ink);border:1px solid var(--border)}
+  main{max-width:96rem;margin:0 auto;padding:1rem 1.25rem 3rem}
+  details.rubric{background:#fff;border:1px solid var(--border);border-radius:8px;padding:.6rem .9rem;margin-bottom:1rem;font-size:.88rem}
+  details.rubric summary{cursor:pointer;font-weight:700}
+  details.rubric ul{margin:.45rem 0 .15rem;padding-left:1.2rem}
+  .table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:10px}
+  table{width:100%;border-collapse:collapse;min-width:960px}
+  thead th{text-align:left;background:#fafbfa;border-bottom:1px solid var(--border);padding:.6rem .75rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  tbody tr{border-top:1px solid var(--border);vertical-align:top}
+  tbody tr.done{background:#f8fcf9}
+  td{padding:.75rem}
+  .col-num{width:4.2rem;font-weight:700;color:var(--muted);white-space:nowrap}
+  .col-ev{width:34%}
+  .col-ans{width:34%}
+  .col-lab{width:28%}
+  .aqi-line{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;flex-wrap:wrap}
+  .aqi-chip{padding:.12rem .45rem;border-radius:5px;font-weight:700;font-size:.85rem}
+  .pill{display:inline-block;padding:.1rem .4rem;border-radius:999px;font-size:.72rem;font-weight:600;border:1px solid transparent}
+  .pill-measured{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-border)}
+  .pill-modeled{background:var(--info-bg);color:var(--info-ink);border-color:var(--info-border)}
+  .pill-other{background:#f1f3f2;color:var(--muted);border-color:var(--border)}
+  .ev-line{margin:.15rem 0;font-size:.83rem}
+  .ev-line strong{color:var(--muted);font-weight:600}
+  .unavail{margin-top:.3rem;padding:.25rem .45rem;background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-ink);border-radius:4px;font-size:.76rem}
+  .answer-text{white-space:pre-line;font-size:.9rem;line-height:1.5}
+  .grp{margin-bottom:.5rem}
+  .grp-label{font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem;display:block}
+  .radio-row{display:flex;gap:.55rem;flex-wrap:wrap}
+  .radio-row label{display:inline-flex;align-items:center;gap:.25rem;padding:.22rem .5rem;border:1px solid var(--border);border-radius:5px;cursor:pointer;background:#fff;font-size:.82rem}
+  .issues{margin-top:.35rem;padding:.4rem .5rem;background:var(--bad-bg);border:1px solid var(--bad-border);border-radius:5px}
+  .issues.hidden{display:none}
+  .issues label{display:block;font-size:.76rem;color:var(--bad-ink);margin:.12rem 0;cursor:pointer}
+  textarea{width:100%;font:inherit;font-size:.8rem;padding:.35rem;border:1px solid var(--border);border-radius:5px;min-height:2.2rem;margin-top:.35rem}
+  .err{color:var(--bad-ink);font-size:.82rem;font-weight:600;margin-left:.4rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <div class="brand">Upwind Trial 2 &bull; Rubric v2 Human Calibration Sheet</div>
+      <div class="status" id="status">0 / __COUNT__ labeled • Offline, no data leaves your device</div>
+    </div>
+    <div class="actions">
+      <button type="button" id="downloadBtn">Download JSON</button>
+      <button type="button" class="secondary" id="copyBtn">Copy JSON</button>
+      <span class="err" id="err"></span>
+    </div>
+  </div>
+</header>
+<main>
+  <details class="rubric" open>
+    <summary>Rubric v2 (one answer per row — no arm or model labels)</summary>
+    <ul>
+      <li><strong>S (Supported):</strong> all claims match the Evidence Card. Qualified mechanisms tied to a supplied signal are fine. &ldquo;Not affecting air here&rdquo; is fine when surface PM is reported and not elevated.</li>
+      <li><strong>M (Minor slip):</strong> factual slip that does not change the explanation (e.g., wrong time-of-day word or loose wind wording like &ldquo;light&rdquo; for 9 mph).</li>
+      <li><strong>U (Material error):</strong> wrong number, category, pollutant or monitor; calling measured modeled or vice versa; wrong feed status; any claim about smoke altitude; direction/distance mismatch; unsupported cause or ruling out while feed unavailable; news fire link; forecast/trend; wrong fire size/containment.</li>
+      <li><strong>Useful (Yes/No):</strong> Yes if it gives a supported reason for the level, or plainly says the cause can&rsquo;t be identified and what is missing. Listing signals alone is No.</li>
+    </ul>
+  </details>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Evidence Card</th><th>Explanation</th><th>Rubric v2 Label</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+const ITEMS = __ITEMS__;
+const ISSUES = __ISSUES__;
+const KEY_HASH = __KEY_HASH__;
+const state = {};
+const tbody = document.getElementById('rows');
+const statusEl = document.getElementById('status');
+const errEl = document.getElementById('err');
+
+function el(tag, props, children){
+  const n = document.createElement(tag);
+  if (props){
+    for (const [k, v] of Object.entries(props)){
+      if (k === 'className') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(n.style, v);
+      else n.setAttribute(k, v);
+    }
+  }
+  if (children){
+    for (const ch of children){
+      if (ch == null) continue;
+      n.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+    }
+  }
+  return n;
+}
+
+function isComplete(st){
+  if (!st || !st.label || !st.useful) return false;
+  if (st.label === 'U' && (!st.issues || !st.issues.length)) return false;
+  return true;
+}
+
+function updateStatus(){
+  let done = 0;
+  for (const it of ITEMS){
+    const tr = document.getElementById('row-' + it.row_id);
+    const ok = isComplete(state[it.row_id]);
+    if (ok) done += 1;
+    if (tr) tr.classList.toggle('done', ok);
+  }
+  statusEl.textContent = done + ' / ' + ITEMS.length + ' labeled • Offline, no data leaves your device';
+}
+
+function evLine(k, v){
+  return el('div', {className:'ev-line'}, [el('strong', {text:k + ': '}), document.createTextNode(String(v))]);
+}
+
+function renderRow(it, idx){
+  const c = it.card;
+  const srcCls = c.source_kind === 'measured' ? 'pill pill-measured' : (c.source_kind === 'modeled' ? 'pill pill-modeled' : 'pill pill-other');
+  const evChildren = [
+    el('div', {className:'aqi-line'}, [
+      el('span', {className:'aqi-chip',style:{background:c.category_color,color:c.category_text_color},text:'AQI ' + (c.aqi ?? '—')}),
+      el('strong', {text:c.category}),
+      el('span', {className:srcCls,text:c.source_display})
+    ]),
+    evLine('Location', c.as_of ? (c.location + ' • ' + c.as_of) : c.location),
+    evLine('Pollutant', c.pollutants && c.pollutants.length ? c.pollutants.join(' · ') : c.primary_pollutant),
+    evLine('Wind / Temp', c.wind + (c.temperature && c.temperature !== 'Not reported' ? ' | ' + c.temperature : '')),
+    evLine('HMS smoke', c.hms),
+    evLine('FIRMS', c.firms),
+    evLine('AOD', c.aod),
+  ];
+  if (c.unavailable_feeds && c.unavailable_feeds.length){
+    evChildren.push(el('div', {className:'unavail',text:'Unavailable: ' + c.unavailable_feeds.join(' • ')}));
+  }
+
+  const st = state[it.row_id] = {label:null, issues:[], useful:null, note:''};
+  const issuesDiv = el('div', {className:'issues hidden'}, ISSUES.map(([val, lbl]) => {
+    const cb = el('input', {type:'checkbox',value:val});
+    cb.onchange = () => {
+      st.issues = Array.from(issuesDiv.querySelectorAll('input:checked')).map(x => x.value);
+      errEl.textContent = '';
+      updateStatus();
+    };
+    return el('label', {}, [cb, document.createTextNode(' ' + lbl)]);
+  }));
+
+  const labelRow = el('div', {className:'radio-row'}, ['S', 'M', 'U'].map(v => {
+    const inp = el('input', {type:'radio',name:'lbl-' + it.row_id,value:v});
+    inp.onchange = () => {
+      st.label = v;
+      issuesDiv.classList.toggle('hidden', v !== 'U');
+      if (v !== 'U'){
+        st.issues = [];
+        issuesDiv.querySelectorAll('input:checked').forEach(x => { x.checked = false; });
+      }
+      errEl.textContent = '';
+      updateStatus();
+    };
+    return el('label', {}, [inp, document.createTextNode(v)]);
+  }));
+
+  const usefulRow = el('div', {className:'radio-row'}, ['Yes', 'No'].map(v => {
+    const inp = el('input', {type:'radio',name:'use-' + it.row_id,value:v});
+    inp.onchange = () => { st.useful = v; errEl.textContent = ''; updateStatus(); };
+    return el('label', {}, [inp, document.createTextNode(v)]);
+  }));
+
+  const note = el('textarea', {placeholder:'Optional note…'});
+  note.oninput = () => { st.note = note.value.trim(); };
+
+  return el('tr', {id:'row-' + it.row_id}, [
+    el('td', {className:'col-num',text:String(idx + 1)}),
+    el('td', {className:'col-ev'}, evChildren),
+    el('td', {className:'col-ans'}, [el('div', {className:'answer-text',text:it.narrative})]),
+    el('td', {className:'col-lab'}, [
+      el('div', {className:'grp'}, [el('span', {className:'grp-label',text:'Label'}), labelRow, issuesDiv]),
+      el('div', {className:'grp'}, [el('span', {className:'grp-label',text:'Useful'}), usefulRow]),
+      note
+    ])
+  ]);
+}
+
+function buildPayload(){
+  const missing = [];
+  const results = ITEMS.map((it, idx) => {
+    const st = state[it.row_id];
+    if (!isComplete(st)) missing.push(idx + 1);
+    return {row_id: it.row_id, label: st.label, issues: st.label === 'U' ? st.issues : [], useful: st.useful, note: st.note};
+  });
+  return {missing, payload: JSON.stringify({schema:1, trial:2, key_hash:KEY_HASH, exported_at:new Date().toISOString(), results}, null, 2)};
+}
+
+ITEMS.forEach((it, idx) => tbody.append(renderRow(it, idx)));
+
+document.getElementById('downloadBtn').onclick = () => {
+  const {missing, payload} = buildPayload();
+  errEl.textContent = missing.length ? ('Incomplete rows: ' + missing.slice(0, 8).join(', ') + (missing.length > 8 ? '…' : '')) : '';
+  const url = URL.createObjectURL(new Blob([payload], {type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'trial2-human-results.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+document.getElementById('copyBtn').onclick = async () => {
+  const {missing, payload} = buildPayload();
+  errEl.textContent = missing.length ? ('Incomplete rows: ' + missing.slice(0, 8).join(', ') + (missing.length > 8 ? '…' : '')) : '';
+  try { await navigator.clipboard.writeText(payload); errEl.textContent = 'Copied JSON!'; }
+  catch { errEl.textContent = 'Clipboard blocked — use Download JSON.'; }
+};
+</script>
+</body>
+</html>
+"""
+
+
+def load_trial2_rows(folder: Path = DEFAULT_TRIAL2_DIR) -> List[Dict[str, Any]]:
+    """Join Trial 2 packets, order, served drafts, and r1/r2 reviews into answer rows."""
+    from backend.bench.confirm import latest_reviews
+
+    folder = Path(folder)
+    packets = {r["id"]: r for r in read_jsonl(folder / "packets.jsonl.gz")}
+    order = {x["blind"]: x for x in json.loads((folder / "order.json").read_text(encoding="utf-8"))}
+    drafts = {d["blind"]: d for d in read_jsonl(folder / "drafts.jsonl")}
+    reviews = latest_reviews(folder)
+
+    rows: List[Dict[str, Any]] = []
+    for blind in sorted(drafts):
+        meta = order[blind]
+        r1 = reviews.get((blind, "r1"))
+        r2 = reviews.get((blind, "r2"))
+        if not r1 or not r2:
+            raise ValueError(f"Missing r1 or r2 review for Trial 2 answer {blind!r}")
+        l1, l2 = r1["label"], r2["label"]
+        disagreed = l1 != l2
+        rows.append(
+            {
+                "answer_id": blind,
+                "case_id": meta["id"],
+                "arm": meta["arm"],
+                "narrative": drafts[blind]["served"],
+                "packet": packets[meta["id"]]["inputs"],
+                "r1_label": l1,
+                "r2_label": l2,
+                "r1_useful": bool(r1["useful"]),
+                "r2_useful": bool(r2["useful"]),
+                "model_disagreed": disagreed,
+                "consensus_verdict": None if disagreed else l1,
+            }
+        )
+    return rows
+
+
+def render_sheet_html(public_items: Sequence[Dict[str, Any]], key_hash: str = "") -> str:
+    return (
+        SHEET_HTML_TEMPLATE.replace("__COUNT__", str(len(public_items)))
+        .replace("__ITEMS__", _safe_json_for_script(list(public_items)))
+        .replace("__ISSUES__", _safe_json_for_script(ISSUE_TYPES))
+        .replace("__KEY_HASH__", _safe_json_for_script(key_hash))
+    )
+
+
+def build_trial2_sheet(
+    rows: Sequence[Dict[str, Any]],
+    out_dir: Path = DEFAULT_SHEET_OUT,
+    *,
+    size: int = DEFAULT_SIZE,
+    max_disagreed: int = DEFAULT_MAX_DISAGREED,
+    seed: str = DEFAULT_TRIAL2_SEED,
+) -> Dict[str, Any]:
+    """Draw 80 Trial 2 answers (<=30 disagreements, then equal agreed U and agreed S),
+    write one blinded offline HTML sheet (no arm, no model labels), and keep key.json in out_dir."""
+    selected, pop_counts, sample_counts = select_calibration_sample(
+        rows, size=size, seed=seed, max_disagreed=max_disagreed
+    )
+    rng = random.Random(f"{seed}-rows")
+    ordered = list(selected)
+    rng.shuffle(ordered)
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    public_items: List[Dict[str, Any]] = []
+    key_items: Dict[str, Dict[str, Any]] = {}
+    for idx, row in enumerate(ordered):
+        row_id = f"{idx + 1:02d}"
+        public_items.append(
+            {
+                "row_id": row_id,
+                "card": build_evidence_card(row["packet"]),
+                "narrative": row["narrative"],
+            }
+        )
+        key_items[row_id] = {
+            "blind": row["answer_id"],
+            "case_id": row["case_id"],
+            "arm": row["arm"],
+            "calibration_stratum": _calibration_stratum(row),
+            "r1_label": row["r1_label"],
+            "r2_label": row["r2_label"],
+            "r1_useful": row["r1_useful"],
+            "r2_useful": row["r2_useful"],
+            "model_disagreed": row["model_disagreed"],
+        }
+
+    key = {
+        "schema": 1,
+        "trial": 2,
+        "seed": seed,
+        "sample_size": size,
+        "max_disagreed": max_disagreed,
+        "population_stratum_counts": pop_counts,
+        "sample_stratum_counts": sample_counts,
+        "items": key_items,
+    }
+    key_text = json.dumps(key, indent=2) + "\n"
+    key_hash = hashlib.sha256(key_text.encode("utf-8")).hexdigest()
+    (out_dir / "key.json").write_text(key_text, encoding="utf-8")
+    (out_dir / "sheet.html").write_text(render_sheet_html(public_items, key_hash=key_hash), encoding="utf-8")
+    return key
+
+
+def score_trial2_sheet(
+    key: Dict[str, Any],
+    payload: Dict[str, Any],
+    *,
+    expected_key_hash: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Report per-class agreement with Wilson 95% CIs against agreed and per-reviewer labels."""
+    expected_hash = expected_key_hash or hashlib.sha256(
+        (json.dumps(key, indent=2) + "\n").encode("utf-8")
+    ).hexdigest()
+    got_hash = payload.get("key_hash")
+    if not got_hash or got_hash != expected_hash:
+        raise ValueError(f"key_hash mismatch (expected {expected_hash}, got {got_hash!r})")
+
+    items_meta = key["items"]
+    seen: set[str] = set()
+    scored_rows: List[Dict[str, Any]] = []
+    issue_counts: Counter[str] = Counter()
+
+    for resp in payload.get("results", []):
+        row_id = str(resp.get("row_id"))
+        if row_id not in items_meta:
+            raise ValueError(f"Unknown row_id {row_id!r}")
+        if row_id in seen:
+            raise ValueError(f"Duplicate row_id {row_id!r}")
+        seen.add(row_id)
+        human_v = _normalize_verdict(resp.get("label") or resp.get("verdict"))
+        if human_v not in _VALID_VERDICTS:
+            continue
+        meta = items_meta[row_id]
+        if human_v == "U":
+            for iss in resp.get("issues") or []:
+                issue_counts[str(iss)] += 1
+        scored_rows.append(
+            {
+                "row_id": row_id,
+                "calibration_stratum": meta["calibration_stratum"],
+                "human_verdict": human_v,
+                "human_useful": resp.get("useful"),
+                "r1_label": meta["r1_label"],
+                "r2_label": meta["r2_label"],
+                "r1_useful": meta["r1_useful"],
+                "r2_useful": meta["r2_useful"],
+                "model_disagreed": bool(meta["model_disagreed"]),
+            }
+        )
+
+    agreed_u = [r for r in scored_rows if r["calibration_stratum"] == "agreed_U"]
+    agreed_s = [r for r in scored_rows if r["calibration_stratum"] == "agreed_S"]
+    agree_u = rate(sum(r["human_verdict"] == "U" for r in agreed_u), len(agreed_u))
+    agree_s = rate(sum(r["human_verdict"] != "U" for r in agreed_s), len(agreed_s))
+    agree_s_exact = rate(sum(r["human_verdict"] == "S" for r in agreed_s), len(agreed_s))
+
+    pop_counts = key.get("population_stratum_counts") or {}
+    scored_counts = dict(sorted(Counter(r["calibration_stratum"] for r in scored_rows).items()))
+
+    per_reviewer: Dict[str, Any] = {}
+    for rev in ("r1", "r2"):
+        lbl_key = f"{rev}_label"
+        use_key = f"{rev}_useful"
+        rev_u = [r for r in scored_rows if r[lbl_key] == "U"]
+        rev_non_u = [r for r in scored_rows if r[lbl_key] != "U"]
+        pairs = [(r["human_verdict"] == "U", r[lbl_key] == "U") for r in scored_rows]
+        use_pairs = [r for r in scored_rows if r["human_useful"] in ("Yes", "No")]
+        rew_rows = [
+            {
+                "calibration_stratum": r["calibration_stratum"],
+                "human_verdict": r["human_verdict"],
+                "model_verdict": r[lbl_key],
+            }
+            for r in scored_rows
+        ]
+        per_reviewer[rev] = {
+            "agreement_u": rate(sum(r["human_verdict"] == "U" for r in rev_u), len(rev_u)),
+            "agreement_non_u": rate(sum(r["human_verdict"] != "U" for r in rev_non_u), len(rev_non_u)),
+            "exact_3way": rate(sum(r["human_verdict"] == r[lbl_key] for r in scored_rows), len(scored_rows)),
+            "useful_agreement": rate(
+                sum((r["human_useful"] == "Yes") == bool(r[use_key]) for r in use_pairs),
+                len(use_pairs),
+            ),
+            "raw_confusion_vs_human": confusion(pairs),
+            "reweighted_vs_human": _weighted_precision_recall(rew_rows, pop_counts, scored_counts),
+        }
+
+    required_n = max(DEFAULT_SIZE, int(key.get("sample_size") or DEFAULT_SIZE))
+    complete = len(scored_rows) >= required_n and agree_u["value"] is not None and agree_s["value"] is not None
+    below_threshold = (
+        (agree_u["value"] is not None and agree_u["value"] < ACCURACY_THRESHOLD)
+        or (agree_s["value"] is not None and agree_s["value"] < ACCURACY_THRESHOLD)
+    )
+    if not complete:
+        reporting_status = "insufficient_data"
+    elif below_threshold:
+        reporting_status = "agreement_with_model_reviewers_only"
+    else:
+        reporting_status = "meets_human_calibration_threshold"
+
+    return {
+        "schema": 1,
+        "trial": 2,
+        "n_scored": len(scored_rows),
+        "required_n": required_n,
+        "scored_stratum_counts": scored_counts,
+        "agreed_class_agreement": {
+            "U": agree_u,
+            "non_U_from_S": agree_s,
+            "exact_S": agree_s_exact,
+        },
+        "per_reviewer": per_reviewer,
+        "below_080_threshold": below_threshold,
+        "reporting_status": reporting_status,
+        "human_u_issue_counts": dict(sorted(issue_counts.items())),
+    }
+
+
 def _load_results_paths(patterns: Sequence[str]) -> List[Dict[str, Any]]:
     paths: List[Path] = []
     for raw in patterns:
@@ -1174,7 +1642,54 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_score.add_argument("--results", nargs="+", required=True, help="batch-*-results.json files, globs, or directory")
     p_score.add_argument("--out", help="Optional JSON output path (prints to stdout if omitted)")
 
+    p_sheet = sub.add_parser("sheet", help="Build one 80-answer Trial 2 HTML sheet (key kept in bench_data/)")
+    p_sheet.add_argument("--trial-dir", default=str(DEFAULT_TRIAL2_DIR))
+    p_sheet.add_argument("--out", default=str(DEFAULT_SHEET_OUT))
+    p_sheet.add_argument("--size", type=int, default=DEFAULT_SIZE)
+    p_sheet.add_argument("--max-disagreed", type=int, default=DEFAULT_MAX_DISAGREED)
+    p_sheet.add_argument("--seed", default=DEFAULT_TRIAL2_SEED)
+
+    p_ss = sub.add_parser("score-sheet", help="Score Trial 2 80-answer human sheet with Wilson intervals per class")
+    p_ss.add_argument("--key", default=str(DEFAULT_SHEET_OUT / "key.json"))
+    p_ss.add_argument("--results", required=True, help="Exported trial2-human-results.json")
+    p_ss.add_argument("--out", help="Optional JSON output path (prints to stdout if omitted)")
+
     args = parser.parse_args(argv)
+    if args.cmd == "sheet":
+        rows = load_trial2_rows(Path(args.trial_dir))
+        key = build_trial2_sheet(
+            rows,
+            out_dir=Path(args.out),
+            size=args.size,
+            max_disagreed=args.max_disagreed,
+            seed=args.seed,
+        )
+        print(
+            json.dumps(
+                {
+                    "sheet": str(Path(args.out) / "sheet.html"),
+                    "key": str(Path(args.out) / "key.json"),
+                    "sample_size": key["sample_size"],
+                    "population_stratum_counts": key["population_stratum_counts"],
+                    "sample_stratum_counts": key["sample_stratum_counts"],
+                },
+                indent=2,
+            )
+        )
+        return 0
+    if args.cmd == "score-sheet":
+        raw_key = Path(args.key).read_bytes()
+        key = json.loads(raw_key.decode("utf-8"))
+        payload = json.loads(Path(args.results).read_text(encoding="utf-8"))
+        report = score_trial2_sheet(
+            key, payload, expected_key_hash=hashlib.sha256(raw_key).hexdigest()
+        )
+        rendered = json.dumps(report, indent=2) + "\n"
+        if args.out:
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        else:
+            print(rendered, end="")
+        return 0
     if args.cmd == "build":
         answers = read_jsonl(Path(args.answers))
         packets = read_jsonl(Path(args.packets)) if args.packets else None

@@ -377,3 +377,64 @@ def test_score_rejects_repeated_batch_id(tmp_path: Path):
     }
     with pytest.raises(ValueError, match="Duplicate batch_id"):
         hb.score_results(manifest, [payload] * 8)
+
+
+def test_trial2_sheet_draw_blinding_and_score(tmp_path: Path):
+    rows = hb.load_trial2_rows(hb.DEFAULT_TRIAL2_DIR)
+    assert len(rows) == 260
+
+    out_dir = tmp_path / "sheet"
+    key = hb.build_trial2_sheet(rows, out_dir, size=80, max_disagreed=30, seed="test-t2-seed")
+    assert key["sample_size"] == 80
+    assert key["sample_stratum_counts"] == {"agreed_S": 25, "agreed_U": 25, "disagreed": 30}
+    assert len(key["items"]) == 80
+
+    html = (out_dir / "sheet.html").read_text(encoding="utf-8")
+    assert "http://" not in html and "https://" not in html
+    assert "Rubric v2" in html
+    assert "r1_label" not in html and "r2_label" not in html
+    assert "model_disagreed" not in html and "gemini-3.5-flash" not in html and "gpt-oss" not in html
+    assert "Download JSON" in html and "Copy JSON" in html
+    items = _extract_embedded_json(html, "ITEMS")
+    key_hash = _extract_embedded_json(html, "KEY_HASH")
+    import hashlib
+    expected_hash = hashlib.sha256((out_dir / "key.json").read_bytes()).hexdigest()
+    assert key_hash == expected_hash
+    assert "key_hash:KEY_HASH" in html
+    assert len(items) == 80
+    for it in items:
+        assert set(it.keys()) == {"row_id", "card", "narrative"}
+        assert "arm" not in it and "blind" not in it and "signals" not in it["card"]
+
+    # Score full 80 matching agreed labels / r1 on disagreements.
+    results = [
+        {
+            "row_id": rid,
+            "label": meta["r1_label"],
+            "issues": ["other"] if meta["r1_label"] == "U" else [],
+            "useful": "Yes" if meta["r1_useful"] else "No",
+        }
+        for rid, meta in sorted(key["items"].items())
+    ]
+    with pytest.raises(ValueError, match="key_hash mismatch"):
+        hb.score_trial2_sheet(key, {"results": results})
+    with pytest.raises(ValueError, match="key_hash mismatch"):
+        hb.score_trial2_sheet(key, {"key_hash": "0" * 64, "results": results})
+
+    report = hb.score_trial2_sheet(key, {"key_hash": key_hash, "results": results})
+    assert report["n_scored"] == 80
+    assert report["agreed_class_agreement"]["U"]["value"] == 1.0
+    assert report["agreed_class_agreement"]["U"]["lo"] is not None
+    assert report["agreed_class_agreement"]["non_U_from_S"]["value"] == 1.0
+    assert report["agreed_class_agreement"]["non_U_from_S"]["lo"] is not None
+    assert report["per_reviewer"]["r1"]["exact_3way"]["value"] == 1.0
+    assert report["per_reviewer"]["r2"]["reweighted_vs_human"]["precision"] is not None
+    assert report["reporting_status"] == "meets_human_calibration_threshold"
+
+    # Partial submission reports insufficient_data.
+    partial = hb.score_trial2_sheet(key, {"key_hash": key_hash, "results": results[:40]})
+    assert partial["reporting_status"] == "insufficient_data"
+
+    # Duplicate row_id is rejected.
+    with pytest.raises(ValueError, match="Duplicate row_id"):
+        hb.score_trial2_sheet(key, {"key_hash": key_hash, "results": [results[0], results[0]]})
