@@ -33,6 +33,16 @@ export const App: React.FC = () => {
     } catch {}
   }, [theme]);
 
+  useEffect(() => {
+    const restoreTheme = () => {
+      try {
+        setTheme(localStorage.getItem('upwind-theme') === 'light' ? 'light' : 'dark');
+      } catch {}
+    };
+    window.addEventListener('pageshow', restoreTheme);
+    return () => window.removeEventListener('pageshow', restoreTheme);
+  }, []);
+
   const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
 
   // Load default location on initial mount (e.g. 90210 Beverly Hills / Los Angeles)

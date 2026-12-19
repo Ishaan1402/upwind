@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { LocationInfo, ObservationInfo, WhyResponse } from '../types/aqi';
 import { MonitorX, RefreshCw } from 'lucide-react';
+
+// Include MapLibre’s worker and its imports in the Vite build.
+maplibregl.setWorkerUrl(workerUrl);
 
 interface MapViewProps {
   location: LocationInfo | null;

@@ -294,3 +294,56 @@ def test_weekly_dashboard_counts(tmp_path):
     path.write_text(json.dumps(row))
     with pytest.raises(ValueError, match="counts"):
         bench_summary(tmp_path)
+
+
+def test_signed_lookup_stream_cache_and_metrics(isolated, monkeypatch):
+    from unittest.mock import AsyncMock
+    from backend.routers import aqi, why
+    from backend.llm_judge import JudgeResult
+
+    from functools import partial
+    from backend.middleware import rate_limit
+
+    # Metrics functions capture their default database path at import time.
+    for name in ("record_why", "record_signal_events", "update_why_verdict"):
+        monkeypatch.setattr(why, name, partial(getattr(metrics, name), db_path=isolated))
+    monkeypatch.setattr(rate_limit, "record_request", partial(metrics.record_request, db_path=isolated))
+    location = dict(name="Rosedale", lat=39.6239, lon=-87.3086, country_code="US", zip_code="47874")
+    observation = dict(source="AirNow", aqi=48, category="Good", primary_pollutant="PM2.5",
+                       pollutants={"PM2.5": 48})
+    for module in (aqi, why):
+        monkeypatch.setattr(module, "OBSERVATION_TOKEN_SECRET", "local-test-only")
+    monkeypatch.setattr(why, "ENFORCE_OBSERVATION_TOKENS", True)
+    monkeypatch.setattr(why, "DEEPSEEK_API_KEY", "local-test-only")
+    monkeypatch.setattr(aqi, "geocode_location", lambda _: location)
+    monkeypatch.setattr(aqi, "fetch_airnow_observation", AsyncMock(return_value=observation))
+    monkeypatch.setattr(aqi, "fetch_openmeteo_aqi", AsyncMock(return_value=None))
+
+    async def inputs(*args):
+        yield "signals", []
+
+    async def writer(*args, stream_meta):
+        stream_meta.input_tokens, stream_meta.output_tokens = 100, 10
+        yield "AQI 48 is Good. "
+        yield "Fine particles lead the index."
+
+    judge = AsyncMock(return_value=JudgeResult("pass", grounded=True))
+    monkeypatch.setattr(why, "iter_evidence_signals", inputs)
+    monkeypatch.setattr(why, "generate_narrative_briefing_stream", writer)
+    monkeypatch.setattr(why, "judge_narrative", judge)
+    with TestClient(app) as client:
+        reading = client.get("/api/aqi?zip=47874").json()
+        params = dict(lat=location["lat"], lon=location["lon"], observation_token=reading["observation_token"])
+        assert client.get("/api/why/stream", params=dict(params, lat=40)).status_code == 400
+        for _ in range(2):
+            response = client.get("/api/why/stream", params=params)
+            assert response.status_code == 200
+            frames = response.text.strip().split("\n\n")
+            assert any("event: signals_ready" in f for f in frames)
+            assert frames[-1].startswith("event: complete")
+            result = json.loads(frames[-1].split("data: ")[1])
+            assert result["narrative"] == "AQI 48 is Good. Fine particles lead the index."
+            assert not result["fallback_used"]
+        judge.assert_awaited_once()
+        traffic = client.get("/api/evidence").json()["traffic"]
+        assert (traffic["completed"], traffic["cached"]["n"], traffic["generated"]) == (2, 1, 1)

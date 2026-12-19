@@ -119,20 +119,24 @@
         gap: 16px;
       }
       #theme-toggle {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--dim);
-        font-size: 12px;
-        padding: 5px 10px;
-        border: 1px solid var(--line);
-        white-space: nowrap;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #0f172a;
+        border: 1px solid rgba(15,23,42,.14);
       }
-      #theme-toggle:hover {
-        color: var(--ink);
-        border-color: var(--line-strong);
-        text-decoration: none;
+      :root[data-theme="dark"] #theme-toggle {
+        background: rgba(2,6,23,.5);
+        color: #f8fafc;
+        border-color: rgba(255,255,255,.08);
       }
+      :root #theme-toggle:hover { color: var(--accent); border-color: currentColor; }
+      :root[data-theme="dark"] .moon, :root[data-theme="light"] .sun { display: none; }
       h2 {
         font-size: 24px;
         letter-spacing: -0.7px;
@@ -373,8 +377,8 @@
           gap: 10px;
         }
         #theme-toggle {
-          font-size: 11px;
-          padding: 4px 8px;
+          width: 30px;
+          height: 30px;
         }
         #stamp {
           font-size: 10px;
@@ -464,7 +468,12 @@
       </nav>
       <div class="header-right">
         <span id="stamp" role="status"></span>
-        <button id="theme-toggle" type="button" aria-label="Switch color theme">Dark</button>
+        <button id="theme-toggle" type="button" aria-label="Switch color theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></g>
+            <path class="moon" d="M20.99 12.34a9 9 0 1 1-9.34-9.33 7 7 0 0 0 9.34 9.33Z"/>
+          </svg>
+        </button>
       </div>
     </header>
     <main>
@@ -502,8 +511,18 @@
         <div id="trial2" hidden>
 
           <div id="trial2-note" class="meta"></div>
-          <div id="trial2-table"></div>
+          <div id="quality-summary"></div>
+          <details><summary>Reviewer results and confidence intervals</summary>
+            <div id="trial2-table"></div>
+          </details>
         </div>
+        <details id="accuracy" hidden>
+          <summary>Verifier accuracy · controlled edits</summary>
+          <h3>DeepSeek · offline · 75 reference answers and 75 edited answers</h3>
+          <div id="control-summary"></div>
+          <h3>Confusion matrix · unsupported claim is positive</h3>
+          <div id="confusion"></div>
+        </details>
         <details id="previous">
           <summary>Earlier benchmarks and source checks</summary>
           <button id="examples">Development cases ↗</button>
@@ -892,6 +911,22 @@
           ]),
         );
         const c = t.controls, a = t.agent_agreement;
+        const j = c.judge;
+        const total = j.n + j.unavailable;
+        $("accuracy").hidden = false;
+        $("control-summary").innerHTML = table(
+          ["Metric", "Rate", "Count"],
+          [["Accuracy on decisions", j.accuracy], ["Decision coverage", {k:j.n, n:total}],
+           ["Correct per request", {k:j.tp + j.tn, n:total}], ["Precision", j.precision],
+           ["Recall", j.recall], ["Specificity", j.specificity], ["Both in pair correct", j.both]]
+          .map(([name,m]) => [name, ratio(m.k,m.n), frac(m)])
+          .concat([["F1", j.f1?.toFixed(3) ?? "—", "—"]]),
+        );
+        $("confusion").innerHTML = table(
+          ["Reference label", "Flagged", "Accepted", "No decision"],
+          [["Unsupported", j.tp, j.fn, j.both.n - j.tp - j.fn],
+           ["Supported", j.fp, j.tn, j.both.n - j.fp - j.tn]],
+        );
         $("matrices").innerHTML =
           "<h3>75 reference and error pairs</h3>" +
           metrics([["Rules", c.rules, 150], ["DeepSeek", c.judge, 150], ["DeepSeek + rules", c.hybrid, 150]]) +
@@ -923,8 +958,16 @@
         const u1 = t2.r1.elevated_useful, u2 = t2.r2.elevated_useful;
         const g = t2.b_fallback.gate, w = t2.b_fallback.writer;
         $("trial2-note").textContent =
-          n + " historical readings · AQI above 100 · model review · κ " +
+          n + " historical readings · AQI above 100 · reviewer agreement κ " +
           (t2.agreement?.kappa_u?.toFixed(2) ?? "—") + " · no human calibration";
+        const compact = (label, m) => [label, fp(m.a.value), fp(m.b.value)];
+        $("quality-summary").innerHTML = table(
+          ["Outcome · model reviewer", "Baseline", "Candidate"],
+          [compact("Unsupported · Gemini", t2.r1.elevated_u),
+           compact("Unsupported · GPT-OSS", t2.r2.elevated_u),
+           compact("Useful · Gemini", u1),
+           compact("Useful · GPT-OSS", u2)],
+        );
         $("trial2-table").innerHTML = table(
           ["Reviewer · outcome", "Baseline", "Candidate", "Change in pp (95% CI)", "p"],
           [
@@ -1085,7 +1128,7 @@
       function syncThemeButton() {
         const dark = document.documentElement.dataset.theme === "dark";
         const btn = $("theme-toggle");
-        btn.textContent = dark ? "Light" : "Dark";
+        btn.title = dark ? "Light mode" : "Dark mode";
         btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
       }
       $("theme-toggle").onclick = () => {
@@ -1096,6 +1139,12 @@
         } catch {}
         syncThemeButton();
       };
+      window.addEventListener("pageshow", () => {
+        try {
+          document.documentElement.dataset.theme = localStorage.getItem("upwind-theme") === "light" ? "light" : "dark";
+        } catch {}
+        syncThemeButton();
+      });
       syncThemeButton();
       refresh();
       setInterval(refresh, 60000);
