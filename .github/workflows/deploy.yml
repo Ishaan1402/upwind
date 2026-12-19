@@ -86,11 +86,39 @@ jobs:
           '
           python -m backend.bench.confirm replay --trial 2
 
+  changes:
+    name: Does this push need the live gate?
+    runs-on: ubuntu-latest
+    outputs:
+      live: ${{ steps.diff.outputs.live }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Paid writer + judge run only when what it tests changed. Any doubt means run it.
+          watched='^(backend/llm\.py|backend/llm_judge\.py|backend/release_eval\.py|backend/release_pairs\.json|backend/eval_corpus\.py|backend/config\.py|backend/engine/|backend/bench/reviewer\.txt|backend/bench/confirm\.py|backend/requirements\.txt|\.github/workflows/deploy\.yml)'
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+             || ! changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA"); then
+            echo "Push range unknown; running the live gate."
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          elif printf '%s\n' "$changed" | grep -Eq "$watched"; then
+            printf '%s\n' "$changed" | grep -E "$watched"
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No writer, judge, prompt or dependency change; skipping the live gate."
+            echo "live=false" >> "$GITHUB_OUTPUT"
+          fi
+
   quality:
     name: Live grounding gate
-    needs: [tests, offline]
+    needs: [tests, offline, changes]
+    if: needs.changes.outputs.live == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -124,7 +152,7 @@ jobs:
   publish-evidence:
     name: Archive evidence even when checks fail
     needs: [offline, quality]
-    if: always() && github.ref == 'refs/heads/main'
+    if: always() && github.ref == 'refs/heads/main' && needs.quality.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -147,7 +175,12 @@ jobs:
         run: bash scripts/publish_evidence.sh
 
   deploy:
-    needs: [tests, offline, quality]
+    needs: [tests, offline, changes, quality]
+    # A skipped live gate (no writer/judge change) still deploys; a failed or cancelled one blocks.
+    if: >-
+      always() && needs.tests.result == 'success' && needs.offline.result == 'success'
+      && needs.changes.result == 'success'
+      && (needs.quality.result == 'success' || (needs.quality.result == 'skipped' && needs.changes.outputs.live == 'false'))
     runs-on: ubuntu-latest
 
     steps:

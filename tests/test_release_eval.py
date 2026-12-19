@@ -88,8 +88,12 @@ def test_ssh_needs_live_gate_and_exact_commit():
     assert (
         "python -m backend.release_eval" in checks and "continue-on-error" not in checks
     )
-    assert "needs: [tests, offline, quality]" in ssh and "if: always()" not in ssh
-    assert "needs: [tests, offline]" in checks
+    assert "needs: [tests, offline, changes, quality]" in ssh
+    # deploy may run with a skipped live gate only when the paths check said it wasn't needed
+    assert "needs.tests.result == 'success' && needs.offline.result == 'success'" in ssh
+    assert "needs.changes.result == 'success'" in ssh
+    assert "needs.quality.result == 'success' || (needs.quality.result == 'skipped' && needs.changes.outputs.live == 'false')" in ssh
+    assert "needs: [tests, offline, changes]" in checks and "if: needs.changes.outputs.live == 'true'" in checks
     assert "needs: [offline, quality]" in checks
     assert "needs.offline.result == 'success'" in checks
     assert "OPENROUTER_API_KEY" in checks
@@ -221,7 +225,22 @@ def test_quota_retry_never_rejudges_a_failure(monkeypatch):
     assert asyncio.run(gate._rate_aware_judge({}, "first")) is fail
     assert asyncio.run(gate._rate_aware_judge({}, "second")) is fail
     assert call.await_count == 3
-    wait.assert_awaited_once_with(65)
+    wait.assert_awaited_once_with(gate.QUOTA_BACKOFF_S[0])
+
+
+def test_quota_backoff_is_bounded(monkeypatch):
+    from unittest.mock import AsyncMock
+    from backend.llm_judge import JudgeResult
+
+    wait = AsyncMock()
+    monkeypatch.setattr(gate.asyncio, "sleep", wait)
+    quota = JudgeResult("unknown", reasoning="Judge unavailable: RateLimitError 429")
+    call = AsyncMock(return_value=quota)
+    monkeypatch.setattr(gate, "judge_narrative", call)
+    assert asyncio.run(gate._rate_aware_judge({}, "x")) is quota  # still unjudged, so the gate fails
+    assert call.await_count == 1 + len(gate.QUOTA_BACKOFF_S)
+    assert [c.args[0] for c in wait.await_args_list] == list(gate.QUOTA_BACKOFF_S)
+    assert sum(gate.QUOTA_BACKOFF_S) <= 30
 
 
 def test_generate_with_retry_retries_once_on_provider_error(monkeypatch):
@@ -444,3 +463,61 @@ def test_review_wrapped_as_a_json_string_is_read():
     assert parse_review(raw) == {"label": "S", "useful": True, "issues": []}
     with pytest.raises(ValueError):
         parse_review(json.dumps({"final": "not json"}))
+
+
+def test_run_is_concurrent_in_input_order_and_never_sleeps(monkeypatch, tmp_path):
+    from backend.llm import StreamMeta
+    from backend.llm_judge import JudgeResult
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(gate, "CONCURRENCY", 4)
+    state = {"now": 0, "peak": 0, "slept": []}
+    real_sleep = asyncio.sleep
+
+    async def no_sleep(delay, *a):
+        state["slept"].append(delay)
+        await real_sleep(0)
+
+    async def busy(n):
+        state["now"] += 1
+        state["peak"] = max(state["peak"], state["now"])
+        for _ in range(n):  # finish in a scrambled order
+            await real_sleep(0)
+        state["now"] -= 1
+
+    async def fake_generate(loc, obs, signals, hypotheses, questions, *, pause_s=2.0):
+        await busy(len(loc.get("name", "")) % 5)
+        meta = StreamMeta()
+        meta.input_tokens, meta.output_tokens = 100, 50
+        return f"answer for {loc.get('name')}", meta, 1
+
+    async def fake_judge(payload, text):
+        await busy(len(text) % 7)
+        return JudgeResult("pass", grounded=True, judge_model=gate.DEFAULT_JUDGE_MODEL)
+
+    monkeypatch.setattr(gate, "_generate_with_retry", fake_generate)
+    monkeypatch.setattr(gate, "_rate_aware_judge", fake_judge)
+    monkeypatch.setattr(gate.asyncio, "sleep", no_sleep)
+    assert asyncio.run(gate.run()) in (0, 1)
+    corpus = json.loads((tmp_path / "corpus.json").read_text())
+    controls = json.loads((tmp_path / "controls.json").read_text())
+    assert [r["scenario"] for r in corpus] == [c["name"] for c in gate.CORPUS]
+    assert [c["id"] for c in controls] == [c["id"] for c in gate.fixed_pairs()]
+    assert 1 < state["peak"] <= 4  # ran side by side, never above the limit
+    assert state["slept"] == []  # no pacing pauses left
+
+
+WATCHED = __import__("re").compile(
+    __import__("re").search(r"watched='([^']+)'", (Path(__file__).resolve().parents[1] / ".github/workflows/deploy.yml").read_text()).group(1)
+)
+
+
+@pytest.mark.parametrize("path,live", [
+    ("backend/llm.py", True), ("backend/llm_judge.py", True), ("backend/release_eval.py", True),
+    ("backend/engine/score.py", True), ("backend/bench/reviewer.txt", True), ("backend/requirements.txt", True),
+    (".github/workflows/deploy.yml", True), ("backend/bench/confirm.py", True),
+    ("frontend/src/App.tsx", False), ("docs/benchmark.md", False), ("backend/evidence_assets/index.html", False),
+    ("backend/services/firms.py", False), ("tests/test_llm.py", False), ("backend/llmx.py", False),
+])
+def test_live_gate_path_filter(path, live):
+    assert bool(WATCHED.search(path)) is live
