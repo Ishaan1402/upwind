@@ -304,6 +304,9 @@ def test_signed_lookup_stream_cache_and_metrics(isolated, monkeypatch):
     from functools import partial
     from backend.middleware import rate_limit
 
+    # Give this multi-request journey a fresh rate limiter and restore the
+    # original middleware stack on teardown, including its request history.
+    monkeypatch.setattr(app, "middleware_stack", None)
     # Metrics functions capture their default database path at import time.
     for name in ("record_why", "record_signal_events", "update_why_verdict"):
         monkeypatch.setattr(why, name, partial(getattr(metrics, name), db_path=isolated))
