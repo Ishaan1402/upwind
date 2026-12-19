@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { CoverageInfo, LocationInfo, ObservationInfo, WhyResponse } from './types/aqi';
-import { Wind } from 'lucide-react';
+import { Wind, Sun, Moon } from 'lucide-react';
 import { SearchBar } from './components/SearchBar';
 import { MapView } from './components/MapView';
 import { AqiCard } from './components/AqiCard';
@@ -17,7 +17,33 @@ export const App: React.FC = () => {
   const [errorAqi, setErrorAqi] = useState<string | null>(null);
 
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('upwind-theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const reqIdRef = React.useRef(0);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('upwind-theme', theme);
+    } catch {}
+  }, [theme]);
+
+  useEffect(() => {
+    const restoreTheme = () => {
+      try {
+        setTheme(localStorage.getItem('upwind-theme') === 'light' ? 'light' : 'dark');
+      } catch {}
+    };
+    window.addEventListener('pageshow', restoreTheme);
+    return () => window.removeEventListener('pageshow', restoreTheme);
+  }, []);
+
+  const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
 
   // Load default location on initial mount (e.g. 90210 Beverly Hills / Los Angeles)
   useEffect(() => {
@@ -104,7 +130,18 @@ export const App: React.FC = () => {
           loading={loadingAqi}
           displayQuery={location?.zip_code || location?.name || ''}
         />
-        <a href="/evidence/" style={{ color: 'inherit', fontSize: '0.85rem', fontWeight: 600 }}>Evidence</a>
+        <div className="header-actions">
+          <a href="/evidence/" className="evidence-link">Evidence</a>
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+        </div>
       </header>
 
       {/* Main Map View */}
@@ -113,6 +150,7 @@ export const App: React.FC = () => {
           location={location}
           observation={observation}
           whyData={whyData}
+          theme={theme}
           onMapClick={handleMapClick}
         />
 

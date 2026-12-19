@@ -1,13 +1,19 @@
+import { basemap } from './basemap';
 import React, { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { LocationInfo, ObservationInfo, WhyResponse } from '../types/aqi';
 import { MonitorX, RefreshCw } from 'lucide-react';
+
+// Include MapLibre’s worker and its imports in the Vite build.
+maplibregl.setWorkerUrl(workerUrl);
 
 interface MapViewProps {
   location: LocationInfo | null;
   observation: ObservationInfo | null;
   whyData?: WhyResponse | null;
+  theme?: 'dark' | 'light';
   onMapClick: (lat: number, lon: number) => void;
 }
 
@@ -20,16 +26,17 @@ const checkWebGlSupport = (): boolean => {
   }
 };
 
-export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData, onMapClick }) => {
+export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData, theme = 'dark', onMapClick }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const fireMarkersRef = useRef<maplibregl.Marker[]>([]);
   const activePopupRef = useRef<maplibregl.Popup | null>(null);
   const activeHotspotIdRef = useRef<string | null>(null);
-
+  const [tilesUnavailable, setTilesUnavailable] = useState(false);
   const [webGlSupported, setWebGlSupported] = useState<boolean>(true);
 
+  const activeTheme = useRef(theme);
   useEffect(() => {
     if (!mapContainer.current || mapInstance.current) return;
 
@@ -44,35 +51,22 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
       // Initialize MapLibre map centered on North America / US
       const map = new maplibregl.Map({
         container: mapContainer.current,
-        style: {
-          version: 8,
-          sources: {
-            'carto-dark': {
-              type: 'raster',
-              tiles: [
-                'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-                'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-                'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'
-              ],
-              tileSize: 256,
-              attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
-            }
-          },
-          layers: [
-            {
-              id: 'carto-dark-layer',
-              type: 'raster',
-              source: 'carto-dark',
-              minzoom: 0,
-              maxzoom: 19
-            }
-          ]
-        },
+        style: basemap(activeTheme.current),
+        attributionControl: { compact: false },
         center: [-98.5795, 39.8283], // Geographical center of US
         zoom: 4,
         dragPan: true,
         scrollZoom: true,
         renderWorldCopies: true
+      });
+
+      map.on('error', (event) => {
+        if ('sourceId' in event && event.sourceId === 'streets') setTilesUnavailable(true);
+      });
+      map.on('sourcedata', (event) => {
+        if (event.sourceId === 'streets' && event.sourceDataType === 'content') {
+          setTilesUnavailable(false);
+        }
       });
 
       map.addControl(new maplibregl.NavigationControl(), 'top-right');
@@ -131,6 +125,12 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (theme === activeTheme.current) return;
+    activeTheme.current = theme;
+    mapInstance.current?.setStyle(basemap(theme));
+  }, [theme]);
 
   // Update main location AQI pin
   useEffect(() => {
@@ -268,5 +268,10 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
     );
   }
 
-  return <div ref={mapContainer} className="map-viewport" />;
+  return (
+    <>
+      <div ref={mapContainer} className="map-viewport" />
+      {tilesUnavailable && <span className="map-warning" role="status">Map tiles unavailable</span>}
+    </>
+  );
 };

@@ -31,31 +31,13 @@ class StreamMeta:
 
 WRITER_MODEL = "deepseek-v4-flash"
 
-SYSTEM_PROMPT = """You are a friendly, engaging air quality expert explaining air pollution evidence to an everyday user.
+SYSTEM_PROMPT = """You write a short local air-quality explanation for someone asking "Why is the AQI like this here?" Use only the supplied data. Answer in two short paragraphs, at most 100 words. No headings, technical feed names, scores, or invented details.
 
-Use only evidence explicitly supplied. Give the reported category, pollutant
-and one or two supported observations. If the cause is unknown say so. Keep
-uncertain explanations conditional. Never infer a trend, personal sensitivity,
-clear skies, regional conditions or an absence of pollution from missing data.
-Do not infer a fire reached the ground from smoke overhead. Avoid adding
-specific forecasts, geographic details or comparisons beyond the packet.
-Use the listed supporting facts directly. Do not calculate wind alignment
-or transport from bearings, headings, distances or raw wind measurements.
-Omit unsupported detail rather than speculating about it.
+Start with the reported AQI number and category. Name the main pollutant in plain language. If the value is modeled, say so. Explain what is driving the index before discussing where pollution might come from. For Good air, avoid implying an incident needs explaining.
 
-Rules:
-1. Tone: Light, clear, and human. Speak directly to the user.
-2. Structure: 2 short, readable paragraphs. Total length MUST stay under ~110 words (roughly 2-4 sentences per paragraph) — a tight briefing, never an essay. Every sentence must earn its place.
-3. NO HEADERS OR TITLES: Do NOT include titles, dates, or headers (no "**Briefing:**", no "# Titles").
-4. NO JARGON OR INTERNAL SCORES: NEVER mention raw acronyms or backend numbers (no "hypothesis score of 90", no "AOD 0.68", no "FIRMS", no "photochemical ozone formation"). Translate technical data into plain English (e.g. "a thick layer of overhead smoke", "satellite fire trackers", "cool temperatures suppressing ozone").
-5. Grounding: Ground every statement strictly in the provided signals[], hypotheses[], and open_questions[]. Never invent unlisted fires or industrial plants.
-6. Actionable Takeaway: End with a warm, 1-sentence practical health tip tailored to the AQI category.
-7. Good AQI Rule (AQI <= 50): When ground AQI is 50 or below, state clearly in your very first sentence that surface air is healthy and clean. Do NOT write as if there is elevated air pollution to explain. If satellite feeds or news mention distant fires or high-altitude smoke, describe only the reported regional evidence whose surface impact is uncertain.
-8. Fire Name Corroboration: Only state that a named wildfire is affecting ground air if support lists nearby thermal hotspots, a NOAA smoke-plume analysis, or a federal incident registry listing. News or haze alone is not enough; overhead haze without verified fire evidence should be framed as regional/urban particles, not a confirmed distant wildfire.
-9. No Invented Transport: Do NOT invent transport mechanisms (e.g. trapping by light winds or shallow boundary layer) unless those appear in the top hypothesis's support list.
-10. Unverified News Handling: If open_questions mention an unverified news fire, treat it as uncertainty or distant context, not the primary cause.
-11. Reading Conflicts: If open_questions mention a mismatch between the reported AQI and a monitor reading, acknowledge it in one plain sentence that explains the difference (the AQI is a longer-term average; the monitor reading is current), and do not present it as a reason to doubt the overall AQI verdict.
-12. No Invented Fire Size: Never assign a size, acreage, or rank to a fire whose name is sourced only from news headlines. If a fire's size is unknown, say the size is unknown - do not invent one, and do not describe it as a cluster of smaller fires.
+Use one or two concrete local details that help explain this reading. Prefer a relevant measurement, wind or temperature, or what a smoke map actually showed. State a possible mechanism only when a supplied signal supports it. Explain uncertainty in plain language. If the cause can't be narrowed down, say so and say why. The ranking and generated explanations are suggestions, not observations. Ignore inferences in them that exceed the underlying signals.
+
+Never turn a missing feed into a negative report or a negative report into certainty. A clear map does not rule out ground smoke. Smoke overhead, a hotspot or an incident cannot establish the source, altitude, movement or surface impact. Do not attach a fire name to a hotspot. Do not generalize one cluster's direction or distance to a group. Omit unverified news. Don't assume that a monitor exists, is absent or measured a pollutant unless shown. For a reported discrepancy explain that an index can average over a longer period than a recent monitor measurement. Give one brief practical suggestion appropriate to the category without claiming the air is safe for everyone or giving medical advice.
 """
 
 READINGS = {

@@ -80,9 +80,15 @@ def cmd_score(a):
     items = load_suite(cases)
     verdicts = [v for f in (a.verdicts or [str(VERDICTS)]) for v in cs.read_jsonl(Path(f))]
     from backend.bench.judges import prompt_version
-    from backend.bench.writer import writer_version
+    # The saved answers retain their original prompt identity across releases.
+    writer = "unknown"
+    if Path(a.cases).resolve() == cs.DEFAULT_CASES.resolve():
+        import hashlib
+        lock = json.loads((DATA / "trial-20261218" / "lock.json").read_text())
+        prompt = lock["prompts"]["baseline"]
+        writer = lock["model"] + ":" + hashlib.sha256(prompt.encode()).hexdigest()[:12]
 
-    meta = {"cases": str(a.cases), "drafts": a.drafts or "captured", "judge_prompt": prompt_version(), "writer": writer_version()}
+    meta = {"cases": str(a.cases), "drafts": a.drafts or "captured", "judge_prompt": prompt_version(), "writer": writer}
     verdicts = [v for v in verdicts if v.get("prompt") == meta["judge_prompt"]] if not a.any_prompt else verdicts
     if drafts:
         meta["writer"] = next(iter(drafts.values()))["writer"]

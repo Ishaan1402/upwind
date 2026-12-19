@@ -27,6 +27,21 @@ def load(path, default):
 
 def bench_summary(root):
     """Headline benchmark numbers for the run history. None when the job did not run."""
+    weekly = load(root / "weekly-summary.json", None)
+    if weekly:
+        current = weekly["current"]
+        n = current["n"]
+        if weekly["schema"] != 1 or not isinstance(n, int) or n <= 0:
+            raise ValueError("invalid weekly summary")
+        rates = {}
+        for key in ("unsupported", "useful", "fallback"):
+            value = current[key]
+            if value["n"] != n or not isinstance(value["k"], int) or not 0 <= value["k"] <= n:
+                raise ValueError("inconsistent weekly counts")
+            rates[key] = {"k": value["k"], "n": n}
+        return dict(answers=n, weekly=rates, regressions=[
+            k for k in ("unsupported", "useful") if (weekly.get("paired") or {}).get(k, {}).get("regressed")
+        ])
     cand = load(root / "candidate.json", None)
     if not cand:
         return None
@@ -166,6 +181,7 @@ def make(root, run_id, attempt, sha, kind, status, at):
         or ([] if passed else ["Workflow or artifact incomplete"]),
         grounded=summary.get("grounded"),
         pairs=correct_pairs if complete else None,
+        thresholds=dict(grounded=MIN_GROUNDED, pairs=MIN_PAIRS, pair_count=len(BLOCKING_KINDS)),
         judged=sum(c["grounded"] is not None for c in cases),
         suite=fingerprint([evidence, selection]),
         writer=WRITER_MODEL,

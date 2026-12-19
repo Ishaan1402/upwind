@@ -69,13 +69,16 @@ def test_fallback_names_provenance_and_does_not_overstate_cause():
     assert "dust" not in text and "Surface PM" not in text
 
 
-def test_system_prompt_has_no_invented_fire_size_rule():
-    """Track C Part 1: the narrative system prompt forbids inventing a size,
-    acreage, or rank for news-sourced fire names and forbids the 'cluster of
-    smaller fires' hallucination."""
-    assert "Never assign a size, acreage, or rank" in SYSTEM_PROMPT
-    assert "size is unknown" in SYSTEM_PROMPT
-    assert "cluster of smaller fires" in SYSTEM_PROMPT
+def test_writer_uses_reviewed_prompt():
+    import json
+    from pathlib import Path
+    from backend.llm import WRITER_MODEL
+
+    lock = Path(__file__).parents[1] / "backend/bench/data/confirmation-2/lock.json"
+    arm = json.loads(lock.read_text())["arms"]["B"]
+    assert (SYSTEM_PROMPT, WRITER_MODEL) == (arm["prompt"], arm["model"])
+    assert "Omit unverified news" in SYSTEM_PROMPT
+    assert "Do not attach a fire name to a hotspot" in SYSTEM_PROMPT
 
 
 @pytest.mark.honesty

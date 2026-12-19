@@ -5,14 +5,45 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="application-name" content="upwind-evidence-v1" />
     <title>Evidence · Upwind</title>
+    <script>
+      try {
+        var t = localStorage.getItem("upwind-theme");
+        document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
     <style>
       :root {
+        color-scheme: light;
+        --bg: #fdfefc;
+        --surface: #ffffff;
+        --hover: #f4f7f5;
         --ink: #152322;
         --dim: #566762;
+        --slash: #9caaa4;
         --line: #d9dfdb;
+        --line-strong: #b5c1bb;
         --accent: #006953;
         --warn: #a64319;
+        --code-ink: #254438;
+        --backdrop: #12231f55;
         --pad: clamp(20px, 4vw, 100px);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0a0e16;
+        --surface: #111827;
+        --hover: rgba(56, 189, 248, 0.08);
+        --ink: #ffffff;
+        --dim: rgba(255, 255, 255, 0.9);
+        --slash: rgba(255, 255, 255, 0.72);
+        --line: rgba(255, 255, 255, 0.16);
+        --line-strong: rgba(255, 255, 255, 0.3);
+        --accent: #38bdf8;
+        --warn: #fb923c;
+        --code-ink: #f8fafc;
+        --backdrop: rgba(2, 6, 23, 0.72);
       }
       * {
         box-sizing: border-box;
@@ -20,7 +51,7 @@
       body {
         margin: 0;
         color: var(--ink);
-        background: #fdfefc;
+        background: var(--bg);
         font:
           14px/1.45 -apple-system,
           BlinkMacSystemFont,
@@ -78,10 +109,34 @@
         color: var(--accent);
       }
       nav span {
-        color: #9caaa4;
+        color: var(--slash);
         font-size: 19px;
         font-weight: 300;
       }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      #theme-toggle {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #0f172a;
+        border: 1px solid rgba(15,23,42,.14);
+      }
+      :root[data-theme="dark"] #theme-toggle {
+        background: rgba(2,6,23,.5);
+        color: #f8fafc;
+        border-color: rgba(255,255,255,.08);
+      }
+      :root #theme-toggle:hover { color: var(--accent); border-color: currentColor; }
+      :root[data-theme="dark"] .moon, :root[data-theme="light"] .sun { display: none; }
       h2 {
         font-size: 24px;
         letter-spacing: -0.7px;
@@ -145,7 +200,7 @@
       section {
         padding-top: 34px;
         padding-bottom: 32px;
-        border-bottom: 1px solid #b5c1bb;
+        border-bottom: 1px solid var(--line-strong);
       }
       #stats {
         display: grid;
@@ -214,7 +269,7 @@
         padding-right: 0;
       }
       tbody tr:hover {
-        background: #f4f7f5;
+        background: var(--hover);
       }
       #history th:nth-child(2),
       #history td:nth-child(2) {
@@ -270,15 +325,17 @@
         max-height: 100dvh;
         max-width: 100%;
         padding: 0;
+        color: var(--ink);
+        background: var(--bg);
       }
       dialog::backdrop {
-        background: #12231f55;
+        background: var(--backdrop);
       }
       .sticky {
         position: sticky;
         top: 0;
         padding: 20px var(--pad);
-        background: white;
+        background: var(--surface);
         border-bottom: 1px solid var(--line);
       }
       #content {
@@ -291,7 +348,7 @@
       pre {
         white-space: pre-wrap;
         font-size: 12px;
-        color: #254438;
+        color: var(--code-ink);
       }
       footer {
         padding-block: 20px;
@@ -315,6 +372,13 @@
         h1,
         nav a {
           font-size: 16px;
+        }
+        .header-right {
+          gap: 10px;
+        }
+        #theme-toggle {
+          width: 30px;
+          height: 30px;
         }
         #stamp {
           font-size: 10px;
@@ -402,7 +466,15 @@
         ><span>/</span>
         <h1>Evidence</h1>
       </nav>
-      <span id="stamp" role="status"></span>
+      <div class="header-right">
+        <span id="stamp" role="status"></span>
+        <button id="theme-toggle" type="button" aria-label="Switch color theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></g>
+            <path class="moon" d="M20.99 12.34a9 9 0 1 1-9.34-9.33 7 7 0 0 0 9.34 9.33Z"/>
+          </svg>
+        </button>
+      </div>
     </header>
     <main>
       <div id="error" hidden role="alert"></div>
@@ -424,37 +496,29 @@
           </div>
         </div>
         <div id="stats"></div>
+        <div id="daily"></div>
         <details id="detail">
           <summary>Request details</summary>
           <div id="breakdown"></div>
-          <div id="daily"></div>
           <div id="feeds"></div>
         </details>
       </section>
-      <section id="runs">
-        <div class="row">
-          <h2>Evaluations</h2>
-          <select id="filter" aria-label="Run type">
-            <option value="">All runs</option>
-            <option value="nightly">Nightly</option>
-            <option value="release">Release</option>
-            <option value="manual">Manual</option>
-          </select>
-        </div>
-        <div id="night"></div>
-        <div id="history"></div>
-        <button id="more" hidden>More runs</button>
-      </section>
       <section id="study">
-        <div class="row">
-          <h2>Benchmark</h2>
-          <button id="examples">View cases ↗</button>
-        </div>
-        <div id="trial2" hidden>
-          <h3>Trial 2</h3>
-          <div id="trial2-note" class="meta"></div>
+        <h2>Source checks</h2>
+        <div id="sources"></div>
+        <details id="trial2" hidden>
+          <summary>Model review · AQI &gt; 100</summary>
           <div id="trial2-table"></div>
-        </div>
+          <a href="https://github.com/Ishaan1402/upwind/blob/main/docs/confirmation-2.md">Protocol ↗</a>
+        </details>
+        <details id="accuracy" hidden>
+          <summary>Verifier accuracy · controlled edits</summary>
+          <h3>DeepSeek · 75 pairs</h3>
+          <div id="control-summary"></div>
+        </details>
+        <details id="previous">
+          <summary>Earlier benchmarks</summary>
+          <button id="examples">Development cases ↗</button>
         <div id="trial" hidden>
           <div class="row">
             <h3>Held-out explanations · agent review</h3>
@@ -472,8 +536,6 @@
           <h3>Development set</h3>
         </div>
         <div id="context"></div>
-        <h3>Source</h3>
-        <div id="sources"></div>
         <h3>Answers</h3>
         <div id="answers"></div>
         <h3>Verifier · previous runs</h3>
@@ -482,6 +544,21 @@
           <summary>Recall by error type</summary>
           <div id="kinds"></div>
         </details>
+        </details>
+      </section>
+      <section id="runs">
+        <div class="row">
+          <h2>Evaluations</h2>
+          <select id="filter" aria-label="Run type">
+            <option value="">All runs</option>
+            <option value="nightly">Scheduled</option>
+            <option value="release">Release</option>
+            <option value="manual">Manual</option>
+          </select>
+        </div>
+        <div id="night"></div>
+        <div id="history"></div>
+        <button id="more" hidden>More runs</button>
       </section>
     </main>
     <footer>
@@ -553,7 +630,7 @@
           n = t.completed;
         $("revision").textContent = "Build " + data.revision.slice(0, 8);
         $("stats").innerHTML =
-          stat("First text · p50", ms(t.first.p50), "n = " + t.first.n) +
+          stat("Requests", t.requests, t.completed + " completed") +
           stat("Completion · p50", ms(t.complete.p50), "n = " + n) +
           stat(
             "Completion · p95",
@@ -628,8 +705,8 @@
             "</title></line>";
         }
         $("daily").innerHTML =
-          lines && period > 1
-            ? '<svg role="img" aria-label="Completed streams per UTC day"><path d="M0 74H10000" stroke="#d9dfdb"/>' +
+          lines && period > 1 && days.size > 1
+            ? '<svg role="img" aria-label="Completed streams per UTC day"><path d="M0 74H10000" stroke="var(--line-strong)"/>' +
               lines +
               '</svg><div class="row"><small>Daily streams · UTC</small><small>Peak ' +
               max +
@@ -655,9 +732,9 @@
           : '<span class="' + (x.bench.regressions && x.bench.regressions.length ? "bad" : "") + '">' + f(x.bench) + "</span>";
       function historyView() {
         const night = data.runs.find((x) => x.kind === "nightly");
-        const stale = night && Date.now() - Date.parse(night.at) > 36 * 3600000;
+        const stale = night && Date.now() - Date.parse(night.at) > 8 * 86400000;
         $("night").innerHTML =
-          '<a href="https://github.com/Ishaan1402/upwind/actions/workflows/eval.yml">Nightly ↗</a> · 11:00 UTC · ' +
+          '<a href="https://github.com/Ishaan1402/upwind/actions/workflows/eval.yml">Weekly review ↗</a> · Sun 11:00 UTC · ' +
           (!night
             ? "No scheduled runs archived"
             : (stale ? '<span class="bad">Overdue</span> · ' : "") +
@@ -666,10 +743,13 @@
               badge(night.result) +
               " · Probes " +
               night.probes.filter((p) => p.ok).length +
-              "/3");
+              "/" + night.probes.length);
         const runs = data.runs.filter(
           (x) => !$("filter").value || x.kind === $("filter").value,
         );
+        const weekly = Object.entries({
+          unsupported: "Unsupported", useful: "Useful", fallback: "Fallbacks",
+        }).filter(([key]) => runs.some((x) => x.bench?.weekly?.[key] != null));
         $("history").innerHTML = runs.length
           ? table(
               [
@@ -678,9 +758,7 @@
                 "Grounded",
                 "Pairs",
                 "Writer p50",
-                "Rule flags",
-                "Flagged",
-                "Control F1",
+                ...weekly.map(([, label]) => label),
                 "Commit",
                 "",
               ],
@@ -690,23 +768,16 @@
                   '<button data-key="' +
                     esc(x.key) +
                     '">' +
-                    esc(x.kind) +
+                    esc(x.kind === "nightly" ? "Scheduled" : x.kind) +
                     ' ↗</button> <span class="meta">' +
                     date(x.at).slice(0, -4) +
                     "</span>",
                   badge(x.result),
                   x.grounded == null ? "—" : x.grounded + "/10",
-                  x.pairs == null ? "—" : x.pairs + "/6",
+                  x.pairs == null ? "—" : x.pairs + (x.thresholds ? "/" + esc(x.thresholds.pair_count) : ""),
                   ms(x.writer_ms),
-                  benchCell(x, (b) => frac(b.wrong_claims)),
-                  benchCell(x, (b) => {
-                    const f = Object.values(b.flagged || {})[0];
-                    return f ? frac(f) : "—";
-                  }),
-                  benchCell(x, (b) => {
-                    const v = Object.values(b.verifier || {})[0];
-                    return v && v.f1 != null ? v.f1.toFixed(3) : "—";
-                  }),
+                  ...weekly.map(([key]) =>
+                    benchCell(x, (b) => frac(b.weekly?.[key]))),
                   "<code>" + esc(x.sha.slice(0, 8)) + "</code>",
                   link(x),
                 ]),
@@ -736,7 +807,10 @@
               esc(r.errors.join(" · ")) +
               "</p><p>" +
               r.judged +
-              '/22 judgments · Gate requires 9/10 grounded drafts and 5/6 correct pairs.</p><div class="meta">Writer ' +
+              "/22 judgments" +
+              (r.thresholds ? " · Required: " + esc(r.thresholds.grounded) + "/10 grounded, " +
+                esc(r.thresholds.pairs) + "/" + esc(r.thresholds.pair_count) + " blocking pairs" : "") +
+              '</p><div class="meta">Writer ' +
               esc(r.writer) +
               " · prompt " +
               esc(r.prompt) +
@@ -809,7 +883,7 @@
           ["AirNow called modeled", t.airnow_as_modeled],
         ];
         $("pairs").innerHTML = table(
-          ["Outcome", "Current", "Candidate", "Change"],
+          ["Outcome", "Baseline", "Candidate", "Change"],
           rows.map(([name, m]) => [
             name, m.before + "/" + m.n, m.after + "/" + m.n,
             (m.after > m.before ? "+" : "") + (m.after - m.before),
@@ -829,6 +903,17 @@
           ]),
         );
         const c = t.controls, a = t.agent_agreement;
+        const j = c.judge;
+        const total = j.n + j.unavailable;
+        $("accuracy").hidden = false;
+        $("control-summary").innerHTML = table(
+          ["Metric", "Rate", "Count"],
+          [["Accuracy", j.accuracy], ["Decision coverage", {k:j.n, n:total}],
+           ["Correct per request", {k:j.tp + j.tn, n:total}], ["Precision", j.precision],
+           ["Recall", j.recall], ["Specificity", j.specificity], ["Both in pair correct", j.both]]
+          .map(([name,m]) => [name, ratio(m.k,m.n), frac(m)])
+          .concat([["F1", j.f1?.toFixed(3) ?? "—", "—"]]),
+        );
         $("matrices").innerHTML =
           "<h3>75 reference and error pairs</h3>" +
           metrics([["Rules", c.rules, 150], ["DeepSeek", c.judge, 150], ["DeepSeek + rules", c.hybrid, 150]]) +
@@ -846,29 +931,26 @@
       function renderTrial2(t2) {
         if (!t2) return;
         $("trial2").hidden = false;
-        const n = t2.n.elevated;
         const fp = (v) => (v == null ? "—" : (100 * v).toFixed(1) + "%");
-        const fd = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + (100 * v).toFixed(1) + "%");
+        const points = (v) => (v == null ? "—" : (100 * v).toFixed(1));
         const pv = (v) => (v == null ? "—" : v < 0.0001 ? "< 0.0001" : v.toFixed(4));
         const row = (label, m) => [
           label,
           fp(m.a.value) + " (" + m.a.k + "/" + m.a.n + ")",
           fp(m.b.value) + " (" + m.b.k + "/" + m.b.n + ")",
-          fd(m.diff) + " (" + fp(m.ci[0]) + " to " + fp(m.ci[1]) + ")",
+          points(m.diff) + " (" + points(m.ci[0]) + " to " + points(m.ci[1]) + ")",
           pv(m.mcnemar_p),
         ];
         const u1 = t2.r1.elevated_useful, u2 = t2.r2.elevated_useful;
         const g = t2.b_fallback.gate, w = t2.b_fallback.writer;
-        $("trial2-note").textContent =
-          "Blind trial, " + n + " bad-air hours, two model reviewers. Not yet checked against a person.";
         $("trial2-table").innerHTML = table(
-          ["", "Current", "New", "Difference (95% CI)", "p"],
+          ["Reviewer · outcome", "Baseline", "Candidate", "Change in pp (95% CI)", "p"],
           [
             row("Gemini · unsupported", t2.r1.elevated_u),
-            row("gpt-oss · unsupported", t2.r2.elevated_u),
-            row("both · unsupported", t2.both_u.elevated),
+            row("GPT-OSS · unsupported", t2.r2.elevated_u),
+            row("Both · unsupported", t2.both_u.elevated),
             row("Gemini · useful", u1),
-            row("gpt-oss · useful", u2),
+            row("GPT-OSS · useful", u2),
             ["Blocked by checks", "—", fp(g.value) + " (" + g.k + "/" + g.n + ")", "—", "—"],
             ["Fallback", "—", fp(w.value) + " (" + w.k + "/" + w.n + ")", "—", "—"],
           ],
@@ -897,7 +979,7 @@
           " · judge prompt " +
           s.meta.judge_prompt;
         $("sources").innerHTML = table(
-          ["Source", "Capture", "Cases", "AQI gaps", "Lead mismatch", "Map conflicts", "Reference disagreements"],
+          ["Source", "Capture", "Cases", "AQI mismatch", "Pollutant mismatch", "Index conflicts", "Reference mismatch"],
           s.sources.map((r) => [
             esc(r.source),
             esc(r.build),
@@ -1018,6 +1100,27 @@
             refresh();
           }
         };
+      function syncThemeButton() {
+        const dark = document.documentElement.dataset.theme === "dark";
+        const btn = $("theme-toggle");
+        btn.title = dark ? "Light mode" : "Dark mode";
+        btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      }
+      $("theme-toggle").onclick = () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem("upwind-theme", next);
+        } catch {}
+        syncThemeButton();
+      };
+      window.addEventListener("pageshow", () => {
+        try {
+          document.documentElement.dataset.theme = localStorage.getItem("upwind-theme") === "light" ? "light" : "dark";
+        } catch {}
+        syncThemeButton();
+      });
+      syncThemeButton();
       refresh();
       setInterval(refresh, 60000);
     </script>

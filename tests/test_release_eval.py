@@ -107,19 +107,22 @@ def test_ssh_needs_live_gate_and_exact_commit():
     )
 
 
-@pytest.mark.parametrize("partial", [True, False])
+@pytest.mark.parametrize("partial", [True, False, "blocked"])
 def test_broken_model_output_replaced_not_cached(monkeypatch, partial):
     async def evidence(*args):
         yield "signals", []
 
     async def generate(*args, stream_meta):
-        if partial:
+        if partial == "blocked":
+            yield "rejected draft"
+        elif partial:
             yield "unfinished"
             stream_meta.fell_back = True
 
     cache, background, record = Mock(), Mock(), Mock()
     for name, fn in dict(
         iter_evidence_signals=evidence,
+        blocked_claims=lambda packet, text: ["source"] if text == "rejected draft" else [],
         get_cached_narrative=lambda *a, **kw: None,
         generate_narrative_briefing_stream=generate,
         set_cached_narrative=cache,
@@ -148,6 +151,9 @@ def test_broken_model_output_replaced_not_cached(monkeypatch, partial):
 
     events = asyncio.run(collect())
     final = json.loads(events[-1].split("data: ")[1])
+    assert all("unfinished" not in event and "rejected draft" not in event for event in events)
+    tokens = [json.loads(e.split("data: ")[1])["token"] for e in events if e.startswith("event: llm_token")]
+    assert tokens == [final["narrative"]]
     assert final["fallback_used"] and "unfinished" not in final["narrative"]
     assert record.call_args.kwargs["fallback_used"]
     assert (
