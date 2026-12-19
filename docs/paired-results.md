@@ -119,7 +119,7 @@ The 28 public ZIPs were sampled from the US pgeocode index with seed 419765, cho
 
 The [trial directory](../backend/bench/data/trial-20261218) includes packet hashes, prompts, blind IDs, decisions, labels, source URLs and SHA-256 hashes. The archived [AirNow hourly files](https://files.airnowtech.org/), [NOAA smoke polygons](https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/) and [Open-Meteo weather](https://open-meteo.com/en/docs/historical-weather-api) reproduced 32/32 packets locally. Some polygon rings triggered orientation warnings. A separate ring parity check agreed on status and density at all selected sites. Archive revisions can break byte matching.
 
-Run `python -m backend.bench.trial_report` for the saved dashboard results. Use `python -m backend.bench.review_replay` to inspect new rule decisions. Optional archive reconstruction uses pyshp 3.0.3 and `python -m backend.bench.archive_replay --download`. The latter fetches public data into `bench_data/` and rejects changed files. No model calls are needed.
+Run `python -m backend.bench.trial_report` for the saved dashboard results. Optional archive reconstruction uses pyshp 3.0.3 and `python -m backend.bench.archive_replay --download`. The latter fetches public data into `bench_data/` and rejects changed files. No model calls are needed.
 
 The account balance decreased by about $0.29 over the experiment, covering 150 control requests, 120 writer requests and 120 critic requests. Balance deltas are approximate. The dollar reserve is a conservative estimate based on the rates used for this run. It is separate from production cost per explanation.
 
