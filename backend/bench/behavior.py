@@ -852,7 +852,9 @@ def pytest_section(python: str) -> Dict[str, Any]:
         env[key] = ""
     collect_out = subprocess.run([python, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "tests/"],
                                  cwd=REPO, env=env, capture_output=True, text=True)
-    ids = sorted(line for line in collect_out.stdout.splitlines() if "::" in line)
+    # The check's own tests are left out: adding one must not look like a change in the app.
+    ids = sorted(line for line in collect_out.stdout.splitlines()
+                 if "::" in line and not line.startswith("tests/test_behavior.py"))
     run = subprocess.run([python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/"],
                          cwd=REPO, env=env, capture_output=True, text=True)
     tail = (run.stdout.strip().splitlines() or [""])[-1]
@@ -1016,6 +1018,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.save:
         write_lock(new, Path(args.save))
     blocking, allowed = compare(old, new, args.allow_removed)
+    print(f"allow-removed patterns given: {args.allow_removed or 'none'}")
     for line in allowed:
         print("ALLOWED  " + line)
     for line in blocking[:60]:

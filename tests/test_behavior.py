@@ -87,3 +87,19 @@ def test_api_surface_records_constants_and_signatures():
     surface = behavior.api_surface("backend.bench.weekly")
     assert surface["const WEEKLY_CAP_USD"] == "0.05"
     assert surface["def compare_weekly"].startswith("current_verdicts")
+
+
+def test_documented_glob_shape_matches_removed_pytest_and_cli_items():
+    old = {"sections": {
+        "pytest": {"digest": "a", "items": {"test tests/test_accuracy_aqs.py::test_x": "1", "all passed": "t"}, "values": {}},
+        "cli_help[blank]": {"digest": "b", "items": {"backend.eval.accuracy": "2", "backend.bench": "3"}, "values": {}},
+    }}
+    new = {"sections": {
+        "pytest": {"digest": "c", "items": {"all passed": "t"}, "values": {}},
+        "cli_help[blank]": {"digest": "d", "items": {"backend.bench": "4"}, "values": {}},
+    }}
+    blocking, allowed = behavior.compare(old, new, ["pytest/test tests/test_accuracy_*", "cli_help/backend.eval.accuracy*"])
+    assert len(allowed) == 2
+    assert blocking == ["cli_help[blank] / backend.bench: changed"]  # a changed item fails under any glob
+    blocking, _ = behavior.compare(old, new, ["*"])
+    assert blocking == ["cli_help[blank] / backend.bench: changed"]
