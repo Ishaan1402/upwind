@@ -1,3 +1,4 @@
+import { basemap } from './basemap';
 import React, { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -35,6 +36,7 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
   const [tilesUnavailable, setTilesUnavailable] = useState(false);
   const [webGlSupported, setWebGlSupported] = useState<boolean>(true);
 
+  const activeTheme = useRef(theme);
   useEffect(() => {
     if (!mapContainer.current || mapInstance.current) return;
 
@@ -49,19 +51,7 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
       // Initialize MapLibre map centered on North America / US
       const map = new maplibregl.Map({
         container: mapContainer.current,
-        style: {
-          version: 8,
-          sources: {
-            streets: {
-              type: 'raster',
-              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-              tileSize: 256,
-              maxzoom: 19,
-              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-            }
-          },
-          layers: [{ id: 'streets', type: 'raster', source: 'streets' }]
-        },
+        style: basemap(activeTheme.current),
         attributionControl: { compact: false },
         center: [-98.5795, 39.8283], // Geographical center of US
         zoom: 4,
@@ -135,6 +125,12 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (theme === activeTheme.current) return;
+    activeTheme.current = theme;
+    mapInstance.current?.setStyle(basemap(theme));
+  }, [theme]);
 
   // Update main location AQI pin
   useEffect(() => {
@@ -274,7 +270,7 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
 
   return (
     <>
-      <div ref={mapContainer} className="map-viewport" data-basemap={theme} />
+      <div ref={mapContainer} className="map-viewport" />
       {tilesUnavailable && <span className="map-warning" role="status">Map tiles unavailable</span>}
     </>
   );

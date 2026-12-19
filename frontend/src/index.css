@@ -1060,7 +1060,7 @@ body, html, #root {
   color: var(--attrib-ink) !important;
 }
 
-.maplibregl-ctrl-attrib a {
+.map-viewport .maplibregl-ctrl-attrib a {
   color: var(--attrib-link) !important;
   text-decoration: none !important;
 }
@@ -1245,14 +1245,6 @@ body, html, #root {
   .signals-grid {
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   }
-}
-
-/* Only tint the raster canvas. AQI pins, popups and controls keep their colors. */
-.map-viewport[data-basemap="dark"] .maplibregl-canvas {
-  filter: invert(1) hue-rotate(180deg) saturate(.45) brightness(.85);
-}
-.map-viewport[data-basemap="light"] .maplibregl-canvas {
-  filter: saturate(.52);
 }
 
 .map-warning {

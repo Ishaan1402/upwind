@@ -504,27 +504,20 @@
         </details>
       </section>
       <section id="study">
-        <div class="row">
-          <h2>Explanation quality</h2>
+        <h2>Source checks</h2>
+        <div id="sources"></div>
+        <details id="trial2" hidden>
+          <summary>Model review · AQI &gt; 100</summary>
+          <div id="trial2-table"></div>
           <a href="https://github.com/Ishaan1402/upwind/blob/main/docs/confirmation-2.md">Protocol ↗</a>
-        </div>
-        <div id="trial2" hidden>
-
-          <div id="trial2-note" class="meta"></div>
-          <div id="quality-summary"></div>
-          <details><summary>Reviewer results and confidence intervals</summary>
-            <div id="trial2-table"></div>
-          </details>
-        </div>
+        </details>
         <details id="accuracy" hidden>
           <summary>Verifier accuracy · controlled edits</summary>
-          <h3>DeepSeek · offline · 75 reference answers and 75 edited answers</h3>
+          <h3>DeepSeek · 75 pairs</h3>
           <div id="control-summary"></div>
-          <h3>Confusion matrix · unsupported claim is positive</h3>
-          <div id="confusion"></div>
         </details>
         <details id="previous">
-          <summary>Earlier benchmarks and source checks</summary>
+          <summary>Earlier benchmarks</summary>
           <button id="examples">Development cases ↗</button>
         <div id="trial" hidden>
           <div class="row">
@@ -543,8 +536,6 @@
           <h3>Development set</h3>
         </div>
         <div id="context"></div>
-        <h3>Source</h3>
-        <div id="sources"></div>
         <h3>Answers</h3>
         <div id="answers"></div>
         <h3>Verifier · previous runs</h3>
@@ -756,6 +747,9 @@
         const runs = data.runs.filter(
           (x) => !$("filter").value || x.kind === $("filter").value,
         );
+        const weekly = Object.entries({
+          unsupported: "Unsupported", useful: "Useful", fallback: "Fallbacks",
+        }).filter(([key]) => runs.some((x) => x.bench?.weekly?.[key] != null));
         $("history").innerHTML = runs.length
           ? table(
               [
@@ -764,9 +758,7 @@
                 "Grounded",
                 "Pairs",
                 "Writer p50",
-                "Unsupported",
-                "Useful",
-                "Fallbacks",
+                ...weekly.map(([, label]) => label),
                 "Commit",
                 "",
               ],
@@ -784,7 +776,7 @@
                   x.grounded == null ? "—" : x.grounded + "/10",
                   x.pairs == null ? "—" : x.pairs + (x.thresholds ? "/" + esc(x.thresholds.pair_count) : ""),
                   ms(x.writer_ms),
-                  ...["unsupported", "useful", "fallback"].map((key) =>
+                  ...weekly.map(([key]) =>
                     benchCell(x, (b) => frac(b.weekly?.[key]))),
                   "<code>" + esc(x.sha.slice(0, 8)) + "</code>",
                   link(x),
@@ -916,16 +908,11 @@
         $("accuracy").hidden = false;
         $("control-summary").innerHTML = table(
           ["Metric", "Rate", "Count"],
-          [["Accuracy on decisions", j.accuracy], ["Decision coverage", {k:j.n, n:total}],
+          [["Accuracy", j.accuracy], ["Decision coverage", {k:j.n, n:total}],
            ["Correct per request", {k:j.tp + j.tn, n:total}], ["Precision", j.precision],
            ["Recall", j.recall], ["Specificity", j.specificity], ["Both in pair correct", j.both]]
           .map(([name,m]) => [name, ratio(m.k,m.n), frac(m)])
           .concat([["F1", j.f1?.toFixed(3) ?? "—", "—"]]),
-        );
-        $("confusion").innerHTML = table(
-          ["Reference label", "Flagged", "Accepted", "No decision"],
-          [["Unsupported", j.tp, j.fn, j.both.n - j.tp - j.fn],
-           ["Supported", j.fp, j.tn, j.both.n - j.fp - j.tn]],
         );
         $("matrices").innerHTML =
           "<h3>75 reference and error pairs</h3>" +
@@ -944,7 +931,6 @@
       function renderTrial2(t2) {
         if (!t2) return;
         $("trial2").hidden = false;
-        const n = t2.n.elevated;
         const fp = (v) => (v == null ? "—" : (100 * v).toFixed(1) + "%");
         const points = (v) => (v == null ? "—" : (100 * v).toFixed(1));
         const pv = (v) => (v == null ? "—" : v < 0.0001 ? "< 0.0001" : v.toFixed(4));
@@ -957,17 +943,6 @@
         ];
         const u1 = t2.r1.elevated_useful, u2 = t2.r2.elevated_useful;
         const g = t2.b_fallback.gate, w = t2.b_fallback.writer;
-        $("trial2-note").textContent =
-          n + " historical readings · AQI above 100 · reviewer agreement κ " +
-          (t2.agreement?.kappa_u?.toFixed(2) ?? "—") + " · no human calibration";
-        const compact = (label, m) => [label, fp(m.a.value), fp(m.b.value)];
-        $("quality-summary").innerHTML = table(
-          ["Outcome · model reviewer", "Baseline", "Candidate"],
-          [compact("Unsupported · Gemini", t2.r1.elevated_u),
-           compact("Unsupported · GPT-OSS", t2.r2.elevated_u),
-           compact("Useful · Gemini", u1),
-           compact("Useful · GPT-OSS", u2)],
-        );
         $("trial2-table").innerHTML = table(
           ["Reviewer · outcome", "Baseline", "Candidate", "Change in pp (95% CI)", "p"],
           [
@@ -1004,7 +979,7 @@
           " · judge prompt " +
           s.meta.judge_prompt;
         $("sources").innerHTML = table(
-          ["Source", "Capture", "Cases", "AQI gaps", "Lead mismatch", "Map conflicts", "Reference disagreements"],
+          ["Source", "Capture", "Cases", "AQI mismatch", "Pollutant mismatch", "Index conflicts", "Reference mismatch"],
           s.sources.map((r) => [
             esc(r.source),
             esc(r.build),

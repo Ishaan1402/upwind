@@ -14,7 +14,7 @@ The API streams evidence collection progress and holds the explanation until det
 
 GitHub Actions runs offline checks daily. The [fixed grounding suite](docs/release-eval.md) runs on Sundays and on candidate production revisions. The weekly job also compares 30 answers with the previous sample. The [evidence page](https://getupwind.me/evidence/) separates historical comparisons, release checks and service measurements.
 
-The interactive map uses [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles. Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and use a dedicated provider for high traffic or offline maps.
+The map uses [OpenFreeMap](https://openfreemap.org/) vector tiles with [OpenStreetMap](https://www.openstreetmap.org/copyright) data.
 
 | Class                 | Likely Triggers                                        |
 | --------------------- | ------------------------------------------------------ |
