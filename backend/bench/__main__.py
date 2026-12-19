@@ -208,7 +208,7 @@ def cmd_judge(a):
         items = [{"id": item_id(d["blind"], digest(d["text"]), digest(packets[case])), "case": case, "blind": d["blind"],
                   "label": "natural", "text": d["text"]}
                  for (case, _), d in sorted(drafts.items(), key=lambda kv: kv[1]["blind"]) if not d["fallback"]]
-        print(json.dumps(asyncio.run(run_judge(a.arm, items, packets, Path(a.out), a.budget, a.pause, False, a.concurrency, a.recover))))
+        print(json.dumps(asyncio.run(run_judge(a.arm, items, packets, Path(a.out), a.budget, a.pause, False, a.concurrency, a.recover, a.cap_usd))))
         return
     cases = {c["id"]: c["packet"] for c in cs.load_cases(Path(a.cases))}
     if a.drafts:
@@ -217,7 +217,7 @@ def cmd_judge(a):
         items = [{"id": answer_id(d["case"], d, cases[d["case"]]), "case": d["case"], "base": "draft", "kind": "rewrite",
                   "label": "natural", "text": d["draft"]}
                  for d in valid_drafts(a.drafts, cases).values() if not d["fallback"]]
-        print(json.dumps(asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, False, a.concurrency, a.recover))))
+        print(json.dumps(asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, False, a.concurrency, a.recover, a.cap_usd))))
         return
     items = load_suite(list(cs.load_cases(Path(a.cases))))
     if a.label:
@@ -233,7 +233,7 @@ def cmd_judge(a):
         if it["label"] == "same_as_draft" and natural.get(it["case"]) and natural[it["case"]]["id"] not in chosen:
             items.append(natural[it["case"]])
             chosen.add(natural[it["case"]]["id"])
-    res = asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, a.repeat, a.concurrency, a.recover))
+    res = asyncio.run(run_judge(a.arm, items, cases, Path(a.out), a.budget, a.pause, a.repeat, a.concurrency, a.recover, a.cap_usd))
     print(json.dumps(res))
 
 
@@ -276,6 +276,7 @@ def main(argv=None):
     s.add_argument("--sample", type=int, default=0, help="stratified sample size")
     s.add_argument("--label", nargs="*", help="only these labels, e.g. supported unsupported natural")
     s.add_argument("--budget", type=int, default=150_000, help="token budget for this run")
+    s.add_argument("--cap-usd", type=float, default=0.0, help="hard USD cap for this run (0 = disabled)")
     s.add_argument("--pause", type=float, default=2.0)
     s.add_argument("--repeat", action="store_true", help="second pass for repeat agreement")
     s.add_argument("--drafts", help="judge answers from `write` instead of the suite")

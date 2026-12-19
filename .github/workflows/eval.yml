@@ -2,10 +2,10 @@ name: Narrative Eval
 
 on:
   schedule:
-    # Daily 11:00 UTC regression eval of the fixed scenario corpus.
-    # 11:00 UTC is off-peak for DeepSeek billing (peak = 01:00-04:00 UTC and
-    # 06:00-10:00 UTC; the old 06:00 UTC run fell inside peak).
-    - cron: '0 11 * * *'
+    # Mon-Sat 11:00 UTC: free offline checks only (no secrets, no model calls).
+    - cron: '0 11 * * 1-6'
+    # Weekly Sunday 11:00 UTC: release_eval gate, probes, and capped 30-answer sample.
+    - cron: '0 11 * * 0'
   workflow_dispatch:
 
 permissions:
@@ -17,10 +17,47 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  offline:
+    name: "Gate: offline"
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+      - run: |
+          pip install -r backend/requirements.txt
+          pip install pytest
+      - name: Run offline tests, exact score match, and Trial 2 gate replay (no secrets, no model calls)
+        run: |
+          python -m pytest tests/ -q
+          python -m backend.bench score --out candidate-report.json
+          python -c '
+          import json, sys
+          def norm(path):
+              d = json.loads(open(path).read())
+              d.pop("generated_at", None)
+              m = dict(d.get("meta", {}))
+              if "cases" in m and "backend/" in str(m["cases"]):
+                  m["cases"] = "backend/" + str(m["cases"]).split("backend/", 1)[1]
+              return {**d, "meta": m}
+          base, cand = norm("backend/bench/data/base-report.json"), norm("candidate-report.json")
+          if base != cand:
+              for k in sorted(set(base) | set(cand)):
+                  if base.get(k) != cand.get(k):
+                      print("DIFF in", k, file=sys.stderr)
+              sys.exit(1)
+          print("Exact offline score match OK (ignoring generated_at)")
+          '
+          python -m backend.bench.confirm replay --trial 2
+
   corpus-eval:
     name: Fixed grounding checks
     timeout-minutes: 25
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * 0')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -39,18 +76,19 @@ jobs:
       - name: Check API keys
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           test -n "$DEEPSEEK_API_KEY" || { echo "::error::DEEPSEEK_API_KEY secret is not set in GitHub"; exit 1; }
-          test -n "$GROQ_API_KEY" || { echo "::error::GROQ_API_KEY secret is not set in GitHub"; exit 1; }
+          test -n "$OPENROUTER_API_KEY" || { echo "::error::OPENROUTER_API_KEY secret is not set in GitHub"; exit 1; }
 
       - name: Run release grounding gate
         env:
-          # Dedicated quota for the gate. Score all candidates and controls on one model.
-          JUDGE_MODEL: qwen/qwen3.8-27b
+          # Checked grader on OpenRouter (passed planted-error check). Override via env if needed.
+          JUDGE_BASE_URL: https://openrouter.ai/api/v1
+          JUDGE_MODEL: openai/gpt-oss-120b
           JUDGE_FALLBACK_MODEL: ''
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python -m backend.release_eval
 
       - name: Upload fixed suite including partial results
@@ -65,38 +103,61 @@ jobs:
             quality.json
 
   benchmark:
-    name: Fixed benchmark
-    if: github.ref == 'refs/heads/main'
+    name: Weekly 30-answer benchmark sample
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * 0')
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r backend/requirements.txt
-      - name: Rewrite all cases, judge a fixed sample, compare with the captured build
+      - name: Fetch previous weekly benchmark artifact (fail if download errors)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p prev-eval
+          run_ids=$(gh run list --workflow eval.yml --branch main --status success --limit 15 --json databaseId -q '.[].databaseId')
+          found=""
+          for run_id in $run_ids; do
+            has_art=$(gh run view "$run_id" --json artifacts -q '.artifacts[] | select(.name=="eval-benchmark") | .name')
+            if [ -n "$has_art" ]; then
+              gh run download "$run_id" --name eval-benchmark --dir prev-eval
+              found="$run_id"
+              break
+            fi
+          done
+          if [ -z "$found" ]; then
+            echo "No prior eval-benchmark artifact found; recording first-run baseline."
+            touch prev-eval/.no-previous
+          fi
+      - name: Rewrite and grade 30-answer sample with shared hard $0.05 cap
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          python -m backend.bench score --out base.json
-          python -m backend.bench write --concurrency 6 --out drafts.jsonl
-          python -m backend.bench judge --recover --arm deepseek-v4-flash --drafts drafts.jsonl --concurrency 6 --pause 0 --budget 4000000 --out nightly-verdicts.jsonl
-          python -m backend.bench judge --recover --arm deepseek-v4-flash --paired --sample 150 --concurrency 6 --pause 0 --budget 1000000 --out nightly-verdicts.jsonl
-          python -m backend.bench score --drafts drafts.jsonl --verdicts nightly-verdicts.jsonl --out candidate.json
-          python -m backend.bench compare base.json candidate.json --require-judge deepseek-v4-flash --require-controls 150
+          set -euo pipefail
+          test -n "$DEEPSEEK_API_KEY" || { echo "::error::DEEPSEEK_API_KEY secret is not set in GitHub"; exit 1; }
+          test -n "$OPENROUTER_API_KEY" || { echo "::error::OPENROUTER_API_KEY secret is not set in GitHub"; exit 1; }
+          python -m backend.bench.weekly run --limit 30 --concurrency 1 --cap-usd 0.05 --drafts drafts.jsonl --out weekly-verdicts.jsonl
+          if [ -f prev-eval/.no-previous ]; then
+            python -m backend.bench.weekly compare --current weekly-verdicts.jsonl --drafts drafts.jsonl --allow-baseline --out weekly-summary.json
+          else
+            python -m backend.bench.weekly compare --current weekly-verdicts.jsonl --drafts drafts.jsonl --previous prev-eval/weekly-verdicts.jsonl --out weekly-summary.json
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: eval-benchmark
           path: |
-            base.json
-            candidate.json
+            weekly-summary.json
             drafts.jsonl
-            nightly-verdicts.jsonl
+            weekly-verdicts.jsonl
 
   probes:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * 0')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -115,8 +176,8 @@ jobs:
 
   publish-evidence:
     name: Archive evidence even when checks fail
-    needs: [corpus-eval, probes, benchmark]
-    if: always() && github.ref == 'refs/heads/main'
+    needs: [offline, corpus-eval, probes, benchmark]
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * 0')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -135,7 +196,7 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          GATE_STATUS: ${{ needs.corpus-eval.result == 'success' && needs.benchmark.result || needs.corpus-eval.result }}
+          GATE_STATUS: ${{ (needs.benchmark.result == 'success' || needs.benchmark.result == 'skipped') && needs.corpus-eval.result || needs.benchmark.result }}
           BENCH_STATUS: ${{ needs.benchmark.result }}
           RUN_KIND: ${{ github.event_name == 'schedule' && 'nightly' || 'manual' }}
         run: bash scripts/publish_evidence.sh

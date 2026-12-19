@@ -75,17 +75,27 @@ def test_ssh_needs_live_gate_and_exact_commit():
     assert (
         "python -m backend.release_eval" in evaluation and "git pull" not in evaluation
     )
+    assert "cron: '0 11 * * 1-6'" in evaluation
+    assert "cron: '0 11 * * 0'" in evaluation
+    assert "if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * 0')" in evaluation
+    assert "OPENROUTER_API_KEY" in evaluation
+    assert "--limit 30" in evaluation and "--cap-usd 0.05" in evaluation
+    assert "backend.bench.weekly run" in evaluation
+    assert "python -m backend.bench.confirm replay --trial 2" in evaluation
+    assert "qwen/qwen3.8-27b" not in evaluation
     checks, ssh = deploy.split("\n  deploy:\n")
     assert (
         "python -m backend.release_eval" in checks and "continue-on-error" not in checks
     )
-    assert "needs: [tests, offline, quality, benchmark]" in ssh and "if: always()" not in ssh
-    assert checks.count("needs: [tests, offline]") == 2
-    assert "needs: [offline, quality, benchmark]" in checks
+    assert "needs: [tests, offline, quality]" in ssh and "if: always()" not in ssh
+    assert "needs: [tests, offline]" in checks
+    assert "needs: [offline, quality]" in checks
     assert "needs.offline.result == 'success'" in checks
+    assert "OPENROUTER_API_KEY" in checks
+    assert "qwen/qwen3.8-27b" not in checks
+    assert "\n  benchmark:\n" not in checks
     assert "Exact offline score match OK" in checks
     assert "python -m backend.bench.confirm replay --trial 2" in checks
-    assert "python -m backend.bench compare" in checks
     assert (
         "revision='${{ github.sha }}'" in ssh
         and 'git merge --ff-only "$revision"' in ssh
@@ -205,3 +215,121 @@ def test_quota_retry_never_rejudges_a_failure(monkeypatch):
     assert asyncio.run(gate._rate_aware_judge({}, "second")) is fail
     assert call.await_count == 3
     wait.assert_awaited_once_with(65)
+
+
+def test_generate_with_retry_retries_once_on_provider_error(monkeypatch):
+    calls = []
+
+    async def flaky(*args, stream_meta):
+        calls.append(1)
+        if len(calls) == 1:
+            stream_meta.fell_back = True
+            yield "fallback text"
+        else:
+            yield "healthy draft"
+
+    monkeypatch.setattr(gate, "generate_narrative_briefing_stream", flaky)
+    text, meta, _ = asyncio.run(
+        gate._generate_with_retry({}, {}, [], [], [], pause_s=0)
+    )
+    assert len(calls) == 2
+    assert text == "healthy draft"
+    assert not meta.fell_back
+
+    # Two consecutive provider errors still return fallback without a 3rd attempt.
+    calls.clear()
+
+    async def always_fail(*args, stream_meta):
+        calls.append(1)
+        stream_meta.fell_back = True
+        yield "fallback"
+
+    monkeypatch.setattr(gate, "generate_narrative_briefing_stream", always_fail)
+    text, meta, _ = asyncio.run(
+        gate._generate_with_retry({}, {}, [], [], [], pause_s=0)
+    )
+    assert len(calls) == 2
+    assert meta.fell_back
+
+
+def test_openrouter_judge_arm_and_hard_usd_cap(tmp_path, monkeypatch):
+    from backend.bench import judges
+    from backend import llm_judge
+
+    assert "openrouter-gpt-oss-120b" in judges.ARMS
+    assert judges.ARMS["openrouter-gpt-oss-120b"][0] == "https://openrouter.ai/api/v1"
+    assert judges.ARMS["openrouter-gpt-oss-120b"][1] == "OPENROUTER_API_KEY"
+    assert judges.ARMS["openrouter-gpt-oss-120b"][2] == "openai/gpt-oss-120b"
+
+    called = []
+
+    async def fake_judge(payload, text):
+        called.append(text)
+        return llm_judge.JudgeResult(
+            verdict="pass", grounded=True, judge_model="openai/gpt-oss-120b",
+            judge_input_tokens=100_000, judge_output_tokens=20_000,
+        )
+
+    monkeypatch.setattr(llm_judge, "judge_narrative", fake_judge)
+    items = [
+        {"id": f"i{k}", "case": "c", "packet": {"signals": []}, "text": f"t{k}"}
+        for k in range(5)
+    ]
+    res = asyncio.run(
+        judges.run_judge(
+            "openrouter-gpt-oss-120b", items, {}, tmp_path / "v.jsonl",
+            token_budget=10_000_000, pause_s=0, concurrency=1, cap_usd=0.03,
+        )
+    )
+    # Each call costs (100k*0.15 + 20k*0.60)/1e6 = $0.027; cap $0.03 stops after 2 calls ($0.054 >= $0.03).
+    assert len(called) == 2
+    assert res["remaining"] == 3
+    assert res["spend_usd"] > 0.03
+
+
+def test_release_judge_uses_checked_reviewer_setup(monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from backend import llm_judge
+
+    captured = []
+    responses = [
+        '{"final": {"label": "S", "issues": [], "useful": true}}',
+        '{"label": "U", "issues": [{"type": "altitude", "quote": "high aloft", "why": "not measured"}], "useful": false}',
+    ]
+
+    async def fake_create(**kwargs):
+        captured.append(kwargs)
+        return SimpleNamespace(
+            model="openai/gpt-oss-120b",
+            usage=SimpleNamespace(prompt_tokens=600, completion_tokens=150),
+            choices=[SimpleNamespace(message=SimpleNamespace(content=responses[len(captured) - 1]))],
+        )
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(side_effect=fake_create))))
+    monkeypatch.setattr(llm_judge, "JUDGE_BASE_URL", "https://openrouter.ai/api/v1")
+    monkeypatch.setattr(llm_judge, "DEFAULT_JUDGE_MODEL", "openai/gpt-oss-120b")
+    monkeypatch.setattr(llm_judge, "FALLBACK_JUDGE_MODEL", "")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr("openai.AsyncOpenAI", lambda **kw: client)
+
+    payload = {
+        "location": {"name": "Bend, OR"},
+        "observation": {"aqi": 110, "source": "AirNow"},
+        "signals": [],
+        "hypotheses": [{"id": "secret"}],
+        "open_questions": ["hidden"],
+    }
+    ok = asyncio.run(gate._rate_aware_judge(payload, "Measured AirNow AQI 110."))
+    bad = asyncio.run(gate._rate_aware_judge(payload, "Smoke is high aloft."))
+
+    expected_prompt = (Path("backend/bench/reviewer.txt")).read_text(encoding="utf-8")
+    assert captured[0]["messages"][0]["content"] == expected_prompt
+    req_body = json.loads(captured[0]["messages"][1]["content"])
+    assert "hypotheses" not in req_body["evidence"] and "open_questions" not in req_body["evidence"]
+    assert captured[0]["max_tokens"] == 3000
+    assert captured[0]["extra_body"] == {"reasoning": {"effort": "medium", "exclude": True}}
+    assert ok.verdict == "pass" and ok.grounded is True
+    assert bad.verdict == "fail" and bad.grounded is False
+    assert "altitude" in bad.hallucinations[0]

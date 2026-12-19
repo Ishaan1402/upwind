@@ -55,3 +55,4 @@ calibration_batches/
 /backend/bench/data/confirmation/spend.jsonl
 /backend/bench/data/confirmation/calibration_input.jsonl
 /backend/bench/data/confirmation/reviews/
+/backend/bench/data/confirmation/verifiers/

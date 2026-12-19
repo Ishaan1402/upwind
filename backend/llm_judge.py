@@ -128,20 +128,25 @@ def _is_retryable_judge_error(exc: Exception) -> bool:
     return any(needle in msg for needle in _RETRYABLE_NEEDLES)
 
 
-def _completion_kwargs(model: str) -> Dict[str, Any]:
+def _completion_kwargs(model: str, *, checked: bool = False) -> Dict[str, Any]:
+    effort = "medium" if checked else "low"
+    default_max = "3000" if checked else "2048"
     kwargs: Dict[str, Any] = {
         "model": model,
         "response_format": {"type": "json_object"},
         # Reasoning models spend tokens on hidden chain-of-thought; 500 used
         # to truncate the JSON verdict after the Llama → GPT-OSS swap.
-        "max_tokens": int(os.getenv("JUDGE_MAX_TOKENS", "2048")),
+        "max_tokens": int(os.getenv("JUDGE_MAX_TOKENS", default_max)),
         "temperature": 0.0,
     }
     if "gpt-oss" in model:
-        kwargs["extra_body"] = {
-            "reasoning_effort": "low",
-            "include_reasoning": False,
-        }
+        if "openrouter" in JUDGE_BASE_URL:
+            kwargs["extra_body"] = {"reasoning": {"effort": effort, "exclude": True}}
+        else:
+            kwargs["extra_body"] = {
+                "reasoning_effort": effort,
+                "include_reasoning": False,
+            }
     return kwargs
 
 
@@ -181,20 +186,46 @@ def blocked_claims(evidence_payload: Dict[str, Any], narrative: str) -> List[str
     return sorted(found & set(CLAIM_GATE))
 
 
-async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> JudgeResult:
+async def judge_narrative(
+    evidence_payload: Dict[str, Any],
+    narrative: str,
+    *,
+    checked: bool = False,
+) -> JudgeResult:
     """Judge a narrative against its evidence and return a ``JudgeResult``
     carrying the verdict plus real token usage from the API response so the
-    dashboard can track honest judge cost."""
-    if not GROQ_API_KEY:
+    dashboard can track honest judge cost.
+
+    When ``checked=True`` (used by the release gate), runs the setup validated
+    by ``backend/bench/reviewer_check.py``: ``backend/bench/reviewer.txt``,
+    ``backend.bench.confirm.parse_review``, and medium reasoning effort.
+    """
+    api_key = os.getenv("JUDGE_API_KEY") or (
+        os.getenv("OPENROUTER_API_KEY", "") if "openrouter" in JUDGE_BASE_URL else GROQ_API_KEY
+    )
+    if not api_key:
+        missing = "OPENROUTER_API_KEY" if "openrouter" in JUDGE_BASE_URL else "GROQ_API_KEY"
         return JudgeResult(
             verdict="skipped",
-            reasoning="GROQ_API_KEY not configured",
+            reasoning=f"{missing} not configured",
             hallucinations=[],
             leaked_jargon=[],
         )
 
     # A candidate cannot serve as evidence for its own claims.
-    evidence_payload = {k:v for k,v in evidence_payload.items() if k != "narrative"}
+    evidence_payload = {k: v for k, v in evidence_payload.items() if k != "narrative"}
+    if checked:
+        from pathlib import Path
+        from backend.bench.confirm import parse_review
+
+        system_prompt = (Path(__file__).with_name("bench") / "reviewer.txt").read_text(encoding="utf-8")
+        subset = {k: v for k, v in evidence_payload.items() if k in ("location", "observation", "signals")}
+        ev = text_evidence(subset if subset else evidence_payload)
+        user_content = json.dumps({"evidence": ev, "answer": narrative}, ensure_ascii=False)
+    else:
+        system_prompt = JUDGE_SYSTEM_PROMPT
+        user_content = f"Evidence package:\n{json.dumps(text_evidence(evidence_payload))}\n\nNarrative to review:\n{narrative}"
+
     models_to_try: List[str] = []
     for model in (DEFAULT_JUDGE_MODEL, FALLBACK_JUDGE_MODEL):
         if model and model not in models_to_try:
@@ -205,20 +236,46 @@ async def judge_narrative(evidence_payload: Dict[str, Any], narrative: str) -> J
     for model in models_to_try:
         try:
             from openai import AsyncOpenAI
-            client = AsyncOpenAI(base_url=JUDGE_BASE_URL, api_key=GROQ_API_KEY, timeout=40, max_retries=0)
+            client = AsyncOpenAI(base_url=JUDGE_BASE_URL, api_key=api_key, timeout=90 if checked else 40, max_retries=0)
 
             response = await client.chat.completions.create(
                 messages=[
-                    {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
-                    {"role": "user", "content": f"Evidence package:\n{json.dumps(text_evidence(evidence_payload))}\n\nNarrative to review:\n{narrative}"}
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_content},
                 ],
-                **_completion_kwargs(model),
+                **_completion_kwargs(model, checked=checked),
             )
             usage = getattr(response, "usage", None)
             judge_input_tokens = int(getattr(usage, "prompt_tokens", 0) or 0) if usage is not None else 0
             judge_output_tokens = int(getattr(usage, "completion_tokens", 0) or 0) if usage is not None else 0
             raw = (response.choices[0].message.content or "").strip()
-            
+
+            if checked:
+                parsed = parse_review(raw)
+                grounded = parsed["label"] != "U"
+                issues = parsed["issues"]
+                return JudgeResult(
+                    verdict="pass" if grounded else "fail",
+                    grounded=grounded,
+                    checks=[
+                        {
+                            "claim": str(i.get("quote", "")),
+                            "evidence": str(i.get("why", "")),
+                            "supported": grounded,
+                        }
+                        for i in issues
+                        if isinstance(i, dict)
+                    ],
+                    reasoning="; ".join(str(i.get("why", "")) for i in issues if isinstance(i, dict)),
+                    hallucinations=[
+                        f"{i.get('type', 'issue')}: {i.get('quote', '')}" for i in issues if isinstance(i, dict)
+                    ] if not grounded else [],
+                    leaked_jargon=[],
+                    judge_model=getattr(response, "model", None) or model,
+                    judge_input_tokens=judge_input_tokens,
+                    judge_output_tokens=judge_output_tokens,
+                )
+
             # Strip reasoning <think>...</think> tags if present
             raw_clean = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
 

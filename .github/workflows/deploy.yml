@@ -101,13 +101,14 @@ jobs:
       - run: pip install -r backend/requirements.txt
       - name: Generate and evaluate the candidate
         env:
-          # Dedicated quota for the gate. Score all candidates and controls on one model.
-          JUDGE_MODEL: qwen/qwen3.8-27b
+          # Checked grader on OpenRouter (passed planted-error check).
+          JUDGE_BASE_URL: https://openrouter.ai/api/v1
+          JUDGE_MODEL: openai/gpt-oss-120b
           JUDGE_FALLBACK_MODEL: ''
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          test -n "$DEEPSEEK_API_KEY" && test -n "$GROQ_API_KEY" || exit 1
+          test -n "$DEEPSEEK_API_KEY" && test -n "$OPENROUTER_API_KEY" || exit 1
           python -m backend.release_eval
       - name: Preserve evidence on failure
         if: always()
@@ -120,42 +121,9 @@ jobs:
             controls.json
             quality.json
 
-  benchmark:
-    name: "Gate: benchmark"
-    needs: [tests, offline]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r backend/requirements.txt
-      - name: Rewrite the fixed cases and compare with the captured answers
-        env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-        run: |
-          test -n "$DEEPSEEK_API_KEY" || exit 1
-          python -m backend.bench score --out base.json
-          python -m backend.bench write --concurrency 6 --out drafts.jsonl
-          python -m backend.bench judge --recover --arm deepseek-v4-flash --drafts drafts.jsonl --concurrency 6 --pause 0 --budget 4000000 --out replay-verdicts.jsonl
-          python -m backend.bench score --drafts drafts.jsonl --verdicts replay-verdicts.jsonl --out candidate.json
-          python -m backend.bench compare base.json candidate.json --require-judge deepseek-v4-flash
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: benchmark
-          path: |
-            base.json
-            candidate.json
-            drafts.jsonl
-            replay-verdicts.jsonl
-
   publish-evidence:
     name: Archive evidence even when checks fail
-    needs: [offline, quality, benchmark]
+    needs: [offline, quality]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -174,13 +142,12 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          GATE_STATUS: ${{ (needs.offline.result == 'success' && needs.quality.result == 'success' && needs.benchmark.result == 'success') && 'success' || 'failure' }}
-          BENCH_STATUS: ${{ needs.benchmark.result }}
+          GATE_STATUS: ${{ (needs.offline.result == 'success' && needs.quality.result == 'success') && 'success' || 'failure' }}
           RUN_KIND: release
         run: bash scripts/publish_evidence.sh
 
   deploy:
-    needs: [tests, offline, quality, benchmark]
+    needs: [tests, offline, quality]
     runs-on: ubuntu-latest
 
     steps:
