@@ -51,7 +51,8 @@ def test_gate_blocks_failed_and_incomplete_runs(fault):
     elif fault == "duplicate":
         rows[-1] = rows[0]
     elif fault == "ungrounded":
-        rows[0]["verdict"] = rows[1]["verdict"] = verdict(False)
+        for i in range(6):  # 4 of 10 grounded is below the calibrated bar of 5
+            rows[i]["verdict"] = verdict(False)
     elif fault == "fallback":
         rows[0]["fallback"] = True
     elif fault == "unavailable":
@@ -375,6 +376,7 @@ def test_unreadable_twice_stays_unjudged_and_fails_the_gate(monkeypatch):
     assert len(calls) == 2
     assert verdict.verdict == "unknown" and verdict.grounded is None and verdict.judge_model is None
     assert verdict.format_retries == 1 and verdict.raw_reply == '{"label": "S"}'
+    assert verdict.rejected_replies == ["", '{"label": "S"}']
     assert "unreadable" in verdict.reasoning
 
 
@@ -391,3 +393,48 @@ def test_release_rows_keep_raw_reply_retries_and_tokens():
                                          judge_output_tokens=7, raw_reply="{}", format_retries=1))
     assert rec["judge_tokens"] == [5, 7] and rec["format_retries"] == 1 and rec["raw_reply"] == "{}"
     assert rec["verdict"] == "pass" and rec["judge_model"] == "m"
+
+
+def _passing_run():
+    pairs = gate.select_pairs(0)
+    controls = [{"id": r["id"], "verdict": verdict(r["expected"] == "pass")} for r in pairs]
+    rows = [{"scenario": n, "narrative": "candidate", "verdict": verdict(True), "fallback": False} for n in gate.SCENARIOS]
+    return pairs, controls, rows
+
+
+def test_calibrated_answer_bar_is_five_of_ten():
+    pairs, controls, rows = _passing_run()
+    for i in range(5):
+        rows[i]["verdict"] = verdict(False)
+    assert gate.evaluate(rows, controls, pairs)["passed"]
+    rows[5]["verdict"] = verdict(False)
+    result = gate.evaluate(rows, controls, pairs)
+    assert not result["passed"] and "fewer than 5 grounded generations" in result["errors"]
+
+
+@pytest.mark.parametrize("kind", sorted(gate.KINDS))
+def test_only_blocking_pairs_block(kind):
+    pairs, controls, rows = _passing_run()
+    i = next(n for n, r in enumerate(pairs) if r["kind"] == kind and r["expected"] == "fail")
+    controls[i]["verdict"]["grounded"] = True  # the judge misses the planted error
+    result = gate.evaluate(rows, controls, pairs)
+    assert result["passed"] is (kind in gate.REPORT_ONLY_KINDS)
+    assert result["pair_results"][kind] is False
+    assert gate.REPORT_ONLY_KINDS == {"scope", "trend"}
+
+
+def test_unreadable_report_only_control_still_fails():
+    pairs, controls, rows = _passing_run()
+    i = next(n for n, r in enumerate(pairs) if r["kind"] == "trend")
+    controls[i]["verdict"] = {"verdict": "unknown", "grounded": None, "judge_model": None}
+    assert not gate.evaluate(rows, controls, pairs)["passed"]
+
+
+def test_review_wrapped_as_a_json_string_is_read():
+    # Seen in calibration run 2: {"final": "{\"label\": ...}"} came back twice and left a control unjudged.
+    from backend.bench.confirm import parse_review
+
+    raw = json.dumps({"final": json.dumps({"label": "S", "issues": [], "useful": True})})
+    assert parse_review(raw) == {"label": "S", "useful": True, "issues": []}
+    with pytest.raises(ValueError):
+        parse_review(json.dumps({"final": "not json"}))

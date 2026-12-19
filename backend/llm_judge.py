@@ -50,6 +50,7 @@ class JudgeResult:
     # Checked (release) judge only: the raw reply, truncated, and how many unreadable replies were retried.
     raw_reply: Optional[str] = None
     format_retries: int = 0
+    rejected_replies: List[str] = field(default_factory=list)
 
     @property
     def blocks(self) -> bool:
@@ -247,6 +248,7 @@ async def judge_narrative(
 
             judge_input_tokens = judge_output_tokens = 0
             format_retries = 0
+            rejected: List[str] = []
             while True:
                 response = await client.chat.completions.create(
                     messages=[
@@ -265,6 +267,7 @@ async def judge_narrative(
                     parsed = parse_review(raw)
                     break
                 except ValueError as exc:  # includes JSONDecodeError and an empty reply
+                    rejected.append(raw[:RAW_REPLY_CHARS])
                     if format_retries >= CHECKED_FORMAT_RETRIES:
                         return JudgeResult(
                             verdict="unknown",
@@ -273,6 +276,7 @@ async def judge_narrative(
                             judge_output_tokens=judge_output_tokens,
                             raw_reply=raw[:RAW_REPLY_CHARS],
                             format_retries=format_retries,
+                            rejected_replies=rejected,
                         )
                     # A reply that cannot be read is not a judgment, so asking again rerolls nothing.
                     format_retries += 1
@@ -302,6 +306,7 @@ async def judge_narrative(
                     judge_output_tokens=judge_output_tokens,
                     raw_reply=raw[:RAW_REPLY_CHARS],
                     format_retries=format_retries,
+                    rejected_replies=rejected,
                 )
 
             # Strip reasoning <think>...</think> tags if present

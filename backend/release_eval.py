@@ -26,8 +26,17 @@ SCENARIOS = {
     "rural_unexplained_pm",
 }
 KINDS = {"attribution", "neighbors", "scope", "trend", "value", "map"}
-MIN_GROUNDED = 9
-MIN_PAIRS = 5
+# Calibrated 2026-12-19 on the checked judge (gpt-oss-120b + backend/bench/reviewer.txt), 3 runs saved in
+# backend/bench/data/release-calibration/. The writer's answers to these 10 scenarios were judged unsupported
+# 8 of 30 times (26.7%). At that rate a healthy writer gets >= 5 of 10 grounded 97% of the time; 9 of 10
+# would fail a healthy writer 79% of the time. With only 10 answers the bar is weak: it blocks reliably
+# (>= 85%) only when 70% or more of answers are unsupported, so the weekly paired eval is the regression check.
+MIN_GROUNDED = 5
+# Pairs the judge got right on both sides in all 3 calibration runs. scope missed its planted error once
+# and trend's clean answer came back unreadable once, so those two are reported but do not block.
+BLOCKING_KINDS = frozenset({"attribution", "map", "neighbors", "value"})
+REPORT_ONLY_KINDS = KINDS - BLOCKING_KINDS
+MIN_PAIRS = len(BLOCKING_KINDS)
 
 
 def select_pairs(day):
@@ -82,7 +91,7 @@ def evaluate(rows, challenges, selection):
         reasons.append("empty, fallback or unjudged generation")
     grounded = sum(r["verdict"].get("grounded") is True for r in rows)
     if grounded < MIN_GROUNDED:
-        reasons.append("fewer than 9 grounded generations")
+        reasons.append(f"fewer than {MIN_GROUNDED} grounded generations")
     judges = {r["verdict"].get("judge_model") for r in [*rows, *challenges]}
     if judges != {DEFAULT_JUDGE_MODEL}:
         reasons.append("unexpected or mixed release judge")
@@ -98,14 +107,18 @@ def evaluate(rows, challenges, selection):
         answer = results.get(row["id"], {}).get("verdict", {})
         if answer.get("grounded") is not (row["expected"] == "pass"):
             correct[row["kind"]] = False
-    if sum(correct.values()) < MIN_PAIRS:
-        reasons.append("fewer than 5 fully correct pairs")
+    blocking_correct = sum(correct[kind] for kind in BLOCKING_KINDS)
+    if blocking_correct < MIN_PAIRS:
+        wrong = sorted(kind for kind in BLOCKING_KINDS if not correct[kind])
+        reasons.append("blocking control pair judged wrong: " + ", ".join(wrong))
     return {
         "passed": not reasons,
         "errors": reasons,
         "grounded": grounded,
         "pairs_correct": sum(correct.values()),
+        "blocking_pairs_correct": blocking_correct,
         "pair_results": correct,
+        "report_only_pairs": sorted(REPORT_ONLY_KINDS),
         "overall_passes": sum(r["verdict"].get("verdict") == "pass" for r in rows),
     }
 
@@ -131,6 +144,7 @@ def _judge_record(verdict):
         "judge_tokens": [verdict.judge_input_tokens, verdict.judge_output_tokens],
         "format_retries": verdict.format_retries,
         "raw_reply": verdict.raw_reply,
+        "rejected_replies": verdict.rejected_replies,
     }
 
 
@@ -217,7 +231,9 @@ async def run():
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             print(
                 f"## Grounding gate {'PASS' if summary['passed'] else 'FAIL'}\n"
-                f"{summary['grounded']}/10 grounded · {summary['pairs_correct']}/6 pairs correct · "
+                f"{summary['grounded']}/10 grounded (need {MIN_GROUNDED}) · "
+                f"{summary['blocking_pairs_correct']}/{MIN_PAIRS} blocking pairs correct "
+                f"({summary['pairs_correct']}/6 incl. report-only) · "
                 f"{summary['overall_passes']}/10 overall verdict passes (diagnostic)\n"
                 + "\n".join(summary["errors"]),
                 file=f,
