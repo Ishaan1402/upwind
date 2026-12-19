@@ -102,7 +102,7 @@ The full judge's 0.993 F1 on edited references does not carry over to natural dr
 
 ### Dev rerun with the fixed ranker
 
-Same 60 cases and prompts, ranker and provenance note at `fff5a3a`, one new draft per arm ([trial-20261218-dev2](../backend/bench/data/trial-20261218-dev2)). Only deterministic checks so far, because the reviewer wrote the fixes.
+Same 60 cases and prompts, ranker and provenance note at `fff5a3a`, one new draft per arm (the `trial-20261218-dev2` data directory was removed). Only deterministic checks so far, because the reviewer wrote the fixes.
 
 | | Current prompt before | after | Candidate before | after |
 |---|---:|---:|---:|---:|
