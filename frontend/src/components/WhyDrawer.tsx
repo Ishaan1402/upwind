@@ -355,7 +355,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
               <div className="narrative-box">
                 <h4 className="section-subtitle">Briefing</h4>
                 {coverage && coverage.mode !== 'us' && (
-                  <p className="coverage-note" style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '8px' }}>
+                  <p className="coverage-note" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
                     {coverage.mode === 'international' ? 'International data' : 'Best-effort data'} • {coverage.disclaimer}
                   </p>
                 )}
@@ -372,7 +372,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
                     {isGoodAqi ? "Context" : "Attribution Hypotheses"}
                   </h4>
                   {isGoodAqi && (
-                    <p style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '12px' }}>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
                       These factors are present nearby in the atmosphere, but surface air quality remains healthy.
                     </p>
                   )}

@@ -5,14 +5,45 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="application-name" content="upwind-evidence-v1" />
     <title>Evidence · Upwind</title>
+    <script>
+      try {
+        var t = localStorage.getItem("upwind-theme");
+        document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
     <style>
       :root {
+        color-scheme: light;
+        --bg: #fdfefc;
+        --surface: #ffffff;
+        --hover: #f4f7f5;
         --ink: #152322;
         --dim: #566762;
+        --slash: #9caaa4;
         --line: #d9dfdb;
+        --line-strong: #b5c1bb;
         --accent: #006953;
         --warn: #a64319;
+        --code-ink: #254438;
+        --backdrop: #12231f55;
         --pad: clamp(20px, 4vw, 100px);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0a0e16;
+        --surface: #111827;
+        --hover: rgba(56, 189, 248, 0.08);
+        --ink: #ffffff;
+        --dim: rgba(255, 255, 255, 0.9);
+        --slash: rgba(255, 255, 255, 0.72);
+        --line: rgba(255, 255, 255, 0.16);
+        --line-strong: rgba(255, 255, 255, 0.3);
+        --accent: #38bdf8;
+        --warn: #fb923c;
+        --code-ink: #f8fafc;
+        --backdrop: rgba(2, 6, 23, 0.72);
       }
       * {
         box-sizing: border-box;
@@ -20,7 +51,7 @@
       body {
         margin: 0;
         color: var(--ink);
-        background: #fdfefc;
+        background: var(--bg);
         font:
           14px/1.45 -apple-system,
           BlinkMacSystemFont,
@@ -78,9 +109,29 @@
         color: var(--accent);
       }
       nav span {
-        color: #9caaa4;
+        color: var(--slash);
         font-size: 19px;
         font-weight: 300;
+      }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      #theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--dim);
+        font-size: 12px;
+        padding: 5px 10px;
+        border: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      #theme-toggle:hover {
+        color: var(--ink);
+        border-color: var(--line-strong);
+        text-decoration: none;
       }
       h2 {
         font-size: 24px;
@@ -145,7 +196,7 @@
       section {
         padding-top: 34px;
         padding-bottom: 32px;
-        border-bottom: 1px solid #b5c1bb;
+        border-bottom: 1px solid var(--line-strong);
       }
       #stats {
         display: grid;
@@ -214,7 +265,7 @@
         padding-right: 0;
       }
       tbody tr:hover {
-        background: #f4f7f5;
+        background: var(--hover);
       }
       #history th:nth-child(2),
       #history td:nth-child(2) {
@@ -270,15 +321,17 @@
         max-height: 100dvh;
         max-width: 100%;
         padding: 0;
+        color: var(--ink);
+        background: var(--bg);
       }
       dialog::backdrop {
-        background: #12231f55;
+        background: var(--backdrop);
       }
       .sticky {
         position: sticky;
         top: 0;
         padding: 20px var(--pad);
-        background: white;
+        background: var(--surface);
         border-bottom: 1px solid var(--line);
       }
       #content {
@@ -291,7 +344,7 @@
       pre {
         white-space: pre-wrap;
         font-size: 12px;
-        color: #254438;
+        color: var(--code-ink);
       }
       footer {
         padding-block: 20px;
@@ -315,6 +368,13 @@
         h1,
         nav a {
           font-size: 16px;
+        }
+        .header-right {
+          gap: 10px;
+        }
+        #theme-toggle {
+          font-size: 11px;
+          padding: 4px 8px;
         }
         #stamp {
           font-size: 10px;
@@ -402,7 +462,10 @@
         ><span>/</span>
         <h1>Evidence</h1>
       </nav>
-      <span id="stamp" role="status"></span>
+      <div class="header-right">
+        <span id="stamp" role="status"></span>
+        <button id="theme-toggle" type="button" aria-label="Switch color theme">Dark</button>
+      </div>
     </header>
     <main>
       <div id="error" hidden role="alert"></div>
@@ -629,7 +692,7 @@
         }
         $("daily").innerHTML =
           lines && period > 1
-            ? '<svg role="img" aria-label="Completed streams per UTC day"><path d="M0 74H10000" stroke="#d9dfdb"/>' +
+            ? '<svg role="img" aria-label="Completed streams per UTC day"><path d="M0 74H10000" stroke="var(--line-strong)"/>' +
               lines +
               '</svg><div class="row"><small>Daily streams · UTC</small><small>Peak ' +
               max +
@@ -1018,6 +1081,21 @@
             refresh();
           }
         };
+      function syncThemeButton() {
+        const dark = document.documentElement.dataset.theme === "dark";
+        const btn = $("theme-toggle");
+        btn.textContent = dark ? "Light" : "Dark";
+        btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      }
+      $("theme-toggle").onclick = () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem("upwind-theme", next);
+        } catch {}
+        syncThemeButton();
+      };
+      syncThemeButton();
       refresh();
       setInterval(refresh, 60000);
     </script>

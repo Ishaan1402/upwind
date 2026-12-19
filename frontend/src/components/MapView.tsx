@@ -8,6 +8,7 @@ interface MapViewProps {
   location: LocationInfo | null;
   observation: ObservationInfo | null;
   whyData?: WhyResponse | null;
+  theme?: 'dark' | 'light';
   onMapClick: (lat: number, lon: number) => void;
 }
 
@@ -20,13 +21,15 @@ const checkWebGlSupport = (): boolean => {
   }
 };
 
-export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData, onMapClick }) => {
+export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData, theme = 'dark', onMapClick }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const fireMarkersRef = useRef<maplibregl.Marker[]>([]);
   const activePopupRef = useRef<maplibregl.Popup | null>(null);
   const activeHotspotIdRef = useRef<string | null>(null);
+  const themeRef = useRef<'dark' | 'light'>(theme);
+  themeRef.current = theme;
 
   const [webGlSupported, setWebGlSupported] = useState<boolean>(true);
 
@@ -56,6 +59,16 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
               ],
               tileSize: 256,
               attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
+            },
+            'carto-light': {
+              type: 'raster',
+              tiles: [
+                'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+                'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+                'https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
+              ],
+              tileSize: 256,
+              attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
             }
           },
           layers: [
@@ -64,7 +77,16 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
               type: 'raster',
               source: 'carto-dark',
               minzoom: 0,
-              maxzoom: 19
+              maxzoom: 19,
+              layout: { visibility: themeRef.current === 'dark' ? 'visible' : 'none' }
+            },
+            {
+              id: 'carto-light-layer',
+              type: 'raster',
+              source: 'carto-light',
+              minzoom: 0,
+              maxzoom: 19,
+              layout: { visibility: themeRef.current === 'light' ? 'visible' : 'none' }
             }
           ]
         },
@@ -131,6 +153,24 @@ export const MapView: React.FC<MapViewProps> = ({ location, observation, whyData
       }
     };
   }, []);
+
+  // Swap basemap tiles cleanly when light/dark theme changes
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map) return;
+    const apply = () => {
+      try {
+        if (map.getLayer('carto-dark-layer')) {
+          map.setLayoutProperty('carto-dark-layer', 'visibility', theme === 'dark' ? 'visible' : 'none');
+        }
+        if (map.getLayer('carto-light-layer')) {
+          map.setLayoutProperty('carto-light-layer', 'visibility', theme === 'light' ? 'visible' : 'none');
+        }
+      } catch (_) {}
+    };
+    if (map.isStyleLoaded()) apply();
+    else map.once('load', apply);
+  }, [theme]);
 
   // Update main location AQI pin
   useEffect(() => {
