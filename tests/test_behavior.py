@@ -104,3 +104,13 @@ def test_documented_glob_shape_matches_removed_pytest_and_cli_items():
     assert blocking == ["cli_help[blank] / backend.bench: changed"]  # a changed item fails under any glob
     blocking, _ = behavior.compare(old, new, ["*"])
     assert blocking == ["cli_help[blank] / backend.bench: changed"]
+
+
+def test_pattern_without_wildcards_is_a_prefix_for_removals_only():
+    old = _lock({"test tests/test_accuracy_aqs.py::a": "1", "test tests/test_tune.py::b": "2", "keep": "3"})
+    new = _lock({"keep": "4"})
+    blocking, allowed = behavior.compare(old, new, ["s/test tests/test_accuracy_", "s/test tests/test_tune.py::"])
+    assert len(allowed) == 2
+    assert blocking == ["s / keep: changed"]
+    blocking, _ = behavior.compare(old, new, ["s/"])  # even a prefix of everything never excuses a change
+    assert blocking == ["s / keep: changed"]

@@ -957,8 +957,17 @@ def compare(old: Dict[str, Any], new: Dict[str, Any], allow: List[str]) -> Tuple
 
 
 def _allowed(section: str, item: str, allow: List[str]) -> bool:
+    """A pattern with * ? or [ is a glob; one without is a prefix. Prefixes exist because chat and markdown
+    tools often eat the * characters out of pasted commands."""
     bare = re.sub(r"\[.*\]$", "", section)
-    return any(fnmatch.fnmatchcase(f"{bare}/{item}", pat) or fnmatch.fnmatchcase(f"{section}/{item}", pat) for pat in allow)
+    targets = (f"{bare}/{item}", f"{section}/{item}")
+    for pat in allow:
+        if any(ch in pat for ch in "*?["):
+            if any(fnmatch.fnmatchcase(t, pat) for t in targets):
+                return True
+        elif any(t.startswith(pat) for t in targets):
+            return True
+    return False
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -970,7 +979,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_check = sub.add_parser("check", help="compare the code now against the lock")
     p_check.add_argument("--lock", default=str(LOCK))
     p_check.add_argument("--allow-removed", action="append", default=[], metavar="GLOB",
-                         help="glob of 'section/item' that may disappear, e.g. 'files/backend/bench/data/trial-20261218-dev2/*'. "
+                         help="'section/item' prefix (or glob) that may disappear, e.g. 'files/backend/bench/data/trial-20261218-dev2/'. "
                               "Only removals: a changed or added item always fails.")
     p_check.add_argument("--skip-pytest", action="store_true")
     p_check.add_argument("--save", help="also write the fresh snapshot here")
