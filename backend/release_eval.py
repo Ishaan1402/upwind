@@ -27,7 +27,7 @@ SCENARIOS = {
 }
 KINDS = {"attribution", "neighbors", "scope", "trend", "value", "map"}
 # Calibrated 2026-12-19 on the checked judge (gpt-oss-120b + backend/bench/reviewer.txt), 3 runs saved in
-# backend/bench/data/release-calibration/. The writer's answers to these 10 scenarios were judged unsupported
+# backend/bench/data/release-calibration.json.gz. The writer's answers to these 10 scenarios were judged unsupported
 # 8 of 30 times (26.7%). At that rate a healthy writer gets >= 5 of 10 grounded 97% of the time; 9 of 10
 # would fail a healthy writer 79% of the time. With only 10 answers the bar is weak: it blocks reliably
 # (>= 85%) only when 70% or more of answers are unsupported, so the weekly paired eval is the regression check.
