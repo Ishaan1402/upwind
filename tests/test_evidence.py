@@ -210,7 +210,7 @@ def test_archived_gate_rechecks_controls(tmp_path):
     sha = "a" * 40
     (tmp_path / "corpus.json").write_text(json.dumps(rows))
     (tmp_path / "quality.json").write_text(
-        json.dumps(dict(sha=sha, passed=True, grounded=10, pairs_correct=6))
+        json.dumps(dict(sha=sha, passed=True, grounded=10, pairs_correct=6, blocking_pairs_correct=5))
     )
 
     def archive():

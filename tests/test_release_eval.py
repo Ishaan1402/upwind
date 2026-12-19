@@ -51,7 +51,8 @@ def test_gate_blocks_failed_and_incomplete_runs(fault):
     elif fault == "duplicate":
         rows[-1] = rows[0]
     elif fault == "ungrounded":
-        rows[0]["verdict"] = rows[1]["verdict"] = verdict(False)
+        for i in range(6):  # 4 of 10 grounded is below the calibrated bar of 5
+            rows[i]["verdict"] = verdict(False)
     elif fault == "fallback":
         rows[0]["fallback"] = True
     elif fault == "unavailable":
@@ -333,3 +334,107 @@ def test_release_judge_uses_checked_reviewer_setup(monkeypatch):
     assert ok.verdict == "pass" and ok.grounded is True
     assert bad.verdict == "fail" and bad.grounded is False
     assert "altitude" in bad.hallucinations[0]
+
+
+def _checked_judge(monkeypatch, replies):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from backend import llm_judge
+
+    calls = []
+
+    async def fake_create(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(
+            model="openai/gpt-oss-120b",
+            usage=SimpleNamespace(prompt_tokens=600, completion_tokens=150),
+            choices=[SimpleNamespace(message=SimpleNamespace(content=replies[len(calls) - 1]))],
+        )
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(side_effect=fake_create))))
+    monkeypatch.setattr(llm_judge, "JUDGE_BASE_URL", "https://openrouter.ai/api/v1")
+    monkeypatch.setattr(llm_judge, "DEFAULT_JUDGE_MODEL", "openai/gpt-oss-120b")
+    monkeypatch.setattr(llm_judge, "FALLBACK_JUDGE_MODEL", "")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr("openai.AsyncOpenAI", lambda **kw: client)
+    payload = {"location": {"name": "Bend, OR"}, "observation": {"aqi": 110}, "signals": []}
+    return calls, asyncio.run(llm_judge.judge_narrative(payload, "Measured AirNow AQI 110.", checked=True))
+
+
+@pytest.mark.parametrize("bad", ['{"label": "S", "issues": []}', "", "not json at all"])
+def test_unreadable_checked_reply_is_retried_once(monkeypatch, bad):
+    calls, verdict = _checked_judge(monkeypatch, [bad, '{"label": "S", "issues": [], "useful": true}'])
+    assert len(calls) == 2
+    assert verdict.verdict == "pass" and verdict.grounded is True
+    assert verdict.format_retries == 1
+    assert verdict.judge_input_tokens == 1200 and verdict.judge_output_tokens == 300  # both calls counted
+    assert verdict.raw_reply == '{"label": "S", "issues": [], "useful": true}'
+
+
+def test_unreadable_twice_stays_unjudged_and_fails_the_gate(monkeypatch):
+    calls, verdict = _checked_judge(monkeypatch, ["", '{"label": "S"}'])
+    assert len(calls) == 2
+    assert verdict.verdict == "unknown" and verdict.grounded is None and verdict.judge_model is None
+    assert verdict.format_retries == 1 and verdict.raw_reply == '{"label": "S"}'
+    assert verdict.rejected_replies == ["", '{"label": "S"}']
+    assert "unreadable" in verdict.reasoning
+
+
+def test_a_readable_judgment_is_never_asked_again(monkeypatch):
+    bad = '{"label": "U", "issues": [{"type": "altitude", "quote": "x", "why": "y"}], "useful": false}'
+    calls, verdict = _checked_judge(monkeypatch, [bad, '{"label": "S", "issues": [], "useful": true}'])
+    assert len(calls) == 1 and verdict.verdict == "fail" and verdict.format_retries == 0
+
+
+def test_release_rows_keep_raw_reply_retries_and_tokens():
+    from backend.llm_judge import JudgeResult
+
+    rec = gate._judge_record(JudgeResult(verdict="pass", grounded=True, judge_model="m", judge_input_tokens=5,
+                                         judge_output_tokens=7, raw_reply="{}", format_retries=1))
+    assert rec["judge_tokens"] == [5, 7] and rec["format_retries"] == 1 and rec["raw_reply"] == "{}"
+    assert rec["verdict"] == "pass" and rec["judge_model"] == "m"
+
+
+def _passing_run():
+    pairs = gate.select_pairs(0)
+    controls = [{"id": r["id"], "verdict": verdict(r["expected"] == "pass")} for r in pairs]
+    rows = [{"scenario": n, "narrative": "candidate", "verdict": verdict(True), "fallback": False} for n in gate.SCENARIOS]
+    return pairs, controls, rows
+
+
+def test_calibrated_answer_bar_is_five_of_ten():
+    pairs, controls, rows = _passing_run()
+    for i in range(5):
+        rows[i]["verdict"] = verdict(False)
+    assert gate.evaluate(rows, controls, pairs)["passed"]
+    rows[5]["verdict"] = verdict(False)
+    result = gate.evaluate(rows, controls, pairs)
+    assert not result["passed"] and "fewer than 5 grounded generations" in result["errors"]
+
+
+@pytest.mark.parametrize("kind", sorted(gate.KINDS))
+def test_only_blocking_pairs_block(kind):
+    pairs, controls, rows = _passing_run()
+    i = next(n for n, r in enumerate(pairs) if r["kind"] == kind and r["expected"] == "fail")
+    controls[i]["verdict"]["grounded"] = True  # the judge misses the planted error
+    result = gate.evaluate(rows, controls, pairs)
+    assert result["passed"] is (kind in gate.REPORT_ONLY_KINDS)
+    assert result["pair_results"][kind] is False
+    assert gate.REPORT_ONLY_KINDS == {"scope"}
+
+
+def test_unreadable_report_only_control_still_fails():
+    pairs, controls, rows = _passing_run()
+    i = next(n for n, r in enumerate(pairs) if r["kind"] == "scope")
+    controls[i]["verdict"] = {"verdict": "unknown", "grounded": None, "judge_model": None}
+    assert not gate.evaluate(rows, controls, pairs)["passed"]
+
+
+def test_review_wrapped_as_a_json_string_is_read():
+    # Seen in calibration run 2: {"final": "{\"label\": ...}"} came back twice and left a control unjudged.
+    from backend.bench.confirm import parse_review
+
+    raw = json.dumps({"final": json.dumps({"label": "S", "issues": [], "useful": True})})
+    assert parse_review(raw) == {"label": "S", "useful": True, "issues": []}
+    with pytest.raises(ValueError):
+        parse_review(json.dumps({"final": "not json"}))
