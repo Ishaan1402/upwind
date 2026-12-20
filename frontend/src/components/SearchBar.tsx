@@ -51,6 +51,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSearch, onLocate, onErro
         <Search className="search-icon" size={18} />
         <input
           type="text"
+          aria-label="ZIP code or city"
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder="Enter US ZIP code or City, State"
