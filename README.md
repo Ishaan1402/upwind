@@ -52,7 +52,7 @@ regulatory index. Attribution remains an evidence-based hypothesis.
 
 ## Metrics & evidence
 
-Visit `/evidence/` on the running server. Live summaries use best-effort SQLite telemetry for 1, 7, 30 or 90 days. Scheduled probes have their own cohort. Run detail contains only fixed, non-customer fixtures. The public API does not return live drafts, locations or cache contents. Judge decisions do not establish factual accuracy or atmospheric cause.
+Visit `/evidence/` on the running server. Live summaries use best-effort SQLite telemetry for 1, 7, 30 or 90 days. Five daily probes (Raleigh, Chicago, Houston, Denver and Seattle) appear separately from app traffic. Manual workflow runs also run the probes. Run detail contains only fixed, non-customer fixtures. The public API does not return live drafts, locations or cache contents. Judge decisions do not establish factual accuracy or atmospheric cause.
 
 Run `python -m pytest tests/test_evidence.py tests/test_release_eval.py tests/test_pilot_provenance.py` offline. For a local telemetry export use `python -m backend.metrics report --days 30 --out metrics.json`. Keep the full report private.
 

@@ -67,8 +67,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSearch, onLocate, onErro
             {locating ? <Loader2 className="animate-spin text-accent" size={16} /> : <Locate size={18} />}
           </button>
         )}
-        <button type="submit" className="search-btn" disabled={loading || locating || !term.trim()}>
-          {loading ? <Loader2 className="animate-spin" size={16} /> : 'Search'}
+        <button type="submit" aria-label="Search" className="search-btn" disabled={loading || locating || !term.trim()}>
+          {loading ? <Loader2 className="animate-spin" size={16} /> : <>
+            <span className="submit-label">Search</span>
+            <Search className="submit-icon" size={16} />
+          </>}
         </button>
       </div>
     </form>

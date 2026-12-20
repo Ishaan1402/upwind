@@ -2,7 +2,7 @@ name: Narrative Eval
 
 on:
   schedule:
-    # Mon-Sat 11:00 UTC: free offline checks only (no secrets, no model calls).
+    # Mon-Sat 11:00 UTC: offline checks and five production probes.
     - cron: '0 11 * * 1-6'
     # Weekly Sunday 11:00 UTC: release_eval gate, probes, and capped 30-answer sample.
     - cron: '0 11 * * 0'
@@ -156,9 +156,9 @@ jobs:
             weekly-verdicts.jsonl
 
   probes:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * 0')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
