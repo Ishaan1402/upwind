@@ -202,6 +202,15 @@
         padding-bottom: 32px;
         border-bottom: 1px solid var(--line-strong);
       }
+      #verification .row { flex-wrap: wrap; }
+      #verification select { max-width: 100%; }
+      #matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; margin-top: 20px; }
+      #matrix .ledger + .ledger { margin: 0; }
+      #matrix td, #matrix th { width: 33%; }
+      #matrix tbody tr:last-child td { border-bottom: 1px solid var(--line); }
+      @media (max-width: 780px) {
+        #matrix { grid-template-columns: 100%; gap: 16px; }
+      }
       #stats {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
@@ -503,6 +512,20 @@
           <div id="feeds"></div>
         </details>
       </section>
+      <section id="verification" hidden>
+        <div class="row">
+          <h2>Verifier</h2>
+          <select id="experiment" aria-label="Evaluation dataset and verifier">
+            <option value="controls.judge">Controlled edits · DeepSeek</option>
+            <option value="controls.rules">Controlled edits · Rules</option>
+            <option value="controls.hybrid">Controlled edits · DeepSeek + rules</option>
+            <option value="agent_agreement.critic">Agent labels · Short critic</option>
+            <option value="agent_agreement.rules">Agent labels · Extended rules</option>
+            <option value="agent_agreement.hybrid">Agent labels · Short critic + rules</option>
+          </select>
+        </div>
+        <div id="matrix" aria-live="polite"></div>
+      </section>
       <section id="study">
         <h2>Source checks</h2>
         <div id="sources"></div>
@@ -510,11 +533,6 @@
           <summary>Model review · AQI &gt; 100</summary>
           <div id="trial2-table"></div>
           <a href="https://github.com/Ishaan1402/upwind/blob/main/docs/confirmation-2.md">Protocol ↗</a>
-        </details>
-        <details id="accuracy" hidden>
-          <summary>Verifier accuracy · controlled edits</summary>
-          <h3>DeepSeek · 75 pairs</h3>
-          <div id="control-summary"></div>
         </details>
         <details id="previous">
           <summary>Earlier benchmarks</summary>
@@ -528,10 +546,6 @@
           <details>
             <summary>Passes by AQI · exploratory</summary>
             <div id="bands"></div>
-          </details>
-          <details>
-            <summary>Verifier · controls and agent labels</summary>
-            <div id="matrices"></div>
           </details>
           <h3>Development set</h3>
         </div>
@@ -895,30 +909,28 @@
             esc(name), m.before + "/" + m.n, m.after + "/" + m.n, m.gained, m.lost,
           ]),
         );
-        const metrics = (entries) => table(
-          ["Verifier", "TP", "FN", "FP", "TN", "Precision", "Recall", "F1", "Scored"],
-          entries.map(([name, m, n]) => [
-            name, m.tp, m.fn, m.fp, m.tn, frac(m.precision), frac(m.recall),
-            m.f1 == null ? "—" : m.f1.toFixed(3), m.n + "/" + n,
-          ]),
-        );
-        const c = t.controls, a = t.agent_agreement;
-        const j = c.judge;
-        const total = j.n + j.unavailable;
-        $("accuracy").hidden = false;
-        $("control-summary").innerHTML = table(
-          ["Metric", "Rate", "Count"],
-          [["Accuracy", j.accuracy], ["Decision coverage", {k:j.n, n:total}],
-           ["Correct per request", {k:j.tp + j.tn, n:total}], ["Precision", j.precision],
-           ["Recall", j.recall], ["Specificity", j.specificity], ["Both in pair correct", j.both]]
-          .map(([name,m]) => [name, ratio(m.k,m.n), frac(m)])
-          .concat([["F1", j.f1?.toFixed(3) ?? "—", "—"]]),
-        );
-        $("matrices").innerHTML =
-          "<h3>75 reference and error pairs</h3>" +
-          metrics([["Rules", c.rules, 150], ["DeepSeek", c.judge, 150], ["DeepSeek + rules", c.hybrid, 150]]) +
-          "<h3>Generated drafts · agent labels · ambiguous excluded</h3>" +
-          metrics([["Extended rules", a.rules, t.eligible], ["Short critic", a.critic, t.eligible], ["Short critic + rules", a.hybrid, t.eligible]]);
+        $("verification").hidden = false;
+        const select = $("experiment");
+        function renderMatrix() {
+          const [dataset, arm] = select.value.split(".");
+          const m = t[dataset][arm];
+          const rows = [["Flagged", m.tp, m.fp], ["Accepted", m.fn, m.tn]];
+          // Only the paired controls have known class totals for missing decisions.
+          if (m.both) rows.push(["No decision", m.both.n - m.tp - m.fn, m.both.n - m.fp - m.tn]);
+          const total = m.both ? 2 * m.both.n : t.eligible;
+          const rate = (v) => ratio(v.k, v.n);
+          $("matrix").innerHTML =
+            table(["Decision", "Unsupported", "Supported"], rows) +
+            table(["Metric", "Rate", "Count"], [
+              [m.both ? "Accuracy" : "Agreement", rate(m.accuracy), frac(m.accuracy)],
+              ["Precision", rate(m.precision), frac(m.precision)],
+              ["Recall", rate(m.recall), frac(m.recall)],
+              ["F1", m.f1?.toFixed(3) ?? "—", "—"],
+              ["Coverage", ratio(m.n, total), m.n + "/" + total],
+            ]);
+        }
+        select.onchange = renderMatrix;
+        renderMatrix();
         $("losses").onclick = () =>
           openPanel("Paired review", t.examples.map((x) =>
             "<details><summary>" + esc(x.change) + " · " + esc(x.id) + "</summary>" +
@@ -1007,13 +1019,10 @@
         const arms = Object.entries(s.verifier).filter(([, m]) => m.n);
         const neg = (m) => m.tn + m.fp > 0;
         $("verifier").innerHTML = table(
-          ["Verifier", "TP", "FN", "FP", "TN", "Precision", "Recall", "Specificity", "F1", "Neutral edits", "Repeat"],
+          ["Verifier", "Scored", "Precision", "Recall", "Specificity", "F1", "Neutral edits", "Repeat"],
           arms.map(([arm, m]) => [
             esc(arm),
-            m.tp,
-            m.fn,
-            neg(m) ? m.fp : "—",
-            neg(m) ? m.tn : "—",
+            m.n,
             neg(m) ? pct(m.precision) : "—",
             pct(m.recall),
             pct(m.specificity),
