@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="application-name" content="upwind-evidence-v1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" />
     <title>Evidence · Upwind</title>
     <script>
       try {
@@ -16,18 +18,18 @@
     <style>
       :root {
         color-scheme: light;
-        --bg: #fdfefc;
+        --bg: #ffffff;
         --surface: #ffffff;
-        --hover: #f4f7f5;
-        --ink: #152322;
-        --dim: #566762;
-        --slash: #9caaa4;
-        --line: #d9dfdb;
-        --line-strong: #b5c1bb;
-        --accent: #006953;
+        --hover: #f1f5f9;
+        --ink: #0f172a;
+        --dim: #475569;
+        --slash: #64748b;
+        --line: #e2e8f0;
+        --line-strong: #cbd5e1;
+        --accent: #0369a1;
         --warn: #a64319;
-        --code-ink: #254438;
-        --backdrop: #12231f55;
+        --code-ink: #334155;
+        --backdrop: #0f172a55;
         --pad: clamp(20px, 4vw, 100px);
       }
       :root[data-theme="dark"] {
@@ -53,7 +55,7 @@
         color: var(--ink);
         background: var(--bg);
         font:
-          14px/1.45 -apple-system,
+          14px/1.45 Inter, system-ui, -apple-system,
           BlinkMacSystemFont,
           "Segoe UI",
           sans-serif;
@@ -105,7 +107,15 @@
         align-items: center;
         gap: 8px;
       }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      nav a { font-weight: 700; }
       nav svg {
+        width: 36px;
+        height: 36px;
+        padding: 6px;
+        border-radius: 8px;
+        background: rgba(2,132,199,.1);
+        border: 1px solid rgba(2,132,199,.28);
         color: var(--accent);
       }
       nav span {
@@ -430,10 +440,14 @@
           padding: 9px 10px 9px 0;
           font-size: 13px;
         }
-        #history td:nth-child(n + 5):nth-child(-n + 7),
-        #history th:nth-child(n + 5):nth-child(-n + 7) {
-          display: none;
+        #history :is(th, td):first-child, #sources :is(th, td):first-child {
+          position: sticky;
+          left: 0;
+          background: var(--bg);
+          border-right: 1px solid var(--line);
         }
+        #history :is(th, td):nth-child(2), #sources :is(th, td):nth-child(2) { padding-left: 10px; }
+        .actionline { flex-wrap: wrap; }
         #history button {
           display: block;
           min-width: 0;
@@ -452,24 +466,33 @@
           flex-wrap: wrap;
         }
       }
+      @media (max-width: 440px) {
+        header { gap: 6px; }
+        nav { gap: 7px; }
+        nav svg { width: 30px; height: 30px; padding: 4px; }
+        #stamp { max-width: 75px; }
+      }
+      @media (max-width: 360px) {
+        #stamp { display: none; }
+      }
     </style>
   </head>
   <body>
     <header>
       <nav>
-        <a href="/"
+        <a href="/" id="map-link" aria-label="Upwind map"
           ><svg
             width="25"
             height="25"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.7"
+            stroke-width="2"
             stroke-linecap="round"
             aria-hidden="true"
           >
             <path
-              d="M2 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"
+              d="M2 8h8a2.5 2.5 0 1 0-2.5-2.5M2 12h17.5a2.5 2.5 0 1 0-2.5-2.5M2 16h12a2.5 2.5 0 1 1-2.5 2.5"
             /></svg
           >Upwind</a
         ><span>/</span>
@@ -582,7 +605,7 @@
         >Methodology ↗</a
       >
     </footer>
-    <dialog id="modal">
+    <dialog id="modal" aria-labelledby="title">
       <div class="row sticky">
         <h3 id="title"></h3>
         <button id="close">Close</button>
@@ -745,14 +768,15 @@
           ? "—"
           : '<span class="' + (x.bench.regressions && x.bench.regressions.length ? "bad" : "") + '">' + f(x.bench) + "</span>";
       function historyView() {
-        const night = data.runs.find((x) => x.kind === "nightly");
-        const stale = night && Date.now() - Date.parse(night.at) > 8 * 86400000;
+        const night = data.runs.find((x) => x.kind === "nightly" || x.kind === "manual");
+        const scheduled = data.runs.find((x) => x.kind === "nightly");
+        const stale = scheduled && Date.now() - Date.parse(scheduled.at) > 8 * 86400000;
         $("night").innerHTML =
           '<a href="https://github.com/Ishaan1402/upwind/actions/workflows/eval.yml">Weekly review ↗</a> · Sun 11:00 UTC · ' +
           (!night
-            ? "No scheduled runs archived"
-            : (stale ? '<span class="bad">Overdue</span> · ' : "") +
-              date(night.at) +
+            ? "No reviews recorded"
+            : (stale ? '<span class="bad">Schedule overdue</span> · ' : "") +
+              (night.kind === "manual" ? "Manual · " : "Scheduled · ") + date(night.at) +
               " · " +
               badge(night.result) +
               " · Probes " +
@@ -1109,6 +1133,14 @@
             refresh();
           }
         };
+      // Return to the same map entry. Direct visits and new tabs use the normal link.
+      $("map-link").onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || history.length < 2) return;
+        if (document.referrer === location.origin + "/") {
+          e.preventDefault();
+          history.back();
+        }
+      };
       function syncThemeButton() {
         const dark = document.documentElement.dataset.theme === "dark";
         const btn = $("theme-toggle");
@@ -1123,12 +1155,14 @@
         } catch {}
         syncThemeButton();
       };
-      window.addEventListener("pageshow", () => {
+      function restoreTheme() {
         try {
           document.documentElement.dataset.theme = localStorage.getItem("upwind-theme") === "light" ? "light" : "dark";
         } catch {}
         syncThemeButton();
-      });
+      }
+      window.addEventListener("pageshow", restoreTheme);
+      window.addEventListener("storage", restoreTheme);
       syncThemeButton();
       refresh();
       setInterval(refresh, 60000);

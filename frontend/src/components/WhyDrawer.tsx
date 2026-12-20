@@ -5,6 +5,8 @@ import { X, AlertCircle, Sparkles, CheckCircle2, XCircle, Loader2, Radio, Flame,
 
 interface WhyDrawerProps {
   isOpen: boolean;
+  refreshing: boolean;
+  onRetry: () => void;
   onClose: () => void;
   location: LocationInfo | null;
   observation: ObservationInfo | null;
@@ -37,7 +39,7 @@ const DEFAULT_STEPS: InternalToolStep[] = [
 ];
 
 export const WhyDrawer: React.FC<WhyDrawerProps> = ({
-  isOpen,
+  isOpen, refreshing, onRetry,
   onClose,
   location,
   observation,
@@ -46,13 +48,23 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
   onSignalsReady: onSignalsReadyProp
 }) => {
   const [toolSteps, setToolSteps] = useState<InternalToolStep[]>(DEFAULT_STEPS);
-  const [totalWallMs, setTotalWallMs] = useState<number>(0);
+  const [sourceMs, setSourceMs] = useState<number>(0);
   const [isTraceCollapsed, setIsTraceCollapsed] = useState<boolean>(false);
   const [signals, setSignals] = useState<SignalItem[]>([]);
   const [hypotheses, setHypotheses] = useState<HypothesisItem[]>([]);
   const [streamedNarrative, setStreamedNarrative] = useState<string>('');
   const [isStreamingLLM, setIsStreamingLLM] = useState<boolean>(false);
-  const [retry, setRetry] = useState(0);
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    const node = dialog.current;
+    if (!isOpen || !node) return;
+    const opener = document.activeElement;
+    node.showModal();
+    return () => {
+      node.close();
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
   const [error, setError] = useState<string | null>(null);
 
   // Drag gesture state for mobile bottom sheet
@@ -131,7 +143,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
 
     // Reset state for new SSE stream
     setToolSteps(DEFAULT_STEPS.map(s => ({ ...s, status: 'pending' })));
-    setTotalWallMs(0);
+    setSourceMs(0);
     setIsTraceCollapsed(false);
     setSignals([]);
     setHypotheses([]);
@@ -156,7 +168,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
       onSignalsReady: (data) => {
         setSignals(data.signals || []);
         setHypotheses(data.hypotheses || []);
-        if (typeof data.total_ms === 'number') setTotalWallMs(data.total_ms);
+        if (typeof data.total_ms === 'number') setSourceMs(data.total_ms);
         onSignalsReadyProp?.(data);
         setIsStreamingLLM(true);
         // Automatically collapse tool execution accordion so narrative takes center stage
@@ -169,7 +181,6 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
         setIsStreamingLLM(false);
         if (data.narrative) {
           setStreamedNarrative(data.narrative);
-          if (data.completion_ms) setTotalWallMs(data.completion_ms);
         }
         if (location) trackEvent('briefing_completed', locationDetail(location));
       },
@@ -183,14 +194,9 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
     return () => {
       closeStream();
     };
-  }, [isOpen, location, observation, observationToken, retry]);
+  }, [isOpen, location, observation, observationToken]);
 
   if (!isOpen) return null;
-
-  // Display Real-time until backend delivers total wall-clock time
-  const completedCount = toolSteps.filter(s =>
-    s.status === 'done' || s.status === 'absent' || s.status === 'warning'
-  ).length;
 
   // Wind-dependent steps (WFIGS / FIRMS) can't start until the wind vector resolves
   const weatherStep = toolSteps.find(s => s.step === 'weather_vector');
@@ -204,7 +210,8 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
   const unavailableCount = signals.filter(sig => sig.status === 'unavailable').length;
 
   return (
-    <div className="drawer-overlay" onClick={onClose}>
+    <dialog ref={dialog} className="drawer-overlay" aria-labelledby="drawer-title"
+      onCancel={onClose} onClick={onClose}>
       <div
         className="drawer-panel"
         onClick={(e) => e.stopPropagation()}
@@ -232,10 +239,14 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
           <div className="drawer-header">
             <div className="flex items-center gap-2">
               <Sparkles className="text-accent" size={20} />
-              <h3 className="drawer-title">Air Quality Breakdown</h3>
+              <div>
+                <h3 id="drawer-title" className="drawer-title">{location?.name}</h3>
+                <div className="drawer-reading">AQI {observation?.aqi} · {observation?.category}</div>
+              </div>
             </div>
             <button
               onClick={onClose}
+              aria-label="Close explanation"
               className="drawer-close-btn"
               onPointerDown={(e) => e.stopPropagation()}
             >
@@ -245,26 +256,25 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
         </div>
 
         <div className="drawer-body">
-          <div className="trace-section">
+          <div className="trace-section" hidden={!!error}>
             {/* Collapsible tool trace bar */}
-            {(signals.length > 0 || isTraceCollapsed) && (
-              <div
+            {(signals.length > 0 || isStreamingLLM || streamedNarrative) && (
+              <button type="button" aria-expanded={!isTraceCollapsed}
                 className="collapsible-trace-bar"
                 onClick={() => setIsTraceCollapsed(prev => !prev)}
               >
-                <div className="trace-bar-title">
-                  <CheckCircle2 size={16} className="text-emerald-400" />
-                  <span>{completedCount} Steps completed</span>
-                  <span className="trace-bar-badge">{totalWallMs > 0 ? `${(totalWallMs / 1000).toFixed(1)}s` : 'Real-time'}</span>
-                </div>
-                <div className="flex items-center gap-1 text-zinc-400" style={{ fontSize: '0.75rem' }}>
-                  {isTraceCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-                </div>
-              </div>
+                <span className="trace-bar-title">
+                  Source checks
+                  {sourceMs > 0 && <span className="trace-bar-badge">
+                    {sourceMs < 100 ? '<0.1s' : (sourceMs / 1000).toFixed(1) + 's'}
+                  </span>}
+                </span>
+                {isTraceCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+              </button>
             )}
 
             {/* Tool execution trace container */}
-            <div className={`trace-collapse-wrapper ${isTraceCollapsed ? 'is-collapsed' : ''}`}>
+            <div aria-hidden={isTraceCollapsed} className={`trace-collapse-wrapper ${isTraceCollapsed ? 'is-collapsed' : ''}`}>
               <div className="trace-collapse-inner">
                 <div className="tool-execution-container">
                   <div className="tool-steps-list">
@@ -336,21 +346,15 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
             <div className="drawer-state-container text-red-400">
               <AlertCircle size={32} />
               <p className="state-text" role="alert">{error}</p>
-              <button type="button" onClick={() => setRetry(n => n + 1)}>Retry explanation</button>
+              <button className="show-why-btn" type="button" disabled={refreshing} onClick={onRetry}>
+                {refreshing ? 'Refreshing…' : 'Refresh reading and retry'}
+              </button>
             </div>
           )}
 
           {/* Real-time Streaming LLM Briefing & Evidence Package */}
-          {(streamedNarrative || signals.length > 0) && (
+          {!error && (streamedNarrative || isStreamingLLM) && (
             <div className="evidence-container">
-              {/* Good AQI Short-Circuit Lead Banner */}
-              {isGoodAqi && (
-                <div className="good-aqi-lead-banner">
-                  <CheckCircle2 size={18} className="text-emerald-400" />
-                  <span>Air quality is Good (AQI {observation?.aqi}), no elevated surface pollution to attribute.</span>
-                </div>
-              )}
-
               {/* Streaming Narrative Briefing Box */}
               <div className="narrative-box">
                 <h4 className="section-subtitle">Why this AQI?</h4>
@@ -359,7 +363,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
                     {coverage.mode === 'international' ? 'International data' : 'Best-effort data'} • {coverage.disclaimer}
                   </p>
                 )}
-                <p className="narrative-text">
+                <p className="narrative-text" aria-live="polite">
                   {streamedNarrative}
                   {isStreamingLLM && !streamedNarrative && <span role="status">Checking the explanation…</span>}
                 </p>
@@ -369,11 +373,11 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
               {relevantHypotheses.length > 0 && (
                 <div className="hypotheses-section">
                   <h4 className="section-subtitle">
-                    {isGoodAqi ? "Context" : "Attribution Hypotheses"}
+                    {isGoodAqi ? "Context" : "Possible causes"}
                   </h4>
                   {isGoodAqi && (
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                      These factors are present nearby in the atmosphere, but surface air quality remains healthy.
+                      Nearby activity may not affect the local reading.
                     </p>
                   )}
                   {relevantHypotheses.map((h) => (
@@ -417,7 +421,7 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
               {/* Signals Grid */}
               {signals.length > 0 && (
                 <div className="signals-section">
-                  <h4 className="section-subtitle">Signals</h4>
+                  <h4 className="section-subtitle">Source data</h4>
                   <div className="signals-grid">
                     {gridSignals.map((sig) => (
                       <div key={sig.id} className={`signal-chip status-${sig.status}`}>
@@ -439,6 +443,6 @@ export const WhyDrawer: React.FC<WhyDrawerProps> = ({
 
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };

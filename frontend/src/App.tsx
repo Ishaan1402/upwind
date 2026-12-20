@@ -7,6 +7,8 @@ import { AqiCard } from './components/AqiCard';
 import { WhyDrawer } from './components/WhyDrawer';
 import { fetchAqiData, fetchAqiByCoords, trackEvent, locationDetail } from './services/api';
 
+type Selection = string | { lat: number; lon: number };
+
 export const App: React.FC = () => {
   const [location, setLocation] = useState<LocationInfo | null>(null);
   const [observation, setObservation] = useState<ObservationInfo | null>(null);
@@ -24,6 +26,7 @@ export const App: React.FC = () => {
       return 'dark';
     }
   });
+  const selection = React.useRef<Selection>('90210');
   const reqIdRef = React.useRef(0);
 
   useEffect(() => {
@@ -40,14 +43,18 @@ export const App: React.FC = () => {
       } catch {}
     };
     window.addEventListener('pageshow', restoreTheme);
-    return () => window.removeEventListener('pageshow', restoreTheme);
+    window.addEventListener('storage', restoreTheme);
+    return () => {
+      window.removeEventListener('pageshow', restoreTheme);
+      window.removeEventListener('storage', restoreTheme);
+    };
   }, []);
 
   const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
 
-  // Load default location on initial mount (e.g. 90210 Beverly Hills / Los Angeles)
+  // Restore the last public place when returning from Evidence.
   useEffect(() => {
-    handleSearch('90210');
+    loadReading(history.state?.upwindPlace || '90210');
   }, []);
 
   // Enforce tab title to Upwind
@@ -63,47 +70,39 @@ export const App: React.FC = () => {
     }
   }, [errorAqi]);
 
-  const handleSearch = async (query: string) => {
+  const loadReading = async (query: Selection) => {
     const reqId = ++reqIdRef.current;
     setLoadingAqi(true);
     setErrorAqi(null);
     try {
-      const res = await fetchAqiData(query);
+      const res = typeof query === 'string'
+        ? await fetchAqiData(query)
+        : await fetchAqiByCoords(query.lat, query.lon);
       if (reqId !== reqIdRef.current) return;
+      selection.current = query;
       setLocation(res.location);
       setObservation(res.observation);
       setCoverage(res.coverage ?? null);
       setObservationToken(res.observation_token ?? null);
       setWhyData(null);
-      trackEvent('aqi_view', query.trim());
-    } catch (err: any) {
+      trackEvent('aqi_view', locationDetail(res.location));
+      // Never put device coordinates or signed tokens in the URL or history.
+      const place = res.location.zip_code || (typeof query === 'string' ? query : res.location.city);
+      try {
+        history.replaceState({ ...history.state, upwindPlace: place }, '');
+      } catch {
+        // History may be unavailable in embedded browsers.
+      }
+    } catch (error) {
       if (reqId !== reqIdRef.current) return;
-      setErrorAqi(err.message || 'Upwind currently covers US states & territories only.');
+      setDrawerOpen(false);
+      setErrorAqi(error instanceof Error ? error.message : 'Unable to load the reading.');
     } finally {
       if (reqId === reqIdRef.current) setLoadingAqi(false);
     }
   };
 
-  const handleMapClick = async (lat: number, lon: number) => {
-    const reqId = ++reqIdRef.current;
-    setLoadingAqi(true);
-    setErrorAqi(null);
-    try {
-      const res = await fetchAqiByCoords(lat, lon);
-      if (reqId !== reqIdRef.current) return;
-      setLocation(res.location);
-      setObservation(res.observation);
-      setCoverage(res.coverage ?? null);
-      setObservationToken(res.observation_token ?? null);
-      setWhyData(null);
-      trackEvent('aqi_view', `${Number(lat).toFixed(4)},${Number(lon).toFixed(4)}`);
-    } catch (err: any) {
-      if (reqId !== reqIdRef.current) return;
-      setErrorAqi(err.message || 'Upwind currently covers US states & territories only.');
-    } finally {
-      if (reqId === reqIdRef.current) setLoadingAqi(false);
-    }
-  };
+  const handleMapClick = (lat: number, lon: number) => loadReading({ lat, lon });
 
   const handleShowWhy = () => {
     if (location) trackEvent('why_open', locationDetail(location));
@@ -124,7 +123,7 @@ export const App: React.FC = () => {
         </div>
 
         <SearchBar
-          onSearch={handleSearch}
+          onSearch={loadReading}
           onLocate={handleMapClick}
           onError={(msg) => setErrorAqi(msg)}
           loading={loadingAqi}
@@ -155,7 +154,7 @@ export const App: React.FC = () => {
         />
 
         {errorAqi && (
-          <div className="error-toast">
+          <div className="error-toast" role="alert">
             <span>{errorAqi}</span>
           </div>
         )}
@@ -168,7 +167,7 @@ export const App: React.FC = () => {
               observation={observation}
               coverage={coverage}
               onShowWhy={handleShowWhy}
-              loadingWhy={false}
+              loadingWhy={loadingAqi}
             />
           </div>
         )}
@@ -177,6 +176,8 @@ export const App: React.FC = () => {
       {/* Real-time SSE Explanation Drawer */}
       <WhyDrawer
         isOpen={drawerOpen}
+        refreshing={loadingAqi}
+        onRetry={() => loadReading(selection.current)}
         onClose={() => setDrawerOpen(false)}
         location={location}
         observation={observation}
