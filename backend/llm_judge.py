@@ -132,7 +132,7 @@ def _is_retryable_judge_error(exc: Exception) -> bool:
     return any(needle in msg for needle in _RETRYABLE_NEEDLES)
 
 
-CHECKED_FORMAT_RETRIES = 1
+CHECKED_FORMAT_RETRIES = 2
 RAW_REPLY_CHARS = 2000
 
 
@@ -271,7 +271,7 @@ async def judge_narrative(
                     if format_retries >= CHECKED_FORMAT_RETRIES:
                         return JudgeResult(
                             verdict="unknown",
-                            reasoning=f"Judge reply unreadable after {format_retries} retry: {exc}",
+                            reasoning=f"Judge reply unreadable after {format_retries} {'retry' if format_retries == 1 else 'retries'}: {exc}",
                             judge_input_tokens=judge_input_tokens,
                             judge_output_tokens=judge_output_tokens,
                             raw_reply=raw[:RAW_REPLY_CHARS],
