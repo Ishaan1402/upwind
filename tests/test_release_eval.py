@@ -80,7 +80,7 @@ def test_ssh_needs_live_gate_and_exact_commit():
     assert "cron: '0 11 * * 0'" in evaluation
     assert "if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * 0')" in evaluation
     assert "OPENROUTER_API_KEY" in evaluation
-    assert "--limit 30" in evaluation and "--cap-usd 0.07" in evaluation
+    assert "--limit 30" in evaluation and "--cap-usd" not in evaluation
     assert "backend.bench.weekly run" in evaluation
     assert "python -m backend.bench.confirm replay --trial 2" in evaluation
     assert "qwen/qwen3.8-27b" not in evaluation
@@ -388,6 +388,13 @@ def test_unreadable_checked_reply_is_retried_once(monkeypatch, bad):
     assert verdict.format_retries == 1
     assert verdict.judge_input_tokens == 1200 and verdict.judge_output_tokens == 300  # both calls counted
     assert verdict.raw_reply == '{"label": "S", "issues": [], "useful": true}'
+
+
+def test_checked_judge_recovers_on_second_retry(monkeypatch):
+    calls, verdict = _checked_judge(monkeypatch, ["", "invalid", '{"label": "S", "issues": [], "useful": true}'])
+    assert len(calls) == 3
+    assert verdict.grounded is True and verdict.format_retries == 2
+    assert verdict.judge_input_tokens == 1800 and verdict.judge_output_tokens == 450
 
 
 def test_unreadable_three_times_stays_unjudged_and_fails_the_gate(monkeypatch):

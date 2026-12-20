@@ -216,44 +216,6 @@
       tbody tr:hover {
         background: #f4f7f5;
       }
-      .matrix-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 24px 32px;
-        margin: 12px 0 18px;
-      }
-      .matrix-item h4 {
-        margin: 0 0 6px;
-        font-size: 13px;
-        font-weight: 560;
-        color: var(--ink);
-      }
-      .matrix-item table {
-        width: 100%;
-        border-top: 1px solid var(--line);
-      }
-      .matrix-item th,
-      .matrix-item td {
-        padding: 7px 10px 7px 0;
-        font-size: 13px;
-      }
-      .matrix-item tbody td:not(:first-child) {
-        font-family: ui-monospace, SFMono-Regular, monospace;
-        font-size: 12px;
-      }
-      .matrix-tag {
-        color: var(--dim);
-        font-size: 11px;
-        margin-right: 4px;
-      }
-      .matrix-stats {
-        margin-top: 6px;
-        color: var(--dim);
-        font:
-          12px/1.5 ui-monospace,
-          SFMono-Regular,
-          monospace;
-      }
       #history th:nth-child(2),
       #history td:nth-child(2) {
         text-align: left;
@@ -859,56 +821,19 @@
             esc(name), m.before + "/" + m.n, m.after + "/" + m.n, m.gained, m.lost,
           ]),
         );
-        const matrixCell = (tag, val) =>
-          val == null ? "—" : '<span class="matrix-tag">' + tag + "</span>" + val;
-        const renderMatrix = (name, m, cols, extra, hasNeg = true) =>
-          '<div class="matrix-item"><h4>' +
-          esc(name) +
-          "</h4>" +
-          table(
-            ["", cols[0], cols[1]],
-            [
-              ["Flagged", matrixCell("TP", m.tp), matrixCell("FP", hasNeg ? m.fp : null)],
-              ["Passed", matrixCell("FN", m.fn), matrixCell("TN", hasNeg ? m.tn : null)],
-            ],
-          ) +
-          '<div class="matrix-stats">' +
-          extra +
-          "</div></div>";
-        const metrics = (entries, cols) =>
-          '<div class="matrix-grid">' +
-          entries
-            .map(([name, m, n]) =>
-              renderMatrix(
-                name,
-                m,
-                cols,
-                "Prec " +
-                  frac(m.precision) +
-                  " · Rec " +
-                  frac(m.recall) +
-                  " · F1 " +
-                  (m.f1 == null ? "—" : m.f1.toFixed(3)) +
-                  " · n=" +
-                  m.n +
-                  "/" +
-                  n,
-              ),
-            )
-            .join("") +
-          "</div>";
+        const metrics = (entries) => table(
+          ["Verifier", "TP", "FN", "FP", "TN", "Precision", "Recall", "F1", "Scored"],
+          entries.map(([name, m, n]) => [
+            name, m.tp, m.fn, m.fp, m.tn, frac(m.precision), frac(m.recall),
+            m.f1 == null ? "—" : m.f1.toFixed(3), m.n + "/" + n,
+          ]),
+        );
         const c = t.controls, a = t.agent_agreement;
         $("matrices").innerHTML =
           "<h3>75 reference and error pairs</h3>" +
-          metrics(
-            [["Rules", c.rules, 150], ["DeepSeek", c.judge, 150], ["DeepSeek + rules", c.hybrid, 150]],
-            ["Error (+)", "Clean (−)"],
-          ) +
+          metrics([["Rules", c.rules, 150], ["DeepSeek", c.judge, 150], ["DeepSeek + rules", c.hybrid, 150]]) +
           "<h3>Generated drafts · agent labels · ambiguous excluded</h3>" +
-          metrics(
-            [["Extended rules", a.rules, t.eligible], ["Short critic", a.critic, t.eligible], ["Short critic + rules", a.hybrid, t.eligible]],
-            ["Agent U (+)", "Agent S (−)"],
-          );
+          metrics([["Extended rules", a.rules, t.eligible], ["Short critic", a.critic, t.eligible], ["Short critic + rules", a.hybrid, t.eligible]]);
         $("losses").onclick = () =>
           openPanel("Paired review", t.examples.map((x) =>
             "<details><summary>" + esc(x.change) + " · " + esc(x.id) + "</summary>" +
@@ -999,48 +924,27 @@
           );
         const arms = Object.entries(s.verifier).filter(([, m]) => m.n);
         const neg = (m) => m.tn + m.fp > 0;
-        const mCell = (tag, val) =>
-          val == null ? "—" : '<span class="matrix-tag">' + tag + "</span>" + val;
-        $("verifier").innerHTML =
-          '<div class="matrix-grid">' +
-          arms
-            .map(([arm, m]) => {
-              const hasNeg = neg(m);
-              const f1 =
-                m.f1 == null || !hasNeg
-                  ? "—"
-                  : m.f1.toFixed(3) +
-                    (m.f1_ci && m.f1_ci[0] != null
-                      ? ' <span class="meta">' + m.f1_ci[0].toFixed(2) + "–" + m.f1_ci[1].toFixed(2) + "</span>"
-                      : "");
-              return (
-                '<div class="matrix-item"><h4>' +
-                esc(arm) +
-                "</h4>" +
-                table(
-                  ["", "Error (+)", "Clean (−)"],
-                  [
-                    ["Flagged", mCell("TP", m.tp), mCell("FP", hasNeg ? m.fp : null)],
-                    ["Passed", mCell("FN", m.fn), mCell("TN", hasNeg ? m.tn : null)],
-                  ],
-                ) +
-                '<div class="matrix-stats">Prec ' +
-                (hasNeg ? pct(m.precision) : "—") +
-                " · Rec " +
-                pct(m.recall) +
-                "<br>Spec " +
-                pct(m.specificity) +
-                " · F1 " +
-                f1 +
-                "<br>Neutral " +
-                frac(m.invariance) +
-                " · Repeat " +
-                frac(m.repeat_agreement) +
-                "</div></div>"
-              );
-            })
-            .join("") +
-          "</div>";
+        $("verifier").innerHTML = table(
+          ["Verifier", "TP", "FN", "FP", "TN", "Precision", "Recall", "Specificity", "F1", "Neutral edits", "Repeat"],
+          arms.map(([arm, m]) => [
+            esc(arm),
+            m.tp,
+            m.fn,
+            neg(m) ? m.fp : "—",
+            neg(m) ? m.tn : "—",
+            neg(m) ? pct(m.precision) : "—",
+            pct(m.recall),
+            pct(m.specificity),
+            m.f1 == null || !neg(m)
+              ? "—"
+              : m.f1.toFixed(3) +
+                (m.f1_ci && m.f1_ci[0] != null
+                  ? ' <span class="meta">' + m.f1_ci[0].toFixed(2) + "–" + m.f1_ci[1].toFixed(2) + "</span>"
+                  : ""),
+            frac(m.invariance),
+            frac(m.repeat_agreement),
+          ]),
+        );
         const kinds = [...new Set(arms.flatMap(([, m]) => Object.keys(m.recall_by_kind)))].sort();
         $("kinds").innerHTML = table(
           ["Error", ...arms.map(([a]) => esc(a))],

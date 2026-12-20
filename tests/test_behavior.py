@@ -85,8 +85,10 @@ def test_packet_and_draft_sources_find_frozen_trials():
 
 
 def test_api_surface_records_constants_and_signatures():
+    from backend.bench.weekly import WEEKLY_CAP_USD
+
     surface = behavior.api_surface("backend.bench.weekly")
-    assert surface["const WEEKLY_CAP_USD"] == "0.05"
+    assert surface["const WEEKLY_CAP_USD"] == repr(WEEKLY_CAP_USD)
     assert surface["def compare_weekly"].startswith("current_verdicts")
 
 
