@@ -49,10 +49,7 @@ export const AqiCard: React.FC<AqiCardProps> = ({
         <div className="aqi-number-container">
           <span
             className="aqi-value"
-            style={{
-              '--aqi-color': category_color,
-              '--aqi-text': category_text_color,
-            } as React.CSSProperties}
+            style={{ '--aqi-color': category_color } as React.CSSProperties}
           >
             {aqi}
           </span>

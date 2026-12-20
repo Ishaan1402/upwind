@@ -1,4 +1,4 @@
-"""Three signed public journeys. Never store coordinates, tokens, or answer text."""
+"""Five signed public journeys. Never store coordinates, tokens, or answer text."""
 
 import asyncio
 import json
@@ -6,7 +6,8 @@ import time
 from pathlib import Path
 import httpx
 
-ZIPS = ("27601", "77002", "98101")
+# Raleigh, Chicago, Houston, Denver and Seattle. Keep locations fixed across runs.
+ZIPS = ("27601", "60601", "77002", "80202", "98101")
 
 
 async def journey(client, z):

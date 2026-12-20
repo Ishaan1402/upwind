@@ -348,5 +348,9 @@ def test_signed_lookup_stream_cache_and_metrics(isolated, monkeypatch):
             assert result["narrative"] == "AQI 48 is Good. Fine particles lead the index."
             assert not result["fallback_used"]
         judge.assert_awaited_once()
-        traffic = client.get("/api/evidence").json()["traffic"]
+        probe = client.get("/api/why/stream", params=params, headers={"X-Upwind-Probe": "scheduled-v1"})
+        assert "event: complete" in probe.text
+        snapshot = client.get("/api/evidence").json()
+        assert snapshot["probes"]["completed"] == snapshot["probes"]["requests"] == 1
+        traffic = snapshot["traffic"]
         assert (traffic["completed"], traffic["cached"]["n"], traffic["generated"]) == (2, 1, 1)
