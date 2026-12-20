@@ -22,7 +22,7 @@ from backend.bench.stats import mcnemar, rate
 from backend.llm import text_evidence
 
 SAMPLE_SIZE = 30
-WEEKLY_CAP_USD = 0.05
+WEEKLY_CAP_USD = 0.07
 WRITER_MODEL = "deepseek-v4-flash"
 WRITER_MAX_TOKENS = 280
 REVIEWER_PROMPT_PATH = Path(__file__).with_name("reviewer.txt")

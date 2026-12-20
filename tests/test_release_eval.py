@@ -80,7 +80,7 @@ def test_ssh_needs_live_gate_and_exact_commit():
     assert "cron: '0 11 * * 0'" in evaluation
     assert "if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * 0')" in evaluation
     assert "OPENROUTER_API_KEY" in evaluation
-    assert "--limit 30" in evaluation and "--cap-usd 0.05" in evaluation
+    assert "--limit 30" in evaluation and "--cap-usd 0.07" in evaluation
     assert "backend.bench.weekly run" in evaluation
     assert "python -m backend.bench.confirm replay --trial 2" in evaluation
     assert "qwen/qwen3.8-27b" not in evaluation
@@ -390,12 +390,12 @@ def test_unreadable_checked_reply_is_retried_once(monkeypatch, bad):
     assert verdict.raw_reply == '{"label": "S", "issues": [], "useful": true}'
 
 
-def test_unreadable_twice_stays_unjudged_and_fails_the_gate(monkeypatch):
-    calls, verdict = _checked_judge(monkeypatch, ["", '{"label": "S"}'])
-    assert len(calls) == 2
+def test_unreadable_three_times_stays_unjudged_and_fails_the_gate(monkeypatch):
+    calls, verdict = _checked_judge(monkeypatch, ["", '{"label": "S"}', "still broken"])
+    assert len(calls) == 3
     assert verdict.verdict == "unknown" and verdict.grounded is None and verdict.judge_model is None
-    assert verdict.format_retries == 1 and verdict.raw_reply == '{"label": "S"}'
-    assert verdict.rejected_replies == ["", '{"label": "S"}']
+    assert verdict.format_retries == 2 and verdict.raw_reply == "still broken"
+    assert verdict.rejected_replies == ["", '{"label": "S"}', "still broken"]
     assert "unreadable" in verdict.reasoning
 
 

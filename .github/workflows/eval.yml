@@ -140,7 +140,7 @@ jobs:
             echo "::error::Found $total eval-benchmark artifact(s), but none are unexpired on main from a successful run."
             exit 1
           fi
-      - name: Rewrite and grade 30-answer sample with shared hard $0.05 cap
+      - name: Rewrite and grade 30-answer sample with shared hard $0.07 cap
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -148,7 +148,7 @@ jobs:
           set -euo pipefail
           test -n "$DEEPSEEK_API_KEY" || { echo "::error::DEEPSEEK_API_KEY secret is not set in GitHub"; exit 1; }
           test -n "$OPENROUTER_API_KEY" || { echo "::error::OPENROUTER_API_KEY secret is not set in GitHub"; exit 1; }
-          python -m backend.bench.weekly run --limit 30 --concurrency 1 --cap-usd 0.05 --drafts drafts.jsonl --out weekly-verdicts.jsonl
+          python -m backend.bench.weekly run --limit 30 --concurrency 1 --cap-usd 0.07 --drafts drafts.jsonl --out weekly-verdicts.jsonl
           if [ -f prev-eval/.no-previous ]; then
             python -m backend.bench.weekly compare --current weekly-verdicts.jsonl --drafts drafts.jsonl --allow-baseline --out weekly-summary.json
           else
