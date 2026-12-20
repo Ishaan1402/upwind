@@ -48,7 +48,7 @@ python -m backend.bench score --drafts runs/drafts.jsonl --verdicts runs/verdict
 python -m backend.bench compare baseline.json candidate.json --require-judge deepseek-v4-flash --require-controls 150
 ```
 
-Nightly runs rewrite the 210 answers and judge 75 matched pairs from 75 distinct ZIPs. Deploy checks run the writer comparison and a separate grounding gate. The paid benchmark uses DeepSeek as both writer and judge. The streaming service uses Groq. Keep these results separate.
+The automated schedule now uses daily offline checks and a weekly 30-answer comparison. The 210-case replay and matched controls above are development commands. See [release checks](release-eval.md) for the deployed workflow and [confirmation 2](confirmation-2.md) for the frozen prompt comparison.
 
 The comparison requires matching packets and complete answers. Paired writer rates and McNemar tests use the same shared cases. CI also requires judge coverage. A prompt change requires rescoring the baseline. Missing or mismatched control sets cannot establish a change in recall. A passing comparison means no detected regression under these checks. It does not establish equivalence or a better user experience.
 
@@ -65,9 +65,7 @@ python -m pytest tests/test_paired_trial.py -q
 
 The snapshot checks hashes and reproduces the archived decisions in /evidence. The replay reruns the current checks on the same drafts, lists changed decisions, false alarms and misses by blind ID, and excludes ambiguous labels. Look up an ID in drafts.jsonl and order.json to find the text and packet. Inspect both gains and losses. A correct flag for the wrong reason is still a bug.
 
-Nightly and release comparisons fail on new explicit AirNow-as-modeled flags. The nightly run additionally requires all 150 decisions on the fixed control panel and tests for declines in matched recall and specificity against the frozen first pass. It excludes the five unavailable baseline decisions only from the paired tests. A different control panel or judge prompt needs a new reference run. The workflow option `--recover` retries parse failures or timeouts up to twice and records retry reasons. A valid verdict is final. Unresolved calls still fail coverage. The archived first-pass results have no recovery.
-
-To reproduce the release check on the two saved sets of answers, run `python -m backend.bench.trial compare backend/bench/data/trial-20261218`. Expect exit 1 with eight source conflicts. This is a local rejection on the saved outputs. The deployment workflow runs its own fresh 210-case comparison on main.
+The saved 60-case comparison predates the second confirmation study. Its provenance regression remains documented in [paired results](paired-results.md). Keep its evidence and labels immutable. The current writer uses the second confirmation study's B prompt. Use a distinct candidate for any future comparison.
 
 For a new prompt, change candidate.txt and prepare new evidence-only rows with id, group, at and packet fields. Use distinct dates and locations outside development data. Record the sampling plan, expected failure modes and promotion criteria before generating. Use a fresh directory.
 

@@ -47,7 +47,15 @@ export const AqiCard: React.FC<AqiCardProps> = ({
 
       <div className="aqi-body">
         <div className="aqi-number-container">
-          <span className="aqi-value" style={{ color: category_color }}>{aqi}</span>
+          <span
+            className="aqi-value"
+            style={{
+              '--aqi-color': category_color,
+              '--aqi-text': category_text_color,
+            } as React.CSSProperties}
+          >
+            {aqi}
+          </span>
           <span className="aqi-label">US AQI</span>
         </div>
 
@@ -73,7 +81,7 @@ export const AqiCard: React.FC<AqiCardProps> = ({
       <div className="aqi-footer">
         <button className="show-why-btn" onClick={onShowWhy} disabled={loadingWhy}>
           <HelpCircle size={18} />
-          <span>{loadingWhy ? 'Loading...' : (aqi <= 50 ? "What's going on?" : "Show Why")}</span>
+          <span>{loadingWhy ? 'Loading...' : "Why this AQI?"}</span>
         </button>
       </div>
     </div>
