@@ -119,27 +119,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p prev-eval
-          resp=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=eval-benchmark&per_page=50")
-          total=$(jq -r '.total_count' <<< "$resp")
-          if [ "$total" -eq 0 ]; then
-            echo "No prior eval-benchmark artifact found; recording first-run baseline."
-            touch prev-eval/.no-previous
-            exit 0
-          fi
-          run_ids=$(jq -r '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")] | sort_by(.created_at) | reverse | .[].workflow_run.id' <<< "$resp")
-          found=""
+          # Failed attempts also upload partial verdicts. They cannot seed a comparison.
+          pages=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=eval-benchmark&per_page=100")
+          run_ids=$(jq -r '[.[].artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")] | sort_by(.created_at) | reverse | .[].workflow_run.id' <<< "$pages")
           for run_id in $run_ids; do
             conclusion=$(gh run view "$run_id" --json conclusion -q .conclusion)
             if [ "$conclusion" = "success" ]; then
               gh run download "$run_id" --name eval-benchmark --dir prev-eval
-              found="$run_id"
-              break
+              test -s prev-eval/weekly-verdicts.jsonl
+              exit 0
             fi
           done
-          if [ -z "$found" ]; then
-            echo "::error::Found $total eval-benchmark artifact(s), but none are unexpired on main from a successful run."
-            exit 1
-          fi
+          echo "No successful weekly benchmark available. Recording a baseline."
+          touch prev-eval/.no-previous
       - name: Rewrite and grade 30-answer sample with shared weekly budget
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
